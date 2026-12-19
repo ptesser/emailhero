@@ -10,9 +10,6 @@ import { Desktop } from '../../core/desktop';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusPage {
-  protected readonly desktop = inject(Desktop);
-  protected readonly info = resource({
-    params: () => (this.desktop.available ? {} : undefined),
-    loader: () => this.desktop.appInfo(),
-  });
+  private readonly desktop = inject(Desktop);
+  protected readonly info = resource({ loader: () => this.desktop.appInfo() });
 }

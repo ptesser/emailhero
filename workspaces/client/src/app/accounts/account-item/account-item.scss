@@ -1,0 +1,23 @@
+.row,
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+span {
+  color: var(--tui-text-secondary);
+}
+
+p {
+  flex-basis: 100%;
+  margin-block: 0.5rem 0;
+}

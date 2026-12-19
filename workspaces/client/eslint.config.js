@@ -20,6 +20,8 @@ const config = (prefix) => defineConfig([
     ignores: ['src/index.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {
+      // tuiLabel sets the id of its control by itself
+      '@angular-eslint/template/label-has-associated-control': 'off',
       '@angular-eslint/template/i18n': ['error', { checkId: true, checkAttributes: false }],
     },
   },

@@ -13,6 +13,8 @@ Install the repository Git hooks once per clone:
 scripts/install-hooks.sh
 ```
 
+To connect a Google account, follow [docs/google-setup.md](docs/google-setup.md).
+
 ## Checks
 
 Run the commit message linter test suite:

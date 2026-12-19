@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { clearMocks, mockIPC } from '@tauri-apps/api/mocks';
-import { Desktop } from './desktop';
+import { Desktop, errorCode } from './desktop';
 
 afterEach(() => clearMocks());
 
@@ -11,6 +11,27 @@ it('reads the app info from the shell', async () => {
   expect(await TestBed.inject(Desktop).appInfo()).toEqual(info);
 });
 
+it('calls the account commands with the arguments they expect', async () => {
+  const calls: [string, unknown][] = [];
+  mockIPC((command, args) => void calls.push([command, args]));
+  const desktop = TestBed.inject(Desktop);
+
+  await desktop.setGoogleClient({ clientId: 'c1', clientSecret: null });
+  await desktop.connectGoogle('Done');
+  await desktop.removeAccount(3, true);
+
+  expect(calls).toEqual([
+    ['set_google_client', { client: { clientId: 'c1', clientSecret: null } }],
+    ['connect_google', { landingText: 'Done' }],
+    ['remove_account', { id: 3, erase: true }],
+  ]);
+});
+
 it('is not available in a plain browser', () => {
   expect(TestBed.inject(Desktop).available).toBe(false);
+});
+
+it('reads the code of a failed command', () => {
+  expect(errorCode({ code: 'denied', detail: '' })).toBe('denied');
+  expect(errorCode('broken')).toBe('unknown');
 });

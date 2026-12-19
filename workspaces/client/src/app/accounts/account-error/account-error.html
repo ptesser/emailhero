@@ -1,0 +1,53 @@
+<p role="alert">
+  @switch (code()) {
+    @case ('denied') {
+      <ng-container i18n="@@account-error.denied"
+        >You refused the access on the Google page. No account was connected.</ng-container
+      >
+    }
+    @case ('missing-permission') {
+      <ng-container i18n="@@account-error.missing-permission"
+        >The permission to read your mail was not granted. Try again and leave it checked on the
+        Google page.</ng-container
+      >
+    }
+    @case ('api-disabled') {
+      <ng-container i18n="@@account-error.api-disabled"
+        >The Gmail API is not enabled in your Google Cloud project. Enable it, wait a few minutes
+        and try again.</ng-container
+      >
+    }
+    @case ('rejected') {
+      <ng-container i18n="@@account-error.rejected"
+        >Google refused the request. Check the client ID and the client secret.</ng-container
+      >
+    }
+    @case ('timed-out') {
+      <ng-container i18n="@@account-error.timed-out"
+        >The sign-in was not completed in time. Try again.</ng-container
+      >
+    }
+    @case ('network') {
+      <ng-container i18n="@@account-error.network"
+        >Google could not be reached. Check your connection and try again.</ng-container
+      >
+    }
+    @case ('browser') {
+      <ng-container i18n="@@account-error.browser">Your browser could not be opened.</ng-container>
+    }
+    @case ('keychain') {
+      <ng-container i18n="@@account-error.keychain"
+        >The keychain of your system could not be used. Unlock it and allow the
+        access.</ng-container
+      >
+    }
+    @case ('storage') {
+      <ng-container i18n="@@account-error.storage"
+        >The local data could not be read or written.</ng-container
+      >
+    }
+    @default {
+      <ng-container i18n="@@account-error.unknown">Something went wrong. Try again.</ng-container>
+    }
+  }
+</p>

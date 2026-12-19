@@ -1,0 +1,62 @@
+<form (submit)="$event.preventDefault(); submit()">
+  <h2 i18n="@@google-client.title">Set up Google once</h2>
+  <p i18n="@@google-client.intro">
+    The app reads your mail through a Google Cloud project of your own, so nobody else is involved.
+    You do this once, for all your accounts.
+  </p>
+  <ol>
+    <li i18n="@@google-client.step-project">
+      In the Google Cloud console, create a project and enable the Gmail API.
+    </li>
+    <li i18n="@@google-client.step-consent">
+      Configure the consent screen and add your addresses as test users.
+    </li>
+    <li i18n="@@google-client.step-client">
+      Create an OAuth client of type “Desktop app” and copy its ID and secret here.
+    </li>
+  </ol>
+  <button
+    tuiButton
+    type="button"
+    size="m"
+    appearance="secondary"
+    (click)="consoleOpened.emit()"
+    i18n="@@google-client.console"
+  >
+    Open the Google Cloud console
+  </button>
+  <tui-textfield>
+    <label tuiLabel i18n="@@google-client.id">Client ID</label>
+    <input tuiInput name="clientId" autocomplete="off" [(ngModel)]="clientId" />
+  </tui-textfield>
+  <tui-textfield>
+    <label tuiLabel i18n="@@google-client.secret">Client secret</label>
+    <input
+      tuiInput
+      name="clientSecret"
+      type="password"
+      autocomplete="off"
+      [(ngModel)]="clientSecret"
+    />
+  </tui-textfield>
+  @if (current()?.hasSecret) {
+    <p i18n="@@google-client.secret-again">Enter the secret again to save a change.</p>
+  }
+  <div class="actions">
+    @if (current()) {
+      <button
+        tuiButton
+        type="button"
+        size="m"
+        appearance="flat"
+        (click)="cancelled.emit()"
+        i18n="@@action.cancel"
+      >
+        Cancel
+      </button>
+    }
+    <button tuiButton type="submit" size="m" [disabled]="!complete()" i18n="@@action.save">
+      Save
+    </button>
+  </div>
+</form>

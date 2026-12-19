@@ -1,0 +1,73 @@
+<h1 i18n="@@accounts.title">Accounts</h1>
+@if (error(); as code) {
+  <app-account-error [code]="code" />
+}
+@if (page.error(); as failure) {
+  <app-account-error [code]="errorCode(failure.cause ?? failure)" />
+} @else if (page.hasValue()) {
+  @let client = page.value().client;
+  @if (!client || editingClient()) {
+    <app-google-client-form
+      [current]="client"
+      (saved)="saveClient($event)"
+      (cancelled)="editingClient.set(false)"
+      (consoleOpened)="openConsole()"
+    />
+  } @else {
+    <ul>
+      @for (account of page.value().accounts; track account.id) {
+        <li>
+          <app-account-item
+            [account]="account"
+            [busy]="signingIn()"
+            (reconnected)="connect()"
+            (removed)="remove(account, $event.erase)"
+          />
+        </li>
+      } @empty {
+        <li i18n="@@accounts.empty">No account yet.</li>
+      }
+    </ul>
+    @if (signingIn()) {
+      <p role="status" i18n="@@accounts.signing-in">
+        Choose the account on the Google page that opened in your browser.
+      </p>
+      <button
+        tuiButton
+        type="button"
+        size="m"
+        appearance="secondary"
+        class="cancel"
+        (click)="cancelSignIn()"
+        i18n="@@action.cancel"
+      >
+        Cancel
+      </button>
+    } @else {
+      <div class="actions">
+        <button
+          tuiButton
+          type="button"
+          size="m"
+          class="connect"
+          (click)="connect()"
+          i18n="@@accounts.connect"
+        >
+          Connect a Google account
+        </button>
+        <button
+          tuiButton
+          type="button"
+          size="m"
+          appearance="flat"
+          (click)="editingClient.set(true)"
+          i18n="@@accounts.change-client"
+        >
+          Change the Google setup
+        </button>
+      </div>
+    }
+  }
+} @else {
+  <tui-loader />
+}

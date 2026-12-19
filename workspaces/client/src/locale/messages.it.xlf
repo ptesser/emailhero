@@ -1,15 +1,237 @@
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="it">
   <file id="ngi18n" original="ng.template">
+    <unit id="account-error.api-disabled">
+      <segment state="translated">
+        <source>The Gmail API is not enabled in your Google Cloud project. Enable it, wait a few minutes and try again.</source>
+        <target>La Gmail API non è abilitata nel tuo progetto Google Cloud. Abilitala, aspetta qualche minuto e riprova.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.browser">
+      <segment state="translated">
+        <source>Your browser could not be opened.</source>
+        <target>Impossibile aprire il browser.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.denied">
+      <segment state="translated">
+        <source>You refused the access on the Google page. No account was connected.</source>
+        <target>Hai rifiutato l&apos;accesso nella pagina Google. Nessun account è stato collegato.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.keychain">
+      <segment state="translated">
+        <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
+        <target>Impossibile usare il portachiavi del sistema. Sbloccalo e consenti l&apos;accesso.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.missing-permission">
+      <segment state="translated">
+        <source>The permission to read your mail was not granted. Try again and leave it checked on the Google page.</source>
+        <target>Il permesso di leggere la posta non è stato concesso. Riprova e lascialo selezionato nella pagina Google.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.network">
+      <segment state="translated">
+        <source>Google could not be reached. Check your connection and try again.</source>
+        <target>Impossibile raggiungere Google. Controlla la connessione e riprova.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.rejected">
+      <segment state="translated">
+        <source>Google refused the request. Check the client ID and the client secret.</source>
+        <target>Google ha rifiutato la richiesta. Controlla l&apos;ID client e il client secret.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.storage">
+      <segment state="translated">
+        <source>The local data could not be read or written.</source>
+        <target>Impossibile leggere o scrivere i dati locali.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.timed-out">
+      <segment state="translated">
+        <source>The sign-in was not completed in time. Try again.</source>
+        <target>L&apos;accesso non è stato completato in tempo. Riprova.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.unknown">
+      <segment state="translated">
+        <source>Something went wrong. Try again.</source>
+        <target>Qualcosa è andato storto. Riprova.</target>
+      </segment>
+    </unit>
+    <unit id="account.disconnected">
+      <segment state="translated">
+        <source>Removed: its tags and notes are kept</source>
+        <target>Rimosso: tag e note sono conservati</target>
+      </segment>
+    </unit>
+    <unit id="account.erase-question">
+      <segment state="translated">
+        <source> The tags and notes of this account are deleted for good. </source>
+        <target>I tag e le note di questo account vengono eliminati definitivamente.</target>
+      </segment>
+    </unit>
+    <unit id="account.reconnect">
+      <segment state="translated">
+        <source> Connect again </source>
+        <target>Ricollega</target>
+      </segment>
+    </unit>
+    <unit id="account.remove">
+      <segment state="translated">
+        <source> Remove </source>
+        <target>Rimuovi</target>
+      </segment>
+    </unit>
+    <unit id="account.remove-erase">
+      <segment state="translated">
+        <source> Delete everything </source>
+        <target>Elimina tutto</target>
+      </segment>
+    </unit>
+    <unit id="account.remove-keep">
+      <segment state="translated">
+        <source> Remove, keep tags and notes </source>
+        <target>Rimuovi e conserva tag e note</target>
+      </segment>
+    </unit>
+    <unit id="account.remove-question">
+      <segment state="translated">
+        <source> The app forgets this account and the mail it downloaded. Nothing changes on Google. If you keep tags and notes, they come back when you connect the account again. </source>
+        <target>L&apos;app dimentica questo account e la posta che ha scaricato. Su Google non cambia nulla. Se conservi tag e note, li ritrovi quando ricolleghi l&apos;account.</target>
+      </segment>
+    </unit>
+    <unit id="accounts.change-client">
+      <segment state="translated">
+        <source> Change the Google setup </source>
+        <target>Modifica la configurazione Google</target>
+      </segment>
+    </unit>
+    <unit id="accounts.connect">
+      <segment state="translated">
+        <source> Connect a Google account </source>
+        <target>Collega un account Google</target>
+      </segment>
+    </unit>
+    <unit id="accounts.empty">
+      <segment state="translated">
+        <source>No account yet.</source>
+        <target>Nessun account collegato.</target>
+      </segment>
+    </unit>
+    <unit id="accounts.landing">
+      <segment state="translated">
+        <source>You can close this tab and go back to Email Enhancer.</source>
+        <target>Puoi chiudere questa scheda e tornare a Email Enhancer.</target>
+      </segment>
+    </unit>
+    <unit id="accounts.signing-in">
+      <segment state="translated">
+        <source> Choose the account on the Google page that opened in your browser. </source>
+        <target>Scegli l&apos;account nella pagina Google che si è aperta nel browser.</target>
+      </segment>
+    </unit>
+    <unit id="accounts.title">
+      <segment state="translated">
+        <source>Accounts</source>
+        <target>Account</target>
+      </segment>
+    </unit>
+    <unit id="action.cancel">
+      <segment state="translated">
+        <source> Cancel </source>
+        <target>Annulla</target>
+      </segment>
+    </unit>
+    <unit id="action.save">
+      <segment state="translated">
+        <source> Save </source>
+        <target>Salva</target>
+      </segment>
+    </unit>
+    <unit id="google-client.console">
+      <segment state="translated">
+        <source> Open the Google Cloud console </source>
+        <target>Apri la console di Google Cloud</target>
+      </segment>
+    </unit>
+    <unit id="google-client.id">
+      <segment state="translated">
+        <source>Client ID</source>
+        <target>ID client</target>
+      </segment>
+    </unit>
+    <unit id="google-client.intro">
+      <segment state="translated">
+        <source> The app reads your mail through a Google Cloud project of your own, so nobody else is involved. You do this once, for all your accounts. </source>
+        <target>L&apos;app legge la tua posta tramite un progetto Google Cloud tuo, senza passare da altri. Lo configuri una volta, per tutti i tuoi account.</target>
+      </segment>
+    </unit>
+    <unit id="google-client.secret">
+      <segment state="translated">
+        <source>Client secret</source>
+        <target>Client secret</target>
+      </segment>
+    </unit>
+    <unit id="google-client.secret-again">
+      <segment state="translated">
+        <source>Enter the secret again to save a change.</source>
+        <target>Reinserisci il secret per salvare una modifica.</target>
+      </segment>
+    </unit>
+    <unit id="google-client.step-client">
+      <segment state="translated">
+        <source> Create an OAuth client of type “Desktop app” and copy its ID and secret here. </source>
+        <target>Crea un client OAuth di tipo “App desktop” e copia qui ID e secret.</target>
+      </segment>
+    </unit>
+    <unit id="google-client.step-consent">
+      <segment state="translated">
+        <source> Configure the consent screen and add your addresses as test users. </source>
+        <target>Configura la schermata di consenso e aggiungi i tuoi indirizzi come utenti di test.</target>
+      </segment>
+    </unit>
+    <unit id="google-client.step-project">
+      <segment state="translated">
+        <source> In the Google Cloud console, create a project and enable the Gmail API. </source>
+        <target>Nella console di Google Cloud crea un progetto e abilita la Gmail API.</target>
+      </segment>
+    </unit>
+    <unit id="google-client.title">
+      <segment state="translated">
+        <source>Set up Google once</source>
+        <target>Configura Google una volta sola</target>
+      </segment>
+    </unit>
     <unit id="language.label">
       <segment state="translated">
         <source>Language</source>
         <target>Lingua</target>
       </segment>
     </unit>
-    <unit id="status.browser">
+    <unit id="shell.accounts">
+      <segment state="translated">
+        <source>Accounts</source>
+        <target>Account</target>
+      </segment>
+    </unit>
+    <unit id="shell.browser">
       <segment state="translated">
         <source>Open the desktop app to reach your local data.</source>
         <target>Apri l&apos;app desktop per accedere ai tuoi dati locali.</target>
+      </segment>
+    </unit>
+    <unit id="shell.sections">
+      <segment state="translated">
+        <source>Sections</source>
+        <target>Sezioni</target>
+      </segment>
+    </unit>
+    <unit id="shell.status">
+      <segment state="translated">
+        <source>Status</source>
+        <target>Stato</target>
       </segment>
     </unit>
     <unit id="status.error">

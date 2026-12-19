@@ -1,0 +1,80 @@
+<div class="row">
+  <div class="name">
+    <strong>{{ account().email }}</strong>
+    @if (!account().connected) {
+      <span i18n="@@account.disconnected">Removed: its tags and notes are kept</span>
+    }
+  </div>
+  @if (!confirming()) {
+    @if (!account().connected) {
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="secondary"
+        [disabled]="busy()"
+        (click)="reconnected.emit()"
+        i18n="@@account.reconnect"
+      >
+        Connect again
+      </button>
+    }
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      class="remove"
+      [disabled]="busy()"
+      (click)="confirming.set(true)"
+      i18n="@@account.remove"
+    >
+      Remove
+    </button>
+  }
+</div>
+@if (confirming()) {
+  <div class="confirm" role="group" [attr.aria-label]="account().email">
+    @if (account().connected) {
+      <p i18n="@@account.remove-question">
+        The app forgets this account and the mail it downloaded. Nothing changes on Google. If you
+        keep tags and notes, they come back when you connect the account again.
+      </p>
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        class="keep"
+        (click)="remove(false)"
+        i18n="@@account.remove-keep"
+      >
+        Remove, keep tags and notes
+      </button>
+    } @else {
+      <p i18n="@@account.erase-question">
+        The tags and notes of this account are deleted for good.
+      </p>
+    }
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="secondary-destructive"
+      class="erase"
+      (click)="remove(true)"
+      i18n="@@account.remove-erase"
+    >
+      Delete everything
+    </button>
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      (click)="confirming.set(false)"
+      i18n="@@action.cancel"
+    >
+      Cancel
+    </button>
+  </div>
+}

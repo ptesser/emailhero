@@ -1,5 +1,27 @@
 <header>
   <strong>{{ title }}</strong>
+  <nav aria-label="Sections" i18n-aria-label="@@shell.sections">
+    <a
+      routerLink="/accounts"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      i18n="@@shell.accounts"
+      >Accounts</a
+    >
+    <a
+      routerLink="/status"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      i18n="@@shell.status"
+      >Status</a
+    >
+  </nav>
   <app-language-switch [current]="language.current" (languageChange)="language.use($event)" />
 </header>
-<main><router-outlet /></main>
+<main>
+  @if (desktop.available) {
+    <router-outlet />
+  } @else {
+    <p i18n="@@shell.browser">Open the desktop app to reach your local data.</p>
+  }
+</main>

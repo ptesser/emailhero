@@ -1,14 +1,199 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en">
   <file id="ngi18n" original="ng.template">
+    <unit id="account-error.api-disabled">
+      <segment>
+        <source>The Gmail API is not enabled in your Google Cloud project. Enable it, wait a few minutes and try again.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.browser">
+      <segment>
+        <source>Your browser could not be opened.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.denied">
+      <segment>
+        <source>You refused the access on the Google page. No account was connected.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.keychain">
+      <segment>
+        <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.missing-permission">
+      <segment>
+        <source>The permission to read your mail was not granted. Try again and leave it checked on the Google page.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.network">
+      <segment>
+        <source>Google could not be reached. Check your connection and try again.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.rejected">
+      <segment>
+        <source>Google refused the request. Check the client ID and the client secret.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.storage">
+      <segment>
+        <source>The local data could not be read or written.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.timed-out">
+      <segment>
+        <source>The sign-in was not completed in time. Try again.</source>
+      </segment>
+    </unit>
+    <unit id="account-error.unknown">
+      <segment>
+        <source>Something went wrong. Try again.</source>
+      </segment>
+    </unit>
+    <unit id="account.disconnected">
+      <segment>
+        <source>Removed: its tags and notes are kept</source>
+      </segment>
+    </unit>
+    <unit id="account.erase-question">
+      <segment>
+        <source> The tags and notes of this account are deleted for good. </source>
+      </segment>
+    </unit>
+    <unit id="account.reconnect">
+      <segment>
+        <source> Connect again </source>
+      </segment>
+    </unit>
+    <unit id="account.remove">
+      <segment>
+        <source> Remove </source>
+      </segment>
+    </unit>
+    <unit id="account.remove-erase">
+      <segment>
+        <source> Delete everything </source>
+      </segment>
+    </unit>
+    <unit id="account.remove-keep">
+      <segment>
+        <source> Remove, keep tags and notes </source>
+      </segment>
+    </unit>
+    <unit id="account.remove-question">
+      <segment>
+        <source> The app forgets this account and the mail it downloaded. Nothing changes on Google. If you keep tags and notes, they come back when you connect the account again. </source>
+      </segment>
+    </unit>
+    <unit id="accounts.change-client">
+      <segment>
+        <source> Change the Google setup </source>
+      </segment>
+    </unit>
+    <unit id="accounts.connect">
+      <segment>
+        <source> Connect a Google account </source>
+      </segment>
+    </unit>
+    <unit id="accounts.empty">
+      <segment>
+        <source>No account yet.</source>
+      </segment>
+    </unit>
+    <unit id="accounts.landing">
+      <segment>
+        <source>You can close this tab and go back to Email Enhancer.</source>
+      </segment>
+    </unit>
+    <unit id="accounts.signing-in">
+      <segment>
+        <source> Choose the account on the Google page that opened in your browser. </source>
+      </segment>
+    </unit>
+    <unit id="accounts.title">
+      <segment>
+        <source>Accounts</source>
+      </segment>
+    </unit>
+    <unit id="action.cancel">
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="action.save">
+      <segment>
+        <source> Save </source>
+      </segment>
+    </unit>
+    <unit id="google-client.console">
+      <segment>
+        <source> Open the Google Cloud console </source>
+      </segment>
+    </unit>
+    <unit id="google-client.id">
+      <segment>
+        <source>Client ID</source>
+      </segment>
+    </unit>
+    <unit id="google-client.intro">
+      <segment>
+        <source> The app reads your mail through a Google Cloud project of your own, so nobody else is involved. You do this once, for all your accounts. </source>
+      </segment>
+    </unit>
+    <unit id="google-client.secret">
+      <segment>
+        <source>Client secret</source>
+      </segment>
+    </unit>
+    <unit id="google-client.secret-again">
+      <segment>
+        <source>Enter the secret again to save a change.</source>
+      </segment>
+    </unit>
+    <unit id="google-client.step-client">
+      <segment>
+        <source> Create an OAuth client of type “Desktop app” and copy its ID and secret here. </source>
+      </segment>
+    </unit>
+    <unit id="google-client.step-consent">
+      <segment>
+        <source> Configure the consent screen and add your addresses as test users. </source>
+      </segment>
+    </unit>
+    <unit id="google-client.step-project">
+      <segment>
+        <source> In the Google Cloud console, create a project and enable the Gmail API. </source>
+      </segment>
+    </unit>
+    <unit id="google-client.title">
+      <segment>
+        <source>Set up Google once</source>
+      </segment>
+    </unit>
     <unit id="language.label">
       <segment>
         <source>Language</source>
       </segment>
     </unit>
-    <unit id="status.browser">
+    <unit id="shell.accounts">
+      <segment>
+        <source>Accounts</source>
+      </segment>
+    </unit>
+    <unit id="shell.browser">
       <segment>
         <source>Open the desktop app to reach your local data.</source>
+      </segment>
+    </unit>
+    <unit id="shell.sections">
+      <segment>
+        <source>Sections</source>
+      </segment>
+    </unit>
+    <unit id="shell.status">
+      <segment>
+        <source>Status</source>
       </segment>
     </unit>
     <unit id="status.error">

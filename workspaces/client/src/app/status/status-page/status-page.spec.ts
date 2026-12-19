@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { AppInfo, Desktop } from '../../core/desktop';
 import { StatusPage } from './status-page';
 
-async function render(available: boolean, appInfo: () => Promise<AppInfo>) {
+async function render(appInfo: () => Promise<AppInfo>) {
   TestBed.configureTestingModule({
-    providers: [{ provide: Desktop, useValue: { available, appInfo } }],
+    providers: [{ provide: Desktop, useValue: { appInfo } }],
   });
   const fixture = TestBed.createComponent(StatusPage);
   await fixture.whenStable();
@@ -12,7 +12,7 @@ async function render(available: boolean, appInfo: () => Promise<AppInfo>) {
 }
 
 it('shows the version and where the local data is', async () => {
-  const page = await render(true, async () => ({
+  const page = await render(async () => ({
     version: '0.1.0',
     workspaceDb: '/data/workspace.db',
   }));
@@ -24,15 +24,7 @@ it('shows the version and where the local data is', async () => {
 });
 
 it('says when the shell cannot answer', async () => {
-  const page = await render(true, () => Promise.reject(new Error('no folder')));
+  const page = await render(() => Promise.reject(new Error('no folder')));
 
   expect(page.querySelector('[role=alert]')).not.toBeNull();
-});
-
-it('asks for the desktop app in a plain browser', async () => {
-  const appInfo = vi.fn();
-  const page = await render(false, appInfo);
-
-  expect(page.textContent).toContain('Open the desktop app');
-  expect(appInfo).not.toHaveBeenCalled();
 });

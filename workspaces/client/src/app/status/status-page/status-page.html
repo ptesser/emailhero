@@ -1,7 +1,5 @@
 <h1 i18n="@@status.title">Status</h1>
-@if (!desktop.available) {
-  <p i18n="@@status.browser">Open the desktop app to reach your local data.</p>
-} @else if (info.error()) {
+@if (info.error()) {
   <p role="alert" i18n="@@status.error">The app could not read its local data folder.</p>
 } @else if (info.hasValue()) {
   <dl>

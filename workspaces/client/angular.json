@@ -52,7 +52,7 @@
         },
         "test": {
           "builder": "@angular/build:unit-test",
-          "options": { "buildTarget": "client:build:source", "tsConfig": "tsconfig.spec.json" }
+          "options": { "buildTarget": "client:build:source", "tsConfig": "tsconfig.spec.json", "setupFiles": ["src/test-setup.ts"] }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

@@ -7,7 +7,7 @@
 header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 1.5rem;
   padding: 0.75rem 1.5rem;
   border-block-end: 1px solid var(--tui-border-normal);
 }
@@ -17,4 +17,26 @@ main {
   min-block-size: 0;
   overflow: auto;
   padding: 1.5rem;
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  gap: 0.25rem;
+}
+
+a {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--tui-radius-m);
+  color: var(--tui-text-secondary);
+  text-decoration: none;
+}
+
+a:hover,
+a.active {
+  background: var(--tui-background-neutral-1);
+}
+
+a.active {
+  color: var(--tui-text-primary);
 }
