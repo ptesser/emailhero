@@ -23,6 +23,15 @@
             (reconnected)="connect()"
             (removed)="remove(account, $event.erase)"
           />
+          @if (account.connected) {
+            @if (syncOf(account); as status) {
+              <app-account-sync
+                [sync]="status"
+                (started)="sync(account)"
+                (extended)="extend(account, $event.everything)"
+              />
+            }
+          }
         </li>
       } @empty {
         <li i18n="@@accounts.empty">No account yet.</li>

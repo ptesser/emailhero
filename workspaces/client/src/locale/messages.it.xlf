@@ -18,6 +18,12 @@
         <target>Hai rifiutato l&apos;accesso nella pagina Google. Nessun account è stato collegato.</target>
       </segment>
     </unit>
+    <unit id="account-error.expired">
+      <segment state="translated">
+        <source>Google ended the access to this account. Connect it again with the same address.</source>
+        <target>Google ha chiuso l&apos;accesso a questo account. Ricollegalo con lo stesso indirizzo.</target>
+      </segment>
+    </unit>
     <unit id="account-error.keychain">
       <segment state="translated">
         <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
@@ -34,6 +40,12 @@
       <segment state="translated">
         <source>Google could not be reached. Check your connection and try again.</source>
         <target>Impossibile raggiungere Google. Controlla la connessione e riprova.</target>
+      </segment>
+    </unit>
+    <unit id="account-error.rate-limited">
+      <segment state="translated">
+        <source>Gmail asked to slow down. The sync goes on by itself in a few minutes.</source>
+        <target>Gmail ha chiesto di rallentare. La sincronizzazione riprende da sola fra qualche minuto.</target>
       </segment>
     </unit>
     <unit id="account-error.rejected">
@@ -58,6 +70,54 @@
       <segment state="translated">
         <source>Something went wrong. Try again.</source>
         <target>Qualcosa è andato storto. Riprova.</target>
+      </segment>
+    </unit>
+    <unit id="account-sync.checking">
+      <segment state="translated">
+        <source>Looking for changes…</source>
+        <target>Ricerca delle novità…</target>
+      </segment>
+    </unit>
+    <unit id="account-sync.extend-all">
+      <segment state="translated">
+        <source> Download all the mail </source>
+        <target>Scarica tutta la posta</target>
+      </segment>
+    </unit>
+    <unit id="account-sync.extend-year">
+      <segment state="translated">
+        <source> Add 12 older months </source>
+        <target>Aggiungi 12 mesi precedenti</target>
+      </segment>
+    </unit>
+    <unit id="account-sync.last">
+      <segment state="translated">
+        <source>updated <ph id="0" equiv="INTERPOLATION" disp="{{ status.lastSyncedAt | date: &apos;short&apos; }}"/></source>
+        <target>aggiornato il <ph id="0" equiv="INTERPOLATION" disp="{{ status.lastSyncedAt | date: &apos;short&apos; }}"/></target>
+      </segment>
+    </unit>
+    <unit id="account-sync.messages">
+      <segment state="translated">
+        <source>Messages on this computer: <ph id="0" equiv="INTERPOLATION" disp="{{ status.messages | number }}"/></source>
+        <target>Messaggi su questo computer: <ph id="0" equiv="INTERPOLATION" disp="{{ status.messages | number }}"/></target>
+      </segment>
+    </unit>
+    <unit id="account-sync.pending">
+      <segment state="translated">
+        <source>Still to download: <ph id="0" equiv="INTERPOLATION" disp="{{ status.pending | number }}"/>, about <ph id="1" equiv="INTERPOLATION_1" disp="{{ minutesLeft() | number }}"/> min. You can use or close the app: it goes on from where it stopped.</source>
+        <target>Ancora da scaricare: <ph id="0" equiv="INTERPOLATION" disp="{{ status.pending | number }}"/>, circa <ph id="1" equiv="INTERPOLATION_1" disp="{{ minutesLeft() | number }}"/> min. Puoi usare l&apos;app o chiuderla: riprende da dove si è fermata.</target>
+      </segment>
+    </unit>
+    <unit id="account-sync.since">
+      <segment state="translated">
+        <source>from <ph id="0" equiv="INTERPOLATION" disp="{{ status.since | date: &apos;mediumDate&apos; }}"/></source>
+        <target>dal <ph id="0" equiv="INTERPOLATION" disp="{{ status.since | date: &apos;mediumDate&apos; }}"/></target>
+      </segment>
+    </unit>
+    <unit id="account-sync.start">
+      <segment state="translated">
+        <source> Sync now </source>
+        <target>Sincronizza ora</target>
       </segment>
     </unit>
     <unit id="account.disconnected">

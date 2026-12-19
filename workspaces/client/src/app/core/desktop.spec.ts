@@ -19,11 +19,15 @@ it('calls the account commands with the arguments they expect', async () => {
   await desktop.setGoogleClient({ clientId: 'c1', clientSecret: null });
   await desktop.connectGoogle('Done');
   await desktop.removeAccount(3, true);
+  await desktop.syncAccount(3);
+  await desktop.extendSync(3, false);
 
   expect(calls).toEqual([
     ['set_google_client', { client: { clientId: 'c1', clientSecret: null } }],
     ['connect_google', { landingText: 'Done' }],
     ['remove_account', { id: 3, erase: true }],
+    ['sync_account', { id: 3 }],
+    ['extend_sync', { id: 3, everything: false }],
   ]);
 });
 

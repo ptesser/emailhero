@@ -11,7 +11,12 @@ async function render(desktop: Partial<Desktop>, client: GoogleClientInfo | null
       provideTaiga(),
       {
         provide: Desktop,
-        useValue: { googleClient: async () => client, accounts: async () => [ada], ...desktop },
+        useValue: {
+          googleClient: async () => client,
+          accounts: async () => [ada],
+          syncStatus: async () => [],
+          ...desktop,
+        },
       },
     ],
   });
@@ -93,4 +98,23 @@ it('removes an account with the choice about its data', async () => {
   await click('.erase');
 
   expect(removeAccount).toHaveBeenCalledWith(1, true);
+});
+
+it('shows how the sync goes and extends it on request', async () => {
+  const extendSync = vi.fn(async () => undefined);
+  const sync = {
+    accountId: 1,
+    running: false,
+    error: null,
+    messages: 1200,
+    pending: 0,
+    since: 1,
+    lastSyncedAt: 1,
+  };
+  const { page, click } = await render({ extendSync, syncStatus: async () => [sync] }, client);
+  expect(page.textContent).toContain('1,200');
+
+  await click('.extend-all');
+
+  expect(extendSync).toHaveBeenCalledWith(1, true);
 });

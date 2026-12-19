@@ -1,0 +1,72 @@
+@let status = sync();
+@if (status.error; as code) {
+  <app-account-error [code]="code" />
+}
+<p class="downloaded">
+  <ng-container i18n="@@account-sync.messages"
+    >Messages on this computer: {{ status.messages | number }}</ng-container
+  >
+  @if (status.since) {
+    ·
+    <ng-container i18n="@@account-sync.since"
+      >from {{ status.since | date: 'mediumDate' }}</ng-container
+    >
+  }
+  @if (status.lastSyncedAt) {
+    ·
+    <ng-container i18n="@@account-sync.last"
+      >updated {{ status.lastSyncedAt | date: 'short' }}</ng-container
+    >
+  }
+</p>
+@if (status.running) {
+  <p role="status">
+    @if (status.pending > 0) {
+      <ng-container i18n="@@account-sync.pending"
+        >Still to download: {{ status.pending | number }}, about {{ minutesLeft() | number }} min.
+        You can use or close the app: it goes on from where it stopped.</ng-container
+      >
+    } @else {
+      <ng-container i18n="@@account-sync.checking">Looking for changes…</ng-container>
+    }
+  </p>
+}
+<div class="actions">
+  @if (!status.running) {
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="secondary"
+      class="start"
+      (click)="started.emit()"
+      i18n="@@account-sync.start"
+    >
+      Sync now
+    </button>
+  }
+  @if (status.since) {
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      class="extend-year"
+      (click)="extended.emit({ everything: false })"
+      i18n="@@account-sync.extend-year"
+    >
+      Add 12 older months
+    </button>
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      class="extend-all"
+      (click)="extended.emit({ everything: true })"
+      i18n="@@account-sync.extend-all"
+    >
+      Download all the mail
+    </button>
+  }
+</div>

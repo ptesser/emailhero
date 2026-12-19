@@ -24,6 +24,19 @@ export interface NewGoogleClient {
   clientSecret: string | null;
 }
 
+export interface AccountSync {
+  accountId: number;
+  running: boolean;
+  /** The code of the last failure, until a sync succeeds. */
+  error: string | null;
+  messages: number;
+  /** Messages found and still to download. */
+  pending: number;
+  /** Unix milliseconds; null before the first sync, zero for all the mail. */
+  since: number | null;
+  lastSyncedAt: number | null;
+}
+
 /** The commands of src-tauri. */
 @Injectable({ providedIn: 'root' })
 export class Desktop {
@@ -61,6 +74,19 @@ export class Desktop {
 
   removeAccount(id: number, erase: boolean): Promise<void> {
     return invoke('remove_account', { id, erase });
+  }
+
+  syncStatus(): Promise<AccountSync[]> {
+    return invoke('sync_status');
+  }
+
+  syncAccount(id: number): Promise<void> {
+    return invoke('sync_account', { id });
+  }
+
+  /** Downloads one more year of older mail, or all of it. */
+  extendSync(id: number, everything: boolean): Promise<void> {
+    return invoke('extend_sync', { id, everything });
   }
 }
 
