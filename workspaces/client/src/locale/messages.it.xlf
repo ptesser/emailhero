@@ -588,6 +588,12 @@
         <target>Stato</target>
       </segment>
     </unit>
+    <unit id="shell.tags">
+      <segment state="translated">
+        <source>Tags</source>
+        <target>Tag</target>
+      </segment>
+    </unit>
     <unit id="status.error">
       <segment state="translated">
         <source>The app could not read its local data folder.</source>
@@ -613,6 +619,90 @@
       </segment>
     </unit>
     <unit id="tag-filter.label">
+      <segment state="translated">
+        <source>Tags</source>
+        <target>Tag</target>
+      </segment>
+    </unit>
+    <unit id="tag-form.color">
+      <segment state="translated">
+        <source>Colour</source>
+        <target>Colore</target>
+      </segment>
+    </unit>
+    <unit id="tag-form.color-number">
+      <segment state="translated">
+        <source>Colour <ph id="0" equiv="INTERPOLATION" disp="{{ $index + 1 }}"/></source>
+        <target>Colore <ph id="0" equiv="INTERPOLATION" disp="{{ $index + 1 }}"/></target>
+      </segment>
+    </unit>
+    <unit id="tag-form.name">
+      <segment state="translated">
+        <source>Name</source>
+        <target>Nome</target>
+      </segment>
+    </unit>
+    <unit id="tag-item.delete">
+      <segment state="translated">
+        <source> Delete </source>
+        <target>Elimina</target>
+      </segment>
+    </unit>
+    <unit id="tag-item.delete-confirm">
+      <segment state="translated">
+        <source> Delete the tag </source>
+        <target>Elimina il tag</target>
+      </segment>
+    </unit>
+    <unit id="tag-item.delete-question">
+      <segment state="translated">
+        <source> The tag is taken off its messages. The messages and their notes stay. </source>
+        <target>Il tag viene tolto dai suoi messaggi. I messaggi e le loro note restano.</target>
+      </segment>
+    </unit>
+    <unit id="tag-item.edit">
+      <segment state="translated">
+        <source> Edit </source>
+        <target>Modifica</target>
+      </segment>
+    </unit>
+    <unit id="tag-item.merge">
+      <segment state="translated">
+        <source> Merge </source>
+        <target>Unisci</target>
+      </segment>
+    </unit>
+    <unit id="tag-item.merge-question">
+      <segment state="translated">
+        <source> Choose the tag that takes these messages. “<ph id="0" equiv="INTERPOLATION" disp="{{ tag().name }}"/>” is then deleted. </source>
+        <target>Scegli il tag che prende questi messaggi. “<ph id="0" equiv="INTERPOLATION" disp="{{ tag().name }}"/>” viene poi eliminato.</target>
+      </segment>
+    </unit>
+    <unit id="tag-item.messages">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =0 {No message} =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+        <target>{VAR_PLURAL, plural, =0 {Nessun messaggio} =1 {1 messaggio} other {<ph id="0" equiv="INTERPOLATION"/> messaggi}}</target>
+      </segment>
+    </unit>
+    <unit id="tags.create">
+      <segment state="translated">
+        <source> New tag </source>
+        <target>Nuovo tag</target>
+      </segment>
+    </unit>
+    <unit id="tags.empty">
+      <segment state="translated">
+        <source>No tag yet. Create one here or from a message.</source>
+        <target>Ancora nessun tag. Creane uno qui o da un messaggio.</target>
+      </segment>
+    </unit>
+    <unit id="tags.intro">
+      <segment state="translated">
+        <source> All your accounts share the same tags. The labels of Gmail are separate and do not change here. </source>
+        <target>Tutti i tuoi account usano gli stessi tag. Le etichette di Gmail sono separate e non cambiano da qui.</target>
+      </segment>
+    </unit>
+    <unit id="tags.title">
       <segment state="translated">
         <source>Tags</source>
         <target>Tag</target>

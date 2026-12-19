@@ -1,0 +1,102 @@
+@if (doing() === 'editing') {
+  <app-tag-form [tag]="tag()" (saved)="update($event)" (cancelled)="doing.set(null)" />
+} @else {
+  <div class="row">
+    <div class="name">
+      <strong><app-tag-label [tag]="tag()" /></strong>
+      <span>
+        <ng-container i18n="@@tag-item.messages">{tag().messages, plural,
+          =0 {No message}
+          =1 {1 message}
+          other {{{ tag().messages | number }} messages}
+        }</ng-container>
+        @if (tag().accounts.length) {
+          · {{ tag().accounts.join(', ') }}
+        }
+      </span>
+    </div>
+    @if (!doing()) {
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="flat"
+        class="edit"
+        (click)="doing.set('editing')"
+        i18n="@@tag-item.edit"
+      >
+        Edit
+      </button>
+      @if (others().length) {
+        <button
+          tuiButton
+          type="button"
+          size="s"
+          appearance="flat"
+          class="merge"
+          (click)="doing.set('merging')"
+          i18n="@@tag-item.merge"
+        >
+          Merge
+        </button>
+      }
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="flat"
+        class="delete"
+        (click)="doing.set('deleting')"
+        i18n="@@tag-item.delete"
+      >
+        Delete
+      </button>
+    }
+  </div>
+}
+@if (doing() === 'merging' || doing() === 'deleting') {
+  <div class="confirm" role="group" [attr.aria-label]="tag().name">
+    @if (doing() === 'merging') {
+      <p i18n="@@tag-item.merge-question">
+        Choose the tag that takes these messages. “{{ tag().name }}” is then deleted.
+      </p>
+      @for (other of others(); track other.id) {
+        <button
+          tuiButton
+          type="button"
+          size="s"
+          appearance="secondary"
+          class="into"
+          (click)="merge(other.id)"
+        >
+          <app-tag-label [tag]="other" />
+        </button>
+      }
+    } @else {
+      <p i18n="@@tag-item.delete-question">
+        The tag is taken off its messages. The messages and their notes stay.
+      </p>
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="secondary-destructive"
+        class="confirm-delete"
+        (click)="delete()"
+        i18n="@@tag-item.delete-confirm"
+      >
+        Delete the tag
+      </button>
+    }
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      (click)="doing.set(null)"
+      i18n="@@action.cancel"
+    >
+      Cancel
+    </button>
+  </div>
+}

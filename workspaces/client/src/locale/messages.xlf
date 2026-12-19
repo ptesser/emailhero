@@ -491,6 +491,11 @@
         <source>Status</source>
       </segment>
     </unit>
+    <unit id="shell.tags">
+      <segment>
+        <source>Tags</source>
+      </segment>
+    </unit>
     <unit id="status.error">
       <segment>
         <source>The app could not read its local data folder.</source>
@@ -512,6 +517,76 @@
       </segment>
     </unit>
     <unit id="tag-filter.label">
+      <segment>
+        <source>Tags</source>
+      </segment>
+    </unit>
+    <unit id="tag-form.color">
+      <segment>
+        <source>Colour</source>
+      </segment>
+    </unit>
+    <unit id="tag-form.color-number">
+      <segment>
+        <source>Colour <ph id="0" equiv="INTERPOLATION" disp="{{ $index + 1 }}"/></source>
+      </segment>
+    </unit>
+    <unit id="tag-form.name">
+      <segment>
+        <source>Name</source>
+      </segment>
+    </unit>
+    <unit id="tag-item.delete">
+      <segment>
+        <source> Delete </source>
+      </segment>
+    </unit>
+    <unit id="tag-item.delete-confirm">
+      <segment>
+        <source> Delete the tag </source>
+      </segment>
+    </unit>
+    <unit id="tag-item.delete-question">
+      <segment>
+        <source> The tag is taken off its messages. The messages and their notes stay. </source>
+      </segment>
+    </unit>
+    <unit id="tag-item.edit">
+      <segment>
+        <source> Edit </source>
+      </segment>
+    </unit>
+    <unit id="tag-item.merge">
+      <segment>
+        <source> Merge </source>
+      </segment>
+    </unit>
+    <unit id="tag-item.merge-question">
+      <segment>
+        <source> Choose the tag that takes these messages. “<ph id="0" equiv="INTERPOLATION" disp="{{ tag().name }}"/>” is then deleted. </source>
+      </segment>
+    </unit>
+    <unit id="tag-item.messages">
+      <segment>
+        <source>{VAR_PLURAL, plural, =0 {No message} =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+      </segment>
+    </unit>
+    <unit id="tags.create">
+      <segment>
+        <source> New tag </source>
+      </segment>
+    </unit>
+    <unit id="tags.empty">
+      <segment>
+        <source>No tag yet. Create one here or from a message.</source>
+      </segment>
+    </unit>
+    <unit id="tags.intro">
+      <segment>
+        <source> All your accounts share the same tags. The labels of Gmail are separate and do not change here. </source>
+      </segment>
+    </unit>
+    <unit id="tags.title">
       <segment>
         <source>Tags</source>
       </segment>

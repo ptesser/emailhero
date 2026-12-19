@@ -1,0 +1,42 @@
+<h1 i18n="@@tags.title">Tags</h1>
+<p i18n="@@tags.intro">
+  All your accounts share the same tags. The labels of Gmail are separate and do not change here.
+</p>
+@if (error(); as code) {
+  <app-command-error [code]="code" />
+}
+@if (tags.error(); as failure) {
+  <app-command-error [code]="errorCode(failure.cause ?? failure)" />
+} @else if (tags.hasValue()) {
+  <ul>
+    @for (tag of tags.value(); track tag.id) {
+      <li>
+        <app-tag-item
+          [tag]="tag"
+          [allTags]="tags.value()"
+          (updated)="update($event)"
+          (merged)="merge(tag.id, $event.into)"
+          (deleted)="delete(tag.id)"
+        />
+      </li>
+    } @empty {
+      <li i18n="@@tags.empty">No tag yet. Create one here or from a message.</li>
+    }
+  </ul>
+  @if (creating()) {
+    <app-tag-form (saved)="create($event.name)" (cancelled)="creating.set(false)" />
+  } @else {
+    <button
+      tuiButton
+      type="button"
+      size="m"
+      class="create"
+      (click)="creating.set(true)"
+      i18n="@@tags.create"
+    >
+      New tag
+    </button>
+  }
+} @else {
+  <tui-loader />
+}

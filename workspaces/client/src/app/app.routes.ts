@@ -12,6 +12,10 @@ export const routes: Routes = [
           import('./messages/messages-page/messages-page').then((m) => m.MessagesPage),
       },
       {
+        path: 'tags',
+        loadComponent: () => import('./tags/tags-page/tags-page').then((m) => m.TagsPage),
+      },
+      {
         path: 'accounts',
         loadComponent: () =>
           import('./accounts/accounts-page/accounts-page').then((m) => m.AccountsPage),

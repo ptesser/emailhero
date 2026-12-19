@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  max-inline-size: 48rem;
+}
+
+h1 {
+  margin-block-start: 0;
+}
+
+p {
+  color: var(--tui-text-secondary);
+}
+
+ul {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--tui-border-normal);
+}

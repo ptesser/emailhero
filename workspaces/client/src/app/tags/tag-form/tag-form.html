@@ -1,0 +1,37 @@
+<form (submit)="$event.preventDefault(); submit()">
+  <tui-textfield tuiTextfieldSize="m">
+    <label tuiLabel i18n="@@tag-form.name">Name</label>
+    <input tuiInput name="name" autocomplete="off" [(ngModel)]="name" />
+  </tui-textfield>
+  @if (tag()) {
+    <fieldset>
+      <legend i18n="@@tag-form.color">Colour</legend>
+      @for (option of colors; track option) {
+        <label [style.--color]="option">
+          <input
+            type="radio"
+            name="color"
+            [value]="$index"
+            [checked]="$index === color()"
+            (change)="color.set($index)"
+          />
+          <span class="hidden" i18n="@@tag-form.color-number">Colour {{ $index + 1 }}</span>
+        </label>
+      }
+    </fieldset>
+  }
+  <button tuiButton type="submit" size="s" [disabled]="!complete()" i18n="@@action.save">
+    Save
+  </button>
+  <button
+    tuiButton
+    type="button"
+    size="s"
+    appearance="flat"
+    class="cancel"
+    (click)="cancelled.emit()"
+    i18n="@@action.cancel"
+  >
+    Cancel
+  </button>
+</form>
