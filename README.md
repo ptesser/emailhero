@@ -27,6 +27,12 @@ Run the core tests (requires Docker, not Rust):
 scripts/rust.sh test
 ```
 
+Run the client checks (requires Node 24 and yarn 1):
+
+```bash
+cd workspaces/client && yarn install && yarn lint && yarn test
+```
+
 Run the same security scans used in CI (requires Docker):
 
 ```bash

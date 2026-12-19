@@ -13,6 +13,7 @@ Every repeatable development task lives in `scripts/` as an executable script wi
 
 | Script | Purpose |
 |---|---|
+| `scripts/generated-paths.sh` | List generated paths and the command that writes each |
 | `scripts/install-hooks.sh` | Enable `.githooks` for this clone |
 | `scripts/lint-commit-msg.sh` | Validate Conventional Commits format, scopes, line length, and trailers |
 | `scripts/lint-commit-msg.test.sh` | Test cases for `scripts/lint-commit-msg.sh` |
@@ -53,10 +54,26 @@ Docker covers the core crate, not the whole desktop app:
 If an intentional exception is needed later for `trivy`, add `.trivyignore.yaml` with a concise
 statement for each entry; `scripts/security.sh` picks it up automatically when present.
 
+## Client
+
+`workspaces/client` needs Node 24 (`.tool-versions`), yarn 1, and, for the desktop window, Rust from
+`rustup` on the host. From that folder:
+
+| Command | Purpose |
+|---|---|
+| `yarn start` | UI in the browser, in English; `yarn start -c it` for Italian |
+| `yarn app:dev` | Desktop app with live reload, in English only |
+| `yarn app:build` | Both languages and the installers of the current system |
+| `yarn extract-i18n` | Update `src/locale` from the templates |
+| `yarn icons` | Regenerate `src-tauri/icons` from `src-tauri/icon.svg` |
+
+`scripts/generated-paths.sh` lists the files these commands write; never edit them by hand.
+
 ## CI workflows
 
 - `.github/workflows/static-checks.yaml`: runs `scripts/lint-commit-msg.test.sh` and lints every
-  non-merge commit of a pull request with `--final`; runs the `workspaces/core` tests.
+  non-merge commit of a pull request with `--final`; runs the `workspaces/core` tests,
+  and the lint, tests, translations and build of `workspaces/client`.
 - `.github/workflows/security.yaml`: runs the four `scripts/security.sh` checks on pull requests,
   pushes to `main`, and weekly on Mondays at 05:00 UTC.
 

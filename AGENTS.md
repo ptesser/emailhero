@@ -8,7 +8,7 @@ Code, comments, commits, APIs, and documentation are in English.
 
 ## Workspaces
 
-`workspaces/core` is scaffolded; `workspaces/client` and `fixtures` are planned.
+`workspaces/core` and `workspaces/client` are scaffolded; `fixtures` is planned.
 
 | Path | Content | Commit scope |
 |---|---|---|
@@ -21,8 +21,7 @@ Code, comments, commits, APIs, and documentation are in English.
 ## Rules
 
 1. Configuration over code; generate code where a schema already says it all.
-2. Generated files are regenerated, never edited. List them in a `scripts/generated-paths.sh` once
-   generators exist.
+2. Generated files are regenerated, never edited. `scripts/generated-paths.sh` lists them.
 3. Local-only by default: do not send emails, metadata, tokens, or attachments to external services
    without explicit opt-in from the user.
 4. No secret, OAuth token, or real email data in the repository or in an image. Tests and fixtures

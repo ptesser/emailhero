@@ -9,7 +9,9 @@ content, metadata, attachments, or tokens leave the machine without explicit use
   Linux) for third-party local installation with native OS keychain access and low memory footprint.
 - **UI**: Angular (standalone components, signals, `OnPush`, built-in control flow, `inject()`),
   following the same conventions used in `omni`, with Taiga UI as the component library.
-- **Languages**: English and Italian, with every UI string translatable from the first page.
+- **Languages**: English and Italian, with every UI string translatable from the first page. Angular
+  native i18n makes one build per language (English at `/`, Italian at `/it/`). The app opens in the
+  language of the system until the user picks one; switching reloads the window.
 - **Shared core**: Rust library crate (`workspaces/core`) consumed by the Tauri shell in
   `workspaces/client/src-tauri` so future CLI or companion tools can reuse sync, search, analytics,
   AI, and export/import logic directly.
