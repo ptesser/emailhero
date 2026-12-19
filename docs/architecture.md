@@ -8,7 +8,8 @@ content, metadata, attachments, or tokens leave the machine without explicit use
 - **Desktop packaging**: Tauri v2 (`.dmg` on macOS, `.msi`/`.exe` on Windows, `.AppImage`/`.deb` on
   Linux) for third-party local installation with native OS keychain access and low memory footprint.
 - **UI**: Angular (standalone components, signals, `OnPush`, built-in control flow, `inject()`),
-  following the same conventions used in `omni`.
+  following the same conventions used in `omni`, with Taiga UI as the component library.
+- **Languages**: English and Italian, with every UI string translatable from the first page.
 - **Shared core**: Rust library crate (`workspaces/core`) consumed by the Tauri shell in
   `workspaces/client/src-tauri` so future CLI or companion tools can reuse sync, search, analytics,
   AI, and export/import logic directly.

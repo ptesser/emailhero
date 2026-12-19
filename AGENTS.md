@@ -52,6 +52,8 @@ Code, comments, commits, APIs, and documentation are in English.
 
 ## UI
 
+Use Taiga UI components; every string is translatable, in English and Italian.
+
 Follow Angular best practices (`angular.dev/style-guide`): standalone components, signals,
 `OnPush`, built-in control flow (`@if`, `@for`, `@switch`), and `inject()`.
 
