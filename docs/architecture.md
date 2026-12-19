@@ -86,6 +86,9 @@ Two complementary mechanisms protect local user data:
 ### Reconciliation and Import Safety
 
 - Local records reference messages via stable keys: `(provider, account_fingerprint,
-  remote_message_id)` with RFC 5322 `Message-ID` fallback, never internal SQLite row IDs.
+  remote_message_id)` with RFC 5322 `Message-ID` fallback within the same account, never internal
+  SQLite row IDs.
+- Tags and notes belong to one account: the same email received by two accounts is two messages.
+  Only an import may link them by `Message-ID`, and the user confirms each proposal in the preview.
 - Import always supports a dry-run preview (new, conflicting, orphaned items), explicit merge modes
   (`skip`, `overwrite`, `keep_newest`), and schema migrations keyed by `schema_version`.
