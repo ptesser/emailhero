@@ -36,6 +36,12 @@ content, metadata, attachments, or tokens leave the machine without explicit use
   with the client that obtained it. The client secret is never sent back to the window.
 - **v1 Gmail scope**: `gmail.readonly` with incremental sync via Gmail `historyId`. Write actions
   (archive, labels, drafts, send) are deferred past v1.
+- **Writing Gmail labels (planned, after v1)**: applying a label needs the broader `gmail.modify`
+  scope. It will be opt-in per account, through a new sign-in, because Google has no incremental
+  authorization for desktop apps; accounts that do not opt in stay read-only. Until then the sync
+  keeps the Gmail id of each label beside its name, as writing needs the id.
+- **Tags are not Gmail labels**: tag names are local and shared by all accounts, labels belong to one
+  Gmail account. Whether a tag can be linked to a label is still to be decided.
 - **Multi-provider**: all mail access goes through a `MailProvider` trait so IMAP/SMTP and Microsoft
   Graph adapters can be added without changing UI, search, or analytics layers.
 
