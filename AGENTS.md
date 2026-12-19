@@ -8,7 +8,7 @@ Code, comments, commits, APIs, and documentation are in English.
 
 ## Workspaces
 
-No code workspace has been scaffolded yet. Planned layout:
+`workspaces/core` is scaffolded; `workspaces/client` and `fixtures` are planned.
 
 | Path | Content | Commit scope |
 |---|---|---|

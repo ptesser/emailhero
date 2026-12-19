@@ -56,7 +56,7 @@ statement for each entry; `scripts/security.sh` picks it up automatically when p
 ## CI workflows
 
 - `.github/workflows/static-checks.yaml`: runs `scripts/lint-commit-msg.test.sh` and lints every
-  non-merge commit of a pull request with `--final`.
+  non-merge commit of a pull request with `--final`; runs the `workspaces/core` tests.
 - `.github/workflows/security.yaml`: runs the four `scripts/security.sh` checks on pull requests,
   pushes to `main`, and weekly on Mondays at 05:00 UTC.
 

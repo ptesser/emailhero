@@ -21,6 +21,12 @@ Run the commit message linter test suite:
 scripts/lint-commit-msg.test.sh
 ```
 
+Run the core tests (requires Docker, not Rust):
+
+```bash
+scripts/rust.sh test
+```
+
 Run the same security scans used in CI (requires Docker):
 
 ```bash
