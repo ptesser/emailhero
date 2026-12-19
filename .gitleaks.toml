@@ -1,0 +1,3 @@
+# Secrets scan (scripts/security.sh secrets): extend default rules for repository checks.
+[extend]
+useDefault = true
