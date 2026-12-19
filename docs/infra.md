@@ -16,6 +16,7 @@ Every repeatable development task lives in `scripts/` as an executable script wi
 | `scripts/install-hooks.sh` | Enable `.githooks` for this clone |
 | `scripts/lint-commit-msg.sh` | Validate Conventional Commits format, scopes, line length, and trailers |
 | `scripts/lint-commit-msg.test.sh` | Test cases for `scripts/lint-commit-msg.sh` |
+| `scripts/rust.sh` | Run cargo for `workspaces/core` in a pinned Docker image |
 | `scripts/security.sh` | Run `gitleaks`, `trivy`, and `zizmor` in pinned Docker images |
 
 ### Commit message rules
@@ -23,6 +24,22 @@ Every repeatable development task lives in `scripts/` as an executable script wi
 `scripts/lint-commit-msg.sh` is the single source of truth for allowed types and scopes. During
 review, `fixup!`, `squash!`, and `amend!` headers are accepted; CI invokes `--final` to refuse them
 before merge.
+
+### Rust in Docker
+
+`scripts/rust.sh` mounts `workspaces/core` and keeps the cargo registry and build output in
+`${XDG_CACHE_HOME:-~/.cache}/email-enhancer`. The image has no `rustfmt` or `clippy`.
+
+Docker covers the core crate, not the whole desktop app:
+
+| Task | In Docker |
+|---|---|
+| Build and test `workspaces/core` | Yes |
+| Build and test the Angular UI | Yes |
+| Linux bundles (`.AppImage`, `.deb`) | Yes |
+| macOS bundle (`.dmg`) | No, needs a macOS host or CI runner |
+| Windows bundles (`.msi`, `.exe`) | No, built on a Windows host or CI runner |
+| Running the app (native window, OS keychain) | No, runs on the host with Rust installed |
 
 ### Security scans
 

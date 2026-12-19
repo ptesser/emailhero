@@ -14,9 +14,10 @@ fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 core="${root}/workspaces/core"
-image="${EMAIL_ENHANCER_RUST_IMAGE:-rust:1-bookworm}"
-cargo_cache="email-enhancer-cargo-cache"
-target_cache="email-enhancer-core-target"
+image="${EMAIL_ENHANCER_RUST_IMAGE:-rust:1.100.1-bookworm@sha256:06c6f058ead65e977c85a8efe6896e543d0785db44c185831733b58ec74084cd}"
+# Host folders, not named volumes: Docker creates those owned by root and --user cannot write to them.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/email-enhancer"
+mkdir -p "${cache}/cargo" "${cache}/target"
 
 exec docker run --rm -i --init \
   --user "$(id -u):$(id -g)" \
@@ -24,7 +25,7 @@ exec docker run --rm -i --init \
   --env CARGO_HOME=/cargo \
   --env CARGO_TARGET_DIR=/target \
   --volume "${core}:${core}" \
-  --volume "${cargo_cache}:/cargo" \
-  --volume "${target_cache}:/target" \
+  --volume "${cache}/cargo:/cargo" \
+  --volume "${cache}/target:/target" \
   --workdir "${core}" \
-  --entrypoint sh "${image}" -c 'mkdir -p "$HOME" /cargo /target && exec cargo "$@"' cargo "$@"
+  --entrypoint sh "${image}" -c 'mkdir -p "$HOME" && exec cargo "$@"' cargo "$@"
