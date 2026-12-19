@@ -1,0 +1,37 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Email Enhancer",
+  "version": "../package.json",
+  "identifier": "dev.emailenhancer.client",
+  "build": {
+    "beforeDevCommand": "yarn start",
+    "devUrl": "http://localhost:4200",
+    "beforeBuildCommand": "yarn build",
+    "frontendDist": "../dist/client/browser"
+  },
+  "app": {
+    "windows": [
+      { "title": "Email Enhancer", "width": 1200, "height": 800, "minWidth": 800, "minHeight": 600 }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost",
+        "img-src": "'self' data:",
+        "style-src": "'self' 'unsafe-inline'"
+      },
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

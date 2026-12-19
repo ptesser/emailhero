@@ -1,0 +1,16 @@
+[package]
+name = "email-enhancer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "email_enhancer_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+email-enhancer-core = { path = "../../core" }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
