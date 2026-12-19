@@ -1,0 +1,47 @@
+<ul>
+  @for (thread of threads(); track thread.messageId) {
+    <li>
+      <a routerLink="/messages" [queryParams]="{ message: thread.messageId }">
+        <span class="what">
+          <span class="line">
+            @if (thread.subject) {
+              {{ thread.subject }}
+            } @else {
+              <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
+            }
+          </span>
+          <span class="line detail">
+            {{ thread.person }}
+            @if (showReason()) {
+              ·
+              @if (thread.byLabel) {
+                <ng-container i18n="@@waiting-list.label">has the label</ng-container>
+              } @else {
+                <ng-container i18n="@@waiting-list.question">asks something</ng-container>
+              }
+            }
+          </span>
+        </span>
+        <span class="days" i18n="@@waiting-list.days">{thread.days, plural,
+          =0 {today}
+          =1 {1 day}
+          other {{{ thread.days }} days}
+        }</span>
+      </a>
+    </li>
+  } @empty {
+    <li class="detail" i18n="@@waiting-list.empty">None in this period.</li>
+  }
+</ul>
+@if (threads().length < waiting().threads.length) {
+  <button
+    tuiButton
+    type="button"
+    size="s"
+    appearance="flat"
+    (click)="showAll()"
+    i18n="@@waiting-list.more"
+  >
+    Show the latest {{ waiting().threads.length }}
+  </button>
+}

@@ -1,0 +1,9 @@
+<label>
+  <ng-container i18n="@@label-picker.label">Gmail label</ng-container>
+  <select (change)="pick($event)">
+    <option value="" [selected]="!selected()" i18n="@@label-picker.none">None</option>
+    @for (label of labels(); track label) {
+      <option [value]="label" [selected]="label === selected()">{{ label }}</option>
+    }
+  </select>
+</label>

@@ -109,6 +109,47 @@ export interface MessageDetail extends MessageSummary {
   url: string;
 }
 
+export interface WaitingThread {
+  /** The last message. */
+  messageId: number;
+  subject: string;
+  /** Whoever wrote it, or got it from the user. */
+  person: string;
+  sentAt: number;
+  /** Here for its Gmail label, not for a question. */
+  byLabel: boolean;
+}
+
+/** The latest conversations without a reply; `total` counts those left out too. */
+export interface Waiting {
+  total: number;
+  threads: WaitingThread[];
+}
+
+export interface MonthFigures {
+  /** As `2026-01`. */
+  month: string;
+  received: number;
+  sent: number;
+}
+
+export interface Dashboard {
+  /** The first day, as `2026-01-01`. */
+  since: string;
+  days: number;
+  received: number;
+  sent: number;
+  /** The median time to reply; null when the user never did. */
+  replyMinutes: number | null;
+  months: MonthFigures[];
+  senders: { name: string; address: string; messages: number }[];
+  /** Received messages by day of the week, from Monday, and by two hours. */
+  arrivals: number[][];
+  waitingForUser: Waiting;
+  waitingForOthers: Waiting;
+  tags: { tag: TagLabel; messages: number }[];
+}
+
 /** The commands of src-tauri. */
 @Injectable({ providedIn: 'root' })
 export class Desktop {
@@ -174,6 +215,20 @@ export class Desktop {
   /** Null when the message is no longer here. */
   readMessage(id: number): Promise<MessageDetail | null> {
     return invoke('read_message', { id });
+  }
+
+  /** The figures of the last calendar months, the current one included. */
+  dashboard(
+    accountId: number | null,
+    months: number,
+    waitingLabel: string | null,
+  ): Promise<Dashboard> {
+    return invoke('read_dashboard', { accountId, months, waitingLabel });
+  }
+
+  /** The labels the user made in Gmail. */
+  gmailLabels(): Promise<string[]> {
+    return invoke('gmail_labels');
   }
 
   tags(): Promise<Tag[]> {

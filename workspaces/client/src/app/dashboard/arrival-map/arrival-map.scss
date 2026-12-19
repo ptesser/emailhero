@@ -1,0 +1,67 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  table-layout: fixed;
+}
+
+td,
+th {
+  padding: 0;
+}
+
+th,
+thead td {
+  color: var(--tui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: normal;
+  text-align: start;
+}
+
+thead td {
+  inline-size: 2.5rem;
+}
+
+.slot {
+  display: block;
+  block-size: 1.5rem;
+  border-radius: 4px;
+}
+
+footer,
+.scale {
+  display: flex;
+  align-items: center;
+}
+
+footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--tui-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.scale {
+  gap: 3px;
+}
+
+.step {
+  inline-size: 1rem;
+  block-size: 0.75rem;
+  border-radius: 3px;
+}
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

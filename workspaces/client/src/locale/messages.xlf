@@ -71,9 +71,119 @@
         <source>Something went wrong. Try again.</source>
       </segment>
     </unit>
+    <unit id="dashboard.a-day">
+      <segment>
+        <source>about <ph id="0" equiv="INTERPOLATION" disp="{{ number(data.received / data.days) }}"/> a day</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.arrivals">
+      <segment>
+        <source>When the mail arrives</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.by-month">
+      <segment>
+        <source>Mail received and sent, by month</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.months-12">
+      <segment>
+        <source>12 months</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.months-3">
+      <segment>
+        <source>3 months</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.months-6">
+      <segment>
+        <source>6 months</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.no-account">
+      <segment>
+        <source>Connect an account to see its figures here.</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.no-tags">
+      <segment>
+        <source>No tagged message in this period.</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.period">
+      <segment>
+        <source>Period</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.received">
+      <segment>
+        <source>Received</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.reply">
+      <segment>
+        <source>Your replies take</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.reply-note">
+      <segment>
+        <source>median: half of them are faster</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.senders">
+      <segment>
+        <source>Who writes to you most</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.sent">
+      <segment>
+        <source>Sent</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.tags">
+      <segment>
+        <source>Messages by tag</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.title">
+      <segment>
+        <source>Dashboard</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-count">
+      <segment>
+        <source>Waiting for you</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-note">
+      <segment>
+        <source>conversations still for more than 2 days</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-others">
+      <segment>
+        <source>Waiting for their reply</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-others-rule">
+      <segment>
+        <source> The last message is yours, and either it asks something or the conversation has the label you choose here. </source>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-user">
+      <segment>
+        <source>Waiting for your reply</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-user-rule">
+      <segment>
+        <source> The last message is not yours and is more than 2 days old. Newsletters and automatic mail are left out. </source>
+      </segment>
+    </unit>
     <unit id="account-filter.all">
       <segment>
-        <source> All accounts </source>
+        <source>All accounts</source>
       </segment>
     </unit>
     <unit id="account-filter.label">
@@ -196,6 +306,21 @@
         <source> Save </source>
       </segment>
     </unit>
+    <unit id="arrival-map.less">
+      <segment>
+        <source>Less</source>
+      </segment>
+    </unit>
+    <unit id="arrival-map.messages">
+      <segment>
+        <source>{VAR_PLURAL, plural, =0 {no message} =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+      </segment>
+    </unit>
+    <unit id="arrival-map.more">
+      <segment>
+        <source>More</source>
+      </segment>
+    </unit>
     <unit id="google-client.console">
       <segment>
         <source> Open the Google Cloud console </source>
@@ -239,6 +364,16 @@
     <unit id="google-client.title">
       <segment>
         <source>Set up Google once</source>
+      </segment>
+    </unit>
+    <unit id="label-picker.label">
+      <segment>
+        <source>Gmail label</source>
+      </segment>
+    </unit>
+    <unit id="label-picker.none">
+      <segment>
+        <source>None</source>
       </segment>
     </unit>
     <unit id="language.label">
@@ -466,6 +601,21 @@
         <source>{VAR_PLURAL, plural, =1 {1 conversation} other {<ph id="0" equiv="INTERPOLATION"/> conversations}}</source>
       </segment>
     </unit>
+    <unit id="month-chart.figures">
+      <segment>
+        <source><ph id="0" equiv="received" disp="receivedCount"/> received, <ph id="1" equiv="sent" disp="sentCount"/> sent</source>
+      </segment>
+    </unit>
+    <unit id="month-chart.received">
+      <segment>
+        <source>Received</source>
+      </segment>
+    </unit>
+    <unit id="month-chart.sent">
+      <segment>
+        <source>Sent</source>
+      </segment>
+    </unit>
     <unit id="shell.accounts">
       <segment>
         <source>Accounts</source>
@@ -474,6 +624,11 @@
     <unit id="shell.browser">
       <segment>
         <source>Open the desktop app to reach your local data.</source>
+      </segment>
+    </unit>
+    <unit id="shell.dashboard">
+      <segment>
+        <source>Dashboard</source>
       </segment>
     </unit>
     <unit id="shell.messages">
@@ -589,6 +744,31 @@
     <unit id="tags.title">
       <segment>
         <source>Tags</source>
+      </segment>
+    </unit>
+    <unit id="waiting-list.days">
+      <segment>
+        <source>{VAR_PLURAL, plural, =0 {today} =1 {1 day} other {<ph id="0" equiv="INTERPOLATION"/> days}}</source>
+      </segment>
+    </unit>
+    <unit id="waiting-list.empty">
+      <segment>
+        <source>None in this period.</source>
+      </segment>
+    </unit>
+    <unit id="waiting-list.label">
+      <segment>
+        <source>has the label</source>
+      </segment>
+    </unit>
+    <unit id="waiting-list.more">
+      <segment>
+        <source> Show the latest <ph id="0" equiv="INTERPOLATION" disp="{{ waiting().threads.length }}"/> </source>
+      </segment>
+    </unit>
+    <unit id="waiting-list.question">
+      <segment>
+        <source>asks something</source>
       </segment>
     </unit>
   </file>

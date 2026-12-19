@@ -84,9 +84,141 @@
         <target>Qualcosa è andato storto. Riprova.</target>
       </segment>
     </unit>
+    <unit id="dashboard.a-day">
+      <segment state="translated">
+        <source>about <ph id="0" equiv="INTERPOLATION" disp="{{ number(data.received / data.days) }}"/> a day</source>
+        <target>circa <ph id="0" equiv="INTERPOLATION" disp="{{ number(data.received / data.days) }}"/> al giorno</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.arrivals">
+      <segment state="translated">
+        <source>When the mail arrives</source>
+        <target>Quando arriva la posta</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.by-month">
+      <segment state="translated">
+        <source>Mail received and sent, by month</source>
+        <target>Posta ricevuta e inviata, per mese</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.months-12">
+      <segment state="translated">
+        <source>12 months</source>
+        <target>12 mesi</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.months-3">
+      <segment state="translated">
+        <source>3 months</source>
+        <target>3 mesi</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.months-6">
+      <segment state="translated">
+        <source>6 months</source>
+        <target>6 mesi</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.no-account">
+      <segment state="translated">
+        <source>Connect an account to see its figures here.</source>
+        <target>Collega un account per vedere qui i suoi dati.</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.no-tags">
+      <segment state="translated">
+        <source>No tagged message in this period.</source>
+        <target>Nessun messaggio con tag in questo periodo.</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.period">
+      <segment state="translated">
+        <source>Period</source>
+        <target>Periodo</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.received">
+      <segment state="translated">
+        <source>Received</source>
+        <target>Ricevuti</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.reply">
+      <segment state="translated">
+        <source>Your replies take</source>
+        <target>Rispondi in</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.reply-note">
+      <segment state="translated">
+        <source>median: half of them are faster</source>
+        <target>mediana: metà delle risposte è più veloce</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.senders">
+      <segment state="translated">
+        <source>Who writes to you most</source>
+        <target>Chi ti scrive di più</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.sent">
+      <segment state="translated">
+        <source>Sent</source>
+        <target>Inviati</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.tags">
+      <segment state="translated">
+        <source>Messages by tag</source>
+        <target>Messaggi per tag</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.title">
+      <segment state="translated">
+        <source>Dashboard</source>
+        <target>Dashboard</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-count">
+      <segment state="translated">
+        <source>Waiting for you</source>
+        <target>In attesa di te</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-note">
+      <segment state="translated">
+        <source>conversations still for more than 2 days</source>
+        <target>conversazioni ferme da più di 2 giorni</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-others">
+      <segment state="translated">
+        <source>Waiting for their reply</source>
+        <target>In attesa di una loro risposta</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-others-rule">
+      <segment state="translated">
+        <source> The last message is yours, and either it asks something or the conversation has the label you choose here. </source>
+        <target>L’ultimo messaggio è tuo, e contiene una domanda oppure la conversazione ha l’etichetta che scegli qui.</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-user">
+      <segment state="translated">
+        <source>Waiting for your reply</source>
+        <target>In attesa di una tua risposta</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.waiting-user-rule">
+      <segment state="translated">
+        <source> The last message is not yours and is more than 2 days old. Newsletters and automatic mail are left out. </source>
+        <target>L’ultimo messaggio non è tuo e ha più di 2 giorni. Newsletter e posta automatica sono escluse.</target>
+      </segment>
+    </unit>
     <unit id="account-filter.all">
       <segment state="translated">
-        <source> All accounts </source>
+        <source>All accounts</source>
         <target>Tutti gli account</target>
       </segment>
     </unit>
@@ -234,6 +366,24 @@
         <target>Salva</target>
       </segment>
     </unit>
+    <unit id="arrival-map.less">
+      <segment state="translated">
+        <source>Less</source>
+        <target>Meno</target>
+      </segment>
+    </unit>
+    <unit id="arrival-map.messages">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =0 {no message} =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+        <target>{VAR_PLURAL, plural, =0 {nessun messaggio} =1 {1 messaggio} other {<ph id="0" equiv="INTERPOLATION"/> messaggi}}</target>
+      </segment>
+    </unit>
+    <unit id="arrival-map.more">
+      <segment state="translated">
+        <source>More</source>
+        <target>Più</target>
+      </segment>
+    </unit>
     <unit id="google-client.console">
       <segment state="translated">
         <source> Open the Google Cloud console </source>
@@ -286,6 +436,18 @@
       <segment state="translated">
         <source>Set up Google once</source>
         <target>Configura Google una volta sola</target>
+      </segment>
+    </unit>
+    <unit id="label-picker.label">
+      <segment state="translated">
+        <source>Gmail label</source>
+        <target>Etichetta di Gmail</target>
+      </segment>
+    </unit>
+    <unit id="label-picker.none">
+      <segment state="translated">
+        <source>None</source>
+        <target>Nessuna</target>
       </segment>
     </unit>
     <unit id="language.label">
@@ -558,6 +720,24 @@
         <target>{VAR_PLURAL, plural, =1 {1 conversazione} other {<ph id="0" equiv="INTERPOLATION"/> conversazioni}}</target>
       </segment>
     </unit>
+    <unit id="month-chart.figures">
+      <segment state="translated">
+        <source><ph id="0" equiv="received" disp="receivedCount"/> received, <ph id="1" equiv="sent" disp="sentCount"/> sent</source>
+        <target><ph id="0" equiv="received" disp="receivedCount"/> ricevuti, <ph id="1" equiv="sent" disp="sentCount"/> inviati</target>
+      </segment>
+    </unit>
+    <unit id="month-chart.received">
+      <segment state="translated">
+        <source>Received</source>
+        <target>Ricevuti</target>
+      </segment>
+    </unit>
+    <unit id="month-chart.sent">
+      <segment state="translated">
+        <source>Sent</source>
+        <target>Inviati</target>
+      </segment>
+    </unit>
     <unit id="shell.accounts">
       <segment state="translated">
         <source>Accounts</source>
@@ -568,6 +748,12 @@
       <segment state="translated">
         <source>Open the desktop app to reach your local data.</source>
         <target>Apri l&apos;app desktop per accedere ai tuoi dati locali.</target>
+      </segment>
+    </unit>
+    <unit id="shell.dashboard">
+      <segment state="translated">
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </segment>
     </unit>
     <unit id="shell.messages">
@@ -706,6 +892,36 @@
       <segment state="translated">
         <source>Tags</source>
         <target>Tag</target>
+      </segment>
+    </unit>
+    <unit id="waiting-list.days">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =0 {today} =1 {1 day} other {<ph id="0" equiv="INTERPOLATION"/> days}}</source>
+        <target>{VAR_PLURAL, plural, =0 {oggi} =1 {1 giorno} other {<ph id="0" equiv="INTERPOLATION"/> giorni}}</target>
+      </segment>
+    </unit>
+    <unit id="waiting-list.empty">
+      <segment state="translated">
+        <source>None in this period.</source>
+        <target>Nessuna in questo periodo.</target>
+      </segment>
+    </unit>
+    <unit id="waiting-list.label">
+      <segment state="translated">
+        <source>has the label</source>
+        <target>ha l’etichetta</target>
+      </segment>
+    </unit>
+    <unit id="waiting-list.more">
+      <segment state="translated">
+        <source> Show the latest <ph id="0" equiv="INTERPOLATION" disp="{{ waiting().threads.length }}"/> </source>
+        <target>Mostra le ultime <ph id="0" equiv="INTERPOLATION" disp="{{ waiting().threads.length }}"/></target>
+      </segment>
+    </unit>
+    <unit id="waiting-list.question">
+      <segment state="translated">
+        <source>asks something</source>
+        <target>contiene una domanda</target>
       </segment>
     </unit>
   </file>

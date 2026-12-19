@@ -1,0 +1,113 @@
+<header>
+  <h1 i18n="@@dashboard.title">Dashboard</h1>
+  <app-choice-group
+    label="Period"
+    i18n-label="@@dashboard.period"
+    [choices]="periods"
+    [selected]="months()"
+    (chosen)="months.set($event)"
+  />
+  @if (accounts(); as choices) {
+    @if (choices.length > 2) {
+      <app-choice-group
+        label="Account"
+        i18n-label="@@account-filter.label"
+        [choices]="choices"
+        [selected]="accountId()"
+        (chosen)="accountId.set($event)"
+      />
+    }
+  }
+</header>
+@if (accounts()?.length === 1) {
+  <p>
+    <ng-container i18n="@@dashboard.no-account"
+      >Connect an account to see its figures here.</ng-container
+    >
+    <a tuiLink routerLink="/accounts" i18n="@@messages.to-accounts">Go to the accounts</a>
+  </p>
+} @else if (figures.error()) {
+  <app-command-error [code]="codeOf(figures.error()!)" />
+} @else if (shown(); as data) {
+  <div class="tiles">
+    <app-stat-tile
+      label="Received"
+      i18n-label="@@dashboard.received"
+      [value]="number(data.received)"
+      note="about {{ number(data.received / data.days) }} a day"
+      i18n-note="@@dashboard.a-day"
+    />
+    <app-stat-tile
+      label="Sent"
+      i18n-label="@@dashboard.sent"
+      [value]="number(data.sent)"
+      note="about {{ number(data.sent / data.days) }} a day"
+      i18n-note="@@dashboard.a-day"
+    />
+    <app-stat-tile
+      label="Waiting for you"
+      i18n-label="@@dashboard.waiting-count"
+      [value]="number(data.waitingForUser.total)"
+      note="conversations still for more than 2 days"
+      i18n-note="@@dashboard.waiting-note"
+    />
+    <app-stat-tile
+      label="Your replies take"
+      i18n-label="@@dashboard.reply"
+      [value]="replyTime()"
+      note="median: half of them are faster"
+      i18n-note="@@dashboard.reply-note"
+    />
+  </div>
+  <div class="cards">
+    <section class="wide">
+      <h2 i18n="@@dashboard.by-month">Mail received and sent, by month</h2>
+      <app-month-chart [months]="data.months" />
+    </section>
+    <section>
+      <h2 i18n="@@dashboard.senders">Who writes to you most</h2>
+      <app-bar-list [bars]="senders()" />
+    </section>
+    <section class="half">
+      <h2>
+        <ng-container i18n="@@dashboard.waiting-user">Waiting for your reply</ng-container>
+        ({{ data.waitingForUser.total | number }})
+      </h2>
+      <p i18n="@@dashboard.waiting-user-rule">
+        The last message is not yours and is more than 2 days old. Newsletters and automatic mail
+        are left out.
+      </p>
+      <app-waiting-list [waiting]="data.waitingForUser" />
+    </section>
+    <section class="half">
+      <h2>
+        <ng-container i18n="@@dashboard.waiting-others">Waiting for their reply</ng-container>
+        ({{ data.waitingForOthers.total | number }})
+      </h2>
+      <p i18n="@@dashboard.waiting-others-rule">
+        The last message is yours, and either it asks something or the conversation has the label
+        you choose here.
+      </p>
+      <app-label-picker
+        [labels]="labels()"
+        [selected]="view.waitingLabel()"
+        (picked)="view.useWaitingLabel($event)"
+      />
+      <app-waiting-list [waiting]="data.waitingForOthers" [showReason]="true" />
+    </section>
+    <section class="wide">
+      <h2 i18n="@@dashboard.arrivals">When the mail arrives</h2>
+      <app-arrival-map [arrivals]="data.arrivals" />
+    </section>
+    <section>
+      <h2 i18n="@@dashboard.tags">Messages by tag</h2>
+      @if (tags().length) {
+        <app-bar-list [bars]="tags()" />
+      } @else {
+        <p i18n="@@dashboard.no-tags">No tagged message in this period.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <tui-loader />
+}

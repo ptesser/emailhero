@@ -1,0 +1,42 @@
+<table>
+  <thead>
+    <tr>
+      <td></td>
+      @for (hour of hours; track hour) {
+        <th scope="colgroup" colspan="2">{{ hour }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (day of days(); track $index; let row = $index) {
+      <tr>
+        <th scope="row">{{ day.date | date: 'EEE' }}</th>
+        @for (slot of day.slots; track $index) {
+          <td (mouseenter)="shown.set({ day: row, slot: $index })">
+            <span class="slot" [style.background]="slot.color">
+              <span class="hidden">{{ slot.messages | number }}</span>
+            </span>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+<footer>
+  @let at = shown();
+  <span>
+    {{ days()[at.day].date | date: 'EEEE' }}, {{ at.slot * 2 }}–{{ at.slot * 2 + 2 }}:
+    <ng-container i18n="@@arrival-map.messages">{arrivals()[at.day][at.slot], plural,
+      =0 {no message}
+      =1 {1 message}
+      other {{{ arrivals()[at.day][at.slot] | number }} messages}
+    }</ng-container>
+  </span>
+  <span class="scale" aria-hidden="true">
+    <ng-container i18n="@@arrival-map.less">Less</ng-container>
+    @for (color of ramp; track color) {
+      <span class="step" [style.background]="color"></span>
+    }
+    <ng-container i18n="@@arrival-map.more">More</ng-container>
+  </span>
+</footer>

@@ -16,6 +16,8 @@ export class ViewSettings {
 
   readonly layout = signal<Layout>(this.stored('layout'));
   readonly grouping = signal<Grouping>(this.stored('grouping'));
+  /** The Gmail label of the conversations where the user waits for a reply. */
+  readonly waitingLabel = signal(this.storage?.getItem('waitingLabel') || null);
 
   useLayout(layout: Layout): void {
     this.storage?.setItem('layout', layout);
@@ -25,6 +27,11 @@ export class ViewSettings {
   useGrouping(grouping: Grouping): void {
     this.storage?.setItem('grouping', grouping);
     this.grouping.set(grouping);
+  }
+
+  useWaitingLabel(label: string | null): void {
+    this.storage?.setItem('waitingLabel', label ?? '');
+    this.waitingLabel.set(label);
   }
 
   private stored<Name extends keyof typeof options>(name: Name): (typeof options)[Name][number] {

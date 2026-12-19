@@ -20,3 +20,17 @@ it('ignores a stored value it does not know', () => {
 
   expect(TestBed.inject(ViewSettings).layout()).toBe('panes');
 });
+
+it('remembers the label of who has to reply, and that there is none', () => {
+  const reopened = () => {
+    TestBed.resetTestingModule();
+    return TestBed.inject(ViewSettings);
+  };
+  expect(reopened().waitingLabel()).toBeNull();
+
+  reopened().useWaitingLabel('To chase');
+  expect(reopened().waitingLabel()).toBe('To chase');
+
+  reopened().useWaitingLabel(null);
+  expect(reopened().waitingLabel()).toBeNull();
+});

@@ -1,0 +1,37 @@
+<div class="legend">
+  <span class="received" i18n="@@month-chart.received">Received</span>
+  <span class="sent" i18n="@@month-chart.sent">Sent</span>
+</div>
+<div class="plot">
+  <div class="axis" aria-hidden="true">
+    <span>{{ top() | number }}</span>
+    <span>{{ top() / 2 | number }}</span>
+    <span>0</span>
+  </div>
+  <ul>
+    @for (item of items(); track item.month) {
+      <li>
+        <button
+          type="button"
+          [class.shown]="$index === shown()"
+          (mouseenter)="shown.set($index)"
+          (focus)="shown.set($index)"
+          (click)="shown.set($index)"
+        >
+          <span class="bars">
+            <span class="bar received" [style.block-size.%]="item.receivedHeight"></span>
+            <span class="bar sent" [style.block-size.%]="item.sentHeight"></span>
+          </span>
+          <span class="month">{{ item.date | date: 'MMM' }}</span>
+          <span class="hidden">{{ item.figures }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</div>
+@if (items()[shown()]; as item) {
+  <p aria-hidden="true">
+    {{ item.date | date: 'MMMM y' }}:
+    {{ item.figures }}
+  </p>
+}

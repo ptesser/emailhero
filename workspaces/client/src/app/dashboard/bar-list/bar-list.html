@@ -1,0 +1,18 @@
+<ul>
+  @for (item of items(); track $index) {
+    <li>
+      <a routerLink="/messages" [queryParams]="item.params">
+        <span class="name">
+          {{ item.name }}
+          @if (item.detail) {
+            <span class="detail">{{ item.detail }}</span>
+          }
+        </span>
+        <span class="value" [style.--share]="item.share">
+          <span class="bar"></span>
+          {{ item.value | number }}
+        </span>
+      </a>
+    </li>
+  }
+</ul>

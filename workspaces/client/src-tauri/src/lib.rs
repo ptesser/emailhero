@@ -1,6 +1,7 @@
 mod accounts;
 mod annotations;
 mod app_info;
+mod dashboard;
 mod data;
 mod error;
 mod links;
@@ -48,6 +49,8 @@ pub fn run() {
             annotations::untag_message,
             annotations::add_note,
             annotations::delete_note,
+            dashboard::read_dashboard,
+            dashboard::gmail_labels,
             sync::sync_status,
             sync::sync_account,
             sync::extend_sync,
