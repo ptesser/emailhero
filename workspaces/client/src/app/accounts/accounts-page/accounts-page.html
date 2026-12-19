@@ -1,9 +1,9 @@
 <h1 i18n="@@accounts.title">Accounts</h1>
 @if (error(); as code) {
-  <app-account-error [code]="code" />
+  <app-command-error [code]="code" />
 }
 @if (page.error(); as failure) {
-  <app-account-error [code]="errorCode(failure.cause ?? failure)" />
+  <app-command-error [code]="errorCode(failure.cause ?? failure)" />
 } @else if (page.hasValue()) {
   @let client = page.value().client;
   @if (!client || editingClient()) {

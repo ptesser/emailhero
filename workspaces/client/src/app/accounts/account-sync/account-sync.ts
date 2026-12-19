@@ -2,14 +2,14 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TuiButton } from '@taiga-ui/core';
 import { AccountSync } from '../../core/desktop';
-import { AccountError } from '../account-error/account-error';
+import { CommandError } from '../../shared/command-error/command-error';
 
 // At the limit Google sets for each user.
 const messagesPerMinute = 90;
 
 @Component({
   selector: 'app-account-sync',
-  imports: [AccountError, DatePipe, DecimalPipe, TuiButton],
+  imports: [CommandError, DatePipe, DecimalPipe, TuiButton],
   templateUrl: './account-sync.html',
   styleUrl: './account-sync.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

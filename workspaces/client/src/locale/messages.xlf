@@ -1,62 +1,62 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en">
   <file id="ngi18n" original="ng.template">
-    <unit id="account-error.api-disabled">
+    <unit id="command-error.api-disabled">
       <segment>
         <source>The Gmail API is not enabled in your Google Cloud project. Enable it, wait a few minutes and try again.</source>
       </segment>
     </unit>
-    <unit id="account-error.browser">
+    <unit id="command-error.browser">
       <segment>
         <source>Your browser could not be opened.</source>
       </segment>
     </unit>
-    <unit id="account-error.denied">
+    <unit id="command-error.denied">
       <segment>
         <source>You refused the access on the Google page. No account was connected.</source>
       </segment>
     </unit>
-    <unit id="account-error.expired">
+    <unit id="command-error.expired">
       <segment>
         <source>Google ended the access to this account. Connect it again with the same address.</source>
       </segment>
     </unit>
-    <unit id="account-error.keychain">
+    <unit id="command-error.keychain">
       <segment>
         <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
       </segment>
     </unit>
-    <unit id="account-error.missing-permission">
+    <unit id="command-error.missing-permission">
       <segment>
         <source>The permission to read your mail was not granted. Try again and leave it checked on the Google page.</source>
       </segment>
     </unit>
-    <unit id="account-error.network">
+    <unit id="command-error.network">
       <segment>
         <source>Google could not be reached. Check your connection and try again.</source>
       </segment>
     </unit>
-    <unit id="account-error.rate-limited">
+    <unit id="command-error.rate-limited">
       <segment>
         <source>Gmail asked to slow down. The sync goes on by itself in a few minutes.</source>
       </segment>
     </unit>
-    <unit id="account-error.rejected">
+    <unit id="command-error.rejected">
       <segment>
         <source>Google refused the request. Check the client ID and the client secret.</source>
       </segment>
     </unit>
-    <unit id="account-error.storage">
+    <unit id="command-error.storage">
       <segment>
         <source>The local data could not be read or written.</source>
       </segment>
     </unit>
-    <unit id="account-error.timed-out">
+    <unit id="command-error.timed-out">
       <segment>
         <source>The sign-in was not completed in time. Try again.</source>
       </segment>
     </unit>
-    <unit id="account-error.unknown">
+    <unit id="command-error.unknown">
       <segment>
         <source>Something went wrong. Try again.</source>
       </segment>

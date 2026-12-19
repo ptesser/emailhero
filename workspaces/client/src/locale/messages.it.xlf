@@ -1,72 +1,72 @@
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="it">
   <file id="ngi18n" original="ng.template">
-    <unit id="account-error.api-disabled">
+    <unit id="command-error.api-disabled">
       <segment state="translated">
         <source>The Gmail API is not enabled in your Google Cloud project. Enable it, wait a few minutes and try again.</source>
         <target>La Gmail API non è abilitata nel tuo progetto Google Cloud. Abilitala, aspetta qualche minuto e riprova.</target>
       </segment>
     </unit>
-    <unit id="account-error.browser">
+    <unit id="command-error.browser">
       <segment state="translated">
         <source>Your browser could not be opened.</source>
         <target>Impossibile aprire il browser.</target>
       </segment>
     </unit>
-    <unit id="account-error.denied">
+    <unit id="command-error.denied">
       <segment state="translated">
         <source>You refused the access on the Google page. No account was connected.</source>
         <target>Hai rifiutato l&apos;accesso nella pagina Google. Nessun account è stato collegato.</target>
       </segment>
     </unit>
-    <unit id="account-error.expired">
+    <unit id="command-error.expired">
       <segment state="translated">
         <source>Google ended the access to this account. Connect it again with the same address.</source>
         <target>Google ha chiuso l&apos;accesso a questo account. Ricollegalo con lo stesso indirizzo.</target>
       </segment>
     </unit>
-    <unit id="account-error.keychain">
+    <unit id="command-error.keychain">
       <segment state="translated">
         <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
         <target>Impossibile usare il portachiavi del sistema. Sbloccalo e consenti l&apos;accesso.</target>
       </segment>
     </unit>
-    <unit id="account-error.missing-permission">
+    <unit id="command-error.missing-permission">
       <segment state="translated">
         <source>The permission to read your mail was not granted. Try again and leave it checked on the Google page.</source>
         <target>Il permesso di leggere la posta non è stato concesso. Riprova e lascialo selezionato nella pagina Google.</target>
       </segment>
     </unit>
-    <unit id="account-error.network">
+    <unit id="command-error.network">
       <segment state="translated">
         <source>Google could not be reached. Check your connection and try again.</source>
         <target>Impossibile raggiungere Google. Controlla la connessione e riprova.</target>
       </segment>
     </unit>
-    <unit id="account-error.rate-limited">
+    <unit id="command-error.rate-limited">
       <segment state="translated">
         <source>Gmail asked to slow down. The sync goes on by itself in a few minutes.</source>
         <target>Gmail ha chiesto di rallentare. La sincronizzazione riprende da sola fra qualche minuto.</target>
       </segment>
     </unit>
-    <unit id="account-error.rejected">
+    <unit id="command-error.rejected">
       <segment state="translated">
         <source>Google refused the request. Check the client ID and the client secret.</source>
         <target>Google ha rifiutato la richiesta. Controlla l&apos;ID client e il client secret.</target>
       </segment>
     </unit>
-    <unit id="account-error.storage">
+    <unit id="command-error.storage">
       <segment state="translated">
         <source>The local data could not be read or written.</source>
         <target>Impossibile leggere o scrivere i dati locali.</target>
       </segment>
     </unit>
-    <unit id="account-error.timed-out">
+    <unit id="command-error.timed-out">
       <segment state="translated">
         <source>The sign-in was not completed in time. Try again.</source>
         <target>L&apos;accesso non è stato completato in tempo. Riprova.</target>
       </segment>
     </unit>
-    <unit id="account-error.unknown">
+    <unit id="command-error.unknown">
       <segment state="translated">
         <source>Something went wrong. Try again.</source>
         <target>Qualcosa è andato storto. Riprova.</target>

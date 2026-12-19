@@ -1,6 +1,6 @@
 @let status = sync();
 @if (status.error; as code) {
-  <app-account-error [code]="code" />
+  <app-command-error [code]="code" />
 }
 <p class="downloaded">
   <ng-container i18n="@@account-sync.messages"

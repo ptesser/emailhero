@@ -1,64 +1,64 @@
 <p role="alert">
   @switch (code()) {
     @case ('denied') {
-      <ng-container i18n="@@account-error.denied"
+      <ng-container i18n="@@command-error.denied"
         >You refused the access on the Google page. No account was connected.</ng-container
       >
     }
     @case ('expired') {
-      <ng-container i18n="@@account-error.expired"
+      <ng-container i18n="@@command-error.expired"
         >Google ended the access to this account. Connect it again with the same
         address.</ng-container
       >
     }
     @case ('rate-limited') {
-      <ng-container i18n="@@account-error.rate-limited"
+      <ng-container i18n="@@command-error.rate-limited"
         >Gmail asked to slow down. The sync goes on by itself in a few minutes.</ng-container
       >
     }
     @case ('missing-permission') {
-      <ng-container i18n="@@account-error.missing-permission"
+      <ng-container i18n="@@command-error.missing-permission"
         >The permission to read your mail was not granted. Try again and leave it checked on the
         Google page.</ng-container
       >
     }
     @case ('api-disabled') {
-      <ng-container i18n="@@account-error.api-disabled"
+      <ng-container i18n="@@command-error.api-disabled"
         >The Gmail API is not enabled in your Google Cloud project. Enable it, wait a few minutes
         and try again.</ng-container
       >
     }
     @case ('rejected') {
-      <ng-container i18n="@@account-error.rejected"
+      <ng-container i18n="@@command-error.rejected"
         >Google refused the request. Check the client ID and the client secret.</ng-container
       >
     }
     @case ('timed-out') {
-      <ng-container i18n="@@account-error.timed-out"
+      <ng-container i18n="@@command-error.timed-out"
         >The sign-in was not completed in time. Try again.</ng-container
       >
     }
     @case ('network') {
-      <ng-container i18n="@@account-error.network"
+      <ng-container i18n="@@command-error.network"
         >Google could not be reached. Check your connection and try again.</ng-container
       >
     }
     @case ('browser') {
-      <ng-container i18n="@@account-error.browser">Your browser could not be opened.</ng-container>
+      <ng-container i18n="@@command-error.browser">Your browser could not be opened.</ng-container>
     }
     @case ('keychain') {
-      <ng-container i18n="@@account-error.keychain"
+      <ng-container i18n="@@command-error.keychain"
         >The keychain of your system could not be used. Unlock it and allow the
         access.</ng-container
       >
     }
     @case ('storage') {
-      <ng-container i18n="@@account-error.storage"
+      <ng-container i18n="@@command-error.storage"
         >The local data could not be read or written.</ng-container
       >
     }
     @default {
-      <ng-container i18n="@@account-error.unknown">Something went wrong. Try again.</ng-container>
+      <ng-container i18n="@@command-error.unknown">Something went wrong. Try again.</ng-container>
     }
   }
 </p>

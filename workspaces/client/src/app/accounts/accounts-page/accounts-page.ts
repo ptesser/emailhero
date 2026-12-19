@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { TuiButton, TuiLoader } from '@taiga-ui/core';
 import { Account, AccountSync, Desktop, errorCode, NewGoogleClient } from '../../core/desktop';
-import { AccountError } from '../account-error/account-error';
+import { CommandError } from '../../shared/command-error/command-error';
 import { AccountItem } from '../account-item/account-item';
 import { AccountSyncView } from '../account-sync/account-sync';
 import { GoogleClientForm } from '../google-client-form/google-client-form';
@@ -17,7 +17,7 @@ const refreshEvery = 2000;
 
 @Component({
   selector: 'app-accounts-page',
-  imports: [AccountError, AccountItem, AccountSyncView, GoogleClientForm, TuiButton, TuiLoader],
+  imports: [CommandError, AccountItem, AccountSyncView, GoogleClientForm, TuiButton, TuiLoader],
   templateUrl: './accounts-page.html',
   styleUrl: './accounts-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
