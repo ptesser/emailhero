@@ -1,0 +1,31 @@
+# Email Enhancer
+
+Local-only toolkit to improve email operations.
+
+Planned first tool: a local multi-provider email client (starting with Google/Gmail) with analytics
+dashboards, AI assistance, and advanced search.
+
+## Setup
+
+Install the repository Git hooks once per clone:
+
+```bash
+scripts/install-hooks.sh
+```
+
+## Checks
+
+Run the commit message linter test suite:
+
+```bash
+scripts/lint-commit-msg.test.sh
+```
+
+Run the same security scans used in CI (requires Docker):
+
+```bash
+scripts/security.sh
+```
+
+See [AGENTS.md](AGENTS.md) for repository conventions and [docs/infra.md](docs/infra.md) for hooks,
+scripts, and CI details.
