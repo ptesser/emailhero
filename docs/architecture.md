@@ -98,10 +98,34 @@ per account, when the app starts, every 5 minutes while it is open, and on reque
   read Workspace data through its MCP servers or `gwscli`. Check whether that covers AI over the local
   copy before building it ([usage tiers](https://developers.google.com/workspace/guides/quota-usage-tiers)).
 
+## Reading Messages
+
+The HTML of a message is written by strangers, so `message-body` treats it as hostile:
+
+- It is shown in an `iframe` with `sandbox="allow-popups"`: no script, no form, no access to the app.
+- A policy of its own blocks every request. Remote images are among them, as they tell the sender who
+  read the message and when.
+- Links can only ask for a new window. The shell refuses to open any, and hands `http`, `https` and
+  `mailto` addresses to the system (`src-tauri/src/links.rs`). The links of the app go the same way.
+
+Reading a message here does not mark it as read in Gmail, as the access is read-only.
+
 ## Search and Analytics
 
-- **Hybrid search**: SQLite `FTS5` (ignoring case and accents) for fast structured and full-text queries (`from:`, date ranges,
-  `has:attachment`, labels) combined with `sqlite-vec` semantic search using local embeddings.
+- **Search**: SQLite `FTS5`, ignoring case and accents. `workspaces/core/src/search.rs` turns the query
+  into SQL conditions, all to be met:
+
+  | Term | Finds |
+  |---|---|
+  | `word`, `"some words"` | Subject, sender or text, each by its beginning |
+  | `from:`, `to:`, `subject:` | The sender, any recipient, the subject |
+  | `label:` or `in:`, `is:unread` | Gmail labels, by their whole name |
+  | `has:attachment` | Attachments that are not inside the text |
+  | `after:`, `before:` | Days as `2026-01-31`, in the local time; `after` includes the day |
+  | `-term` | Excludes any of the above |
+
+  What is not a known filter is searched as text.
+- **Semantic search (planned)**: `sqlite-vec` with local embeddings, beside the one above.
 - **Analytics**: aggregate SQLite queries over cached headers and local metadata (volumes, response
   times, top senders/domains, open threads, time distributions). DuckDB can be added later as a
   read-only OLAP layer if message volumes warrant it.

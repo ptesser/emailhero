@@ -1,0 +1,21 @@
+<search>
+  <tui-textfield iconStart="@tui.search">
+    <label tuiLabel i18n="@@message-search.label">Search the messages</label>
+    <input tuiInput type="search" autocomplete="off" spellcheck="false" [(ngModel)]="query" />
+  </tui-textfield>
+  <details>
+    <summary i18n="@@message-search.filters">Search filters</summary>
+    <p i18n="@@message-search.help">
+      Write one or more, with or without words. A minus sign excludes. Click an example to add it.
+    </p>
+    <ul>
+      @for (filter of filters; track filter) {
+        <li>
+          <button type="button" (click)="add(filter)">
+            <code>{{ filter }}</code>
+          </button>
+        </li>
+      }
+    </ul>
+  </details>
+</search>

@@ -72,6 +72,18 @@
         <target>Qualcosa è andato storto. Riprova.</target>
       </segment>
     </unit>
+    <unit id="account-filter.all">
+      <segment state="translated">
+        <source> All accounts </source>
+        <target>Tutti gli account</target>
+      </segment>
+    </unit>
+    <unit id="account-filter.label">
+      <segment state="translated">
+        <source>Account</source>
+        <target>Account</target>
+      </segment>
+    </unit>
     <unit id="account-sync.checking">
       <segment state="translated">
         <source>Looking for changes…</source>
@@ -270,6 +282,150 @@
         <target>Lingua</target>
       </segment>
     </unit>
+    <unit id="message-body.images">
+      <segment state="translated">
+        <source> The images on the web are not loaded: they would tell the sender that you read the message. </source>
+        <target>Le immagini sul web non vengono caricate: direbbero al mittente che hai letto il messaggio.</target>
+      </segment>
+    </unit>
+    <unit id="message-body.title">
+      <segment state="translated">
+        <source>Text of the message</source>
+        <target>Testo del messaggio</target>
+      </segment>
+    </unit>
+    <unit id="message-list.attachments">
+      <segment state="translated">
+        <source>With attachments</source>
+        <target>Con allegati</target>
+      </segment>
+    </unit>
+    <unit id="message-list.more">
+      <segment state="translated">
+        <source> Show more </source>
+        <target>Mostra altri</target>
+      </segment>
+    </unit>
+    <unit id="message-list.unread">
+      <segment state="translated">
+        <source>Unread</source>
+        <target>Da leggere</target>
+      </segment>
+    </unit>
+    <unit id="message-search.filters">
+      <segment state="translated">
+        <source>Search filters</source>
+        <target>Filtri di ricerca</target>
+      </segment>
+    </unit>
+    <unit id="message-search.help">
+      <segment state="translated">
+        <source> Write one or more, with or without words. A minus sign excludes. Click an example to add it. </source>
+        <target>Scrivine uno o più, con o senza parole. Il segno meno esclude. Fai clic su un esempio per aggiungerlo.</target>
+      </segment>
+    </unit>
+    <unit id="message-search.label">
+      <segment state="translated">
+        <source>Search the messages</source>
+        <target>Cerca nei messaggi</target>
+      </segment>
+    </unit>
+    <unit id="message-view.attachments">
+      <segment state="translated">
+        <source>Attachments, in Gmail</source>
+        <target>Allegati, in Gmail</target>
+      </segment>
+    </unit>
+    <unit id="message-view.cc">
+      <segment state="translated">
+        <source>Cc:</source>
+        <target>Cc:</target>
+      </segment>
+    </unit>
+    <unit id="message-view.gmail">
+      <segment state="translated">
+        <source>Open in Gmail</source>
+        <target>Apri in Gmail</target>
+      </segment>
+    </unit>
+    <unit id="message-view.labels">
+      <segment state="translated">
+        <source>Gmail labels</source>
+        <target>Etichette di Gmail</target>
+      </segment>
+    </unit>
+    <unit id="message-view.to">
+      <segment state="translated">
+        <source>To:</source>
+        <target>A:</target>
+      </segment>
+    </unit>
+    <unit id="message.no-subject">
+      <segment state="translated">
+        <source>(no subject)</source>
+        <target>(nessun oggetto)</target>
+      </segment>
+    </unit>
+    <unit id="messages.choose">
+      <segment state="translated">
+        <source>Choose a message to read it.</source>
+        <target>Scegli un messaggio per leggerlo.</target>
+      </segment>
+    </unit>
+    <unit id="messages.downloading">
+      <segment state="translated">
+        <source>Your mail is being downloaded…</source>
+        <target>La tua posta è in fase di scaricamento…</target>
+      </segment>
+    </unit>
+    <unit id="messages.empty">
+      <segment state="translated">
+        <source>No message here yet.</source>
+        <target>Ancora nessun messaggio.</target>
+      </segment>
+    </unit>
+    <unit id="messages.gone">
+      <segment state="translated">
+        <source>This message is no longer here.</source>
+        <target>Questo messaggio non è più qui.</target>
+      </segment>
+    </unit>
+    <unit id="messages.no-account">
+      <segment state="translated">
+        <source>Connect an account to see its mail here.</source>
+        <target>Collega un account per vedere qui la sua posta.</target>
+      </segment>
+    </unit>
+    <unit id="messages.none">
+      <segment state="translated">
+        <source>No message matches this search.</source>
+        <target>Nessun messaggio corrisponde alla ricerca.</target>
+      </segment>
+    </unit>
+    <unit id="messages.reading">
+      <segment state="translated">
+        <source>Open message</source>
+        <target>Messaggio aperto</target>
+      </segment>
+    </unit>
+    <unit id="messages.title">
+      <segment state="translated">
+        <source>Messages</source>
+        <target>Messaggi</target>
+      </segment>
+    </unit>
+    <unit id="messages.to-accounts">
+      <segment state="translated">
+        <source>Go to the accounts</source>
+        <target>Vai agli account</target>
+      </segment>
+    </unit>
+    <unit id="messages.total">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 messaggio} other {<ph id="0" equiv="INTERPOLATION"/> messaggi}}</target>
+      </segment>
+    </unit>
     <unit id="shell.accounts">
       <segment state="translated">
         <source>Accounts</source>
@@ -280,6 +436,12 @@
       <segment state="translated">
         <source>Open the desktop app to reach your local data.</source>
         <target>Apri l&apos;app desktop per accedere ai tuoi dati locali.</target>
+      </segment>
+    </unit>
+    <unit id="shell.messages">
+      <segment state="translated">
+        <source>Messages</source>
+        <target>Messaggi</target>
       </segment>
     </unit>
     <unit id="shell.sections">

@@ -37,6 +37,49 @@ export interface AccountSync {
   lastSyncedAt: number | null;
 }
 
+export interface MessageSummary {
+  id: number;
+  account: string;
+  senderName: string;
+  senderAddress: string;
+  subject: string;
+  snippet: string;
+  /** Unix milliseconds. */
+  sentAt: number;
+  unread: boolean;
+  hasAttachments: boolean;
+}
+
+export interface FoundMessages {
+  total: number;
+  /** The newest ones, up to the limit asked for. */
+  messages: MessageSummary[];
+}
+
+export interface Recipient {
+  kind: string;
+  name: string;
+  address: string;
+}
+
+export interface Attachment {
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number | null;
+  isInline: boolean;
+  /** The message in Gmail, as an attachment has no address of its own. */
+  url: string;
+}
+
+export interface MessageDetail extends MessageSummary {
+  text: string;
+  html: string | null;
+  recipients: Recipient[];
+  labels: string[];
+  attachments: Attachment[];
+  url: string;
+}
+
 /** The commands of src-tauri. */
 @Injectable({ providedIn: 'root' })
 export class Desktop {
@@ -87,6 +130,16 @@ export class Desktop {
   /** Downloads one more year of older mail, or all of it. */
   extendSync(id: number, everything: boolean): Promise<void> {
     return invoke('extend_sync', { id, everything });
+  }
+
+  /** Searches one account, or all of them with null. An empty query finds every message. */
+  findMessages(query: string, accountId: number | null, limit: number): Promise<FoundMessages> {
+    return invoke('find_messages', { query, accountId, limit });
+  }
+
+  /** Null when the message is no longer here. */
+  readMessage(id: number): Promise<MessageDetail | null> {
+    return invoke('read_message', { id });
   }
 }
 

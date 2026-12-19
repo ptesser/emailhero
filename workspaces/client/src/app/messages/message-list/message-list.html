@@ -1,0 +1,59 @@
+<ul>
+  @for (message of messages(); track message.id) {
+    <li>
+      <button
+        type="button"
+        class="message"
+        [class.unread]="message.unread"
+        [attr.aria-current]="message.id === selected() ? 'true' : null"
+        (click)="opened.emit(message.id)"
+      >
+        <span class="line">
+          <span class="sender">{{ message.senderName || message.senderAddress }}</span>
+          @if (message.hasAttachments) {
+            <tui-icon
+              icon="@tui.paperclip"
+              role="img"
+              aria-label="With attachments"
+              i18n-aria-label="@@message-list.attachments"
+            />
+          }
+          <time>{{ message.sentAt | date: dateFormat(message.sentAt) }}</time>
+        </span>
+        <span class="subject">
+          @if (message.unread) {
+            <span
+              class="dot"
+              role="img"
+              aria-label="Unread"
+              i18n-aria-label="@@message-list.unread"
+            >
+            </span>
+          }
+          @if (message.subject) {
+            {{ message.subject }}
+          } @else {
+            <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
+          }
+        </span>
+        <span class="snippet">{{ message.snippet }}</span>
+        @if (showAccount()) {
+          <span class="account">{{ message.account }}</span>
+        }
+      </button>
+    </li>
+  }
+</ul>
+@if (messages().length < total()) {
+  <button
+    tuiButton
+    type="button"
+    size="s"
+    appearance="secondary"
+    class="more"
+    (click)="moreAsked.emit()"
+    i18n="@@message-list.more"
+  >
+    Show more
+  </button>
+}

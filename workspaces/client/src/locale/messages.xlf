@@ -61,6 +61,16 @@
         <source>Something went wrong. Try again.</source>
       </segment>
     </unit>
+    <unit id="account-filter.all">
+      <segment>
+        <source> All accounts </source>
+      </segment>
+    </unit>
+    <unit id="account-filter.label">
+      <segment>
+        <source>Account</source>
+      </segment>
+    </unit>
     <unit id="account-sync.checking">
       <segment>
         <source>Looking for changes…</source>
@@ -226,6 +236,126 @@
         <source>Language</source>
       </segment>
     </unit>
+    <unit id="message-body.images">
+      <segment>
+        <source> The images on the web are not loaded: they would tell the sender that you read the message. </source>
+      </segment>
+    </unit>
+    <unit id="message-body.title">
+      <segment>
+        <source>Text of the message</source>
+      </segment>
+    </unit>
+    <unit id="message-list.attachments">
+      <segment>
+        <source>With attachments</source>
+      </segment>
+    </unit>
+    <unit id="message-list.more">
+      <segment>
+        <source> Show more </source>
+      </segment>
+    </unit>
+    <unit id="message-list.unread">
+      <segment>
+        <source>Unread</source>
+      </segment>
+    </unit>
+    <unit id="message-search.filters">
+      <segment>
+        <source>Search filters</source>
+      </segment>
+    </unit>
+    <unit id="message-search.help">
+      <segment>
+        <source> Write one or more, with or without words. A minus sign excludes. Click an example to add it. </source>
+      </segment>
+    </unit>
+    <unit id="message-search.label">
+      <segment>
+        <source>Search the messages</source>
+      </segment>
+    </unit>
+    <unit id="message-view.attachments">
+      <segment>
+        <source>Attachments, in Gmail</source>
+      </segment>
+    </unit>
+    <unit id="message-view.cc">
+      <segment>
+        <source>Cc:</source>
+      </segment>
+    </unit>
+    <unit id="message-view.gmail">
+      <segment>
+        <source>Open in Gmail</source>
+      </segment>
+    </unit>
+    <unit id="message-view.labels">
+      <segment>
+        <source>Gmail labels</source>
+      </segment>
+    </unit>
+    <unit id="message-view.to">
+      <segment>
+        <source>To:</source>
+      </segment>
+    </unit>
+    <unit id="message.no-subject">
+      <segment>
+        <source>(no subject)</source>
+      </segment>
+    </unit>
+    <unit id="messages.choose">
+      <segment>
+        <source>Choose a message to read it.</source>
+      </segment>
+    </unit>
+    <unit id="messages.downloading">
+      <segment>
+        <source>Your mail is being downloaded…</source>
+      </segment>
+    </unit>
+    <unit id="messages.empty">
+      <segment>
+        <source>No message here yet.</source>
+      </segment>
+    </unit>
+    <unit id="messages.gone">
+      <segment>
+        <source>This message is no longer here.</source>
+      </segment>
+    </unit>
+    <unit id="messages.no-account">
+      <segment>
+        <source>Connect an account to see its mail here.</source>
+      </segment>
+    </unit>
+    <unit id="messages.none">
+      <segment>
+        <source>No message matches this search.</source>
+      </segment>
+    </unit>
+    <unit id="messages.reading">
+      <segment>
+        <source>Open message</source>
+      </segment>
+    </unit>
+    <unit id="messages.title">
+      <segment>
+        <source>Messages</source>
+      </segment>
+    </unit>
+    <unit id="messages.to-accounts">
+      <segment>
+        <source>Go to the accounts</source>
+      </segment>
+    </unit>
+    <unit id="messages.total">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+      </segment>
+    </unit>
     <unit id="shell.accounts">
       <segment>
         <source>Accounts</source>
@@ -234,6 +364,11 @@
     <unit id="shell.browser">
       <segment>
         <source>Open the desktop app to reach your local data.</source>
+      </segment>
+    </unit>
+    <unit id="shell.messages">
+      <segment>
+        <source>Messages</source>
       </segment>
     </unit>
     <unit id="shell.sections">

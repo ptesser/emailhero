@@ -1,0 +1,61 @@
+<h1 class="hidden" i18n="@@messages.title">Messages</h1>
+@if (accounts()?.length === 0) {
+  <p>
+    <ng-container i18n="@@messages.no-account"
+      >Connect an account to see its mail here.</ng-container
+    >
+    <a tuiLink routerLink="/accounts" i18n="@@messages.to-accounts">Go to the accounts</a>
+  </p>
+} @else {
+  <section class="results">
+    <app-message-search [(query)]="query" />
+    @if (accounts(); as accounts) {
+      @if (accounts.length > 1) {
+        <app-account-filter [accounts]="accounts" [(selected)]="accountId" />
+      }
+    }
+    @if (search.error(); as failure) {
+      <app-command-error [code]="codeOf(failure)" />
+    } @else if (found(); as found) {
+      <p role="status">
+        @if (found.total > 0) {
+          <ng-container i18n="@@messages.total">{found.total, plural,
+            =1 {1 message}
+            other {{{ found.total | number }} messages}
+          }</ng-container>
+        } @else if (query().trim()) {
+          <ng-container i18n="@@messages.none">No message matches this search.</ng-container>
+        } @else if (syncing()) {
+          <ng-container i18n="@@messages.downloading">Your mail is being downloaded…</ng-container>
+        } @else {
+          <ng-container i18n="@@messages.empty">No message here yet.</ng-container>
+        }
+      </p>
+      <app-message-list
+        [messages]="found.messages"
+        [total]="found.total"
+        [selected]="selected()"
+        [showAccount]="accountId() === null && (accounts()?.length ?? 0) > 1"
+        (opened)="selected.set($event)"
+        (moreAsked)="showMore()"
+      />
+    } @else {
+      <tui-loader />
+    }
+  </section>
+  <section class="reading" aria-label="Open message" i18n-aria-label="@@messages.reading">
+    @if (message.error(); as failure) {
+      <app-command-error [code]="codeOf(failure)" />
+    } @else if (message.hasValue()) {
+      @if (message.value(); as open) {
+        <app-message-view [message]="open" />
+      } @else {
+        <p i18n="@@messages.gone">This message is no longer here.</p>
+      }
+    } @else if (message.isLoading()) {
+      <tui-loader />
+    } @else {
+      <p class="hint" i18n="@@messages.choose">Choose a message to read it.</p>
+    }
+  </section>
+}

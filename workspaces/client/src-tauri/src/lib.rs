@@ -2,13 +2,15 @@ mod accounts;
 mod app_info;
 mod data;
 mod error;
+mod links;
+mod messages;
 mod sync;
 
 use accounts::{Keychain, SignIn};
 use data::Data;
 use email_enhancer_core::secrets::SystemKeychain;
 use sync::Syncs;
-use tauri::Manager;
+use tauri::{App, Manager, WebviewWindowBuilder, webview::NewWindowResponse};
 
 pub fn run() {
     tauri::Builder::default()
@@ -21,6 +23,7 @@ pub fn run() {
             app.manage(SignIn::default());
             app.manage(Syncs::default());
             sync::start_schedule(app.handle().clone());
+            open_window(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -32,10 +35,24 @@ pub fn run() {
             accounts::cancel_sign_in,
             accounts::remove_account,
             accounts::open_google_console,
+            messages::find_messages,
+            messages::read_message,
             sync::sync_status,
             sync::sync_account,
             sync::extend_sync,
         ])
         .run(tauri::generate_context!())
         .expect("the desktop app could not start");
+}
+
+/// The window of tauri.conf.json. It never opens another one: links go to the browser.
+fn open_window(app: &App) -> tauri::Result<()> {
+    let handle = app.handle().clone();
+    WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?
+        .on_new_window(move |url, _| {
+            links::open(&handle, &url);
+            NewWindowResponse::Deny
+        })
+        .build()?;
+    Ok(())
 }

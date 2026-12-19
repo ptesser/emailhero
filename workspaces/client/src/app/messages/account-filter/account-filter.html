@@ -1,0 +1,25 @@
+<div role="group" aria-label="Account" i18n-aria-label="@@account-filter.label">
+  <button
+    tuiButton
+    type="button"
+    size="s"
+    [appearance]="selected() === null ? 'secondary' : 'flat'"
+    [attr.aria-pressed]="selected() === null"
+    (click)="selected.set(null)"
+    i18n="@@account-filter.all"
+  >
+    All accounts
+  </button>
+  @for (account of accounts(); track account.id) {
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      [appearance]="selected() === account.id ? 'secondary' : 'flat'"
+      [attr.aria-pressed]="selected() === account.id"
+      (click)="selected.set(account.id)"
+    >
+      {{ account.email }}
+    </button>
+  }
+</div>

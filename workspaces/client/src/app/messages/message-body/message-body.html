@@ -1,0 +1,15 @@
+@if (page(); as page) {
+  @if (page.blockedImages) {
+    <p i18n="@@message-body.images">
+      The images on the web are not loaded: they would tell the sender that you read the message.
+    </p>
+  }
+  <iframe
+    title="Text of the message"
+    i18n-title="@@message-body.title"
+    sandbox="allow-popups"
+    [srcdoc]="page.html"
+  ></iframe>
+} @else {
+  <pre>{{ text() }}</pre>
+}

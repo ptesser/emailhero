@@ -5,7 +5,12 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./shell/shell').then((m) => m.Shell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'accounts' },
+      { path: '', pathMatch: 'full', redirectTo: 'messages' },
+      {
+        path: 'messages',
+        loadComponent: () =>
+          import('./messages/messages-page/messages-page').then((m) => m.MessagesPage),
+      },
       {
         path: 'accounts',
         loadComponent: () =>

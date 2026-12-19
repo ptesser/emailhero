@@ -1,0 +1,53 @@
+import { TestBed } from '@angular/core/testing';
+import { MessageDetail } from '../../core/desktop';
+import { MessageView } from './message-view';
+
+const gmail = 'https://mail.google.com/mail/u/ada@example.com/#all/r1';
+const message: MessageDetail = {
+  id: 1,
+  account: 'ada@example.com',
+  senderName: 'Bob Green',
+  senderAddress: 'bob@example.com',
+  subject: 'Invoice',
+  snippet: '',
+  sentAt: new Date(2026, 2, 1, 9, 30).getTime(),
+  unread: false,
+  hasAttachments: true,
+  text: 'Here it is',
+  html: null,
+  recipients: [
+    { kind: 'to', name: 'Ada', address: 'ada@example.com' },
+    { kind: 'to', name: '', address: 'eve@example.com' },
+  ],
+  labels: ['To pay'],
+  attachments: [
+    {
+      fileName: 'a.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 1500,
+      isInline: false,
+      url: gmail,
+    },
+    { fileName: 'logo.png', mimeType: 'image/png', sizeBytes: 10, isInline: true, url: gmail },
+  ],
+  url: gmail,
+};
+
+it('shows the message with its labels and the attachments to open in Gmail', async () => {
+  const fixture = TestBed.createComponent(MessageView);
+  fixture.componentRef.setInput('message', message);
+  await fixture.whenStable();
+  const view = fixture.nativeElement as HTMLElement;
+
+  expect(view.querySelector('h2')?.textContent).toContain('Invoice');
+  expect(view.textContent).toContain('To: Ada, eve@example.com');
+  expect(view.textContent).not.toContain('Cc:');
+  expect(view.querySelector('.labels')?.textContent).toContain('To pay');
+  expect(view.querySelector('.attachments')?.textContent).toMatch(/a\.pdf\s*1\.5 kB/);
+  expect(view.textContent).not.toContain('logo.png');
+  const links = [...view.querySelectorAll('a')];
+  expect(links.map((link) => [link.href, link.target])).toEqual([
+    [gmail, '_blank'],
+    [gmail, '_blank'],
+  ]);
+});

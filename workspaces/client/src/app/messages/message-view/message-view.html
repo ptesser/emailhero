@@ -1,0 +1,61 @@
+@let mail = message();
+<header>
+  <h2>
+    @if (mail.subject) {
+      {{ mail.subject }}
+    } @else {
+      <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
+    }
+  </h2>
+  <p>
+    <strong>{{ mail.senderName || mail.senderAddress }}</strong>
+    @if (mail.senderName) {
+      <span class="secondary">&lt;{{ mail.senderAddress }}&gt;</span>
+    }
+  </p>
+  <p class="secondary">
+    <time>{{ mail.sentAt | date: 'medium' }}</time>
+    · {{ mail.account }}
+  </p>
+  @if (to(); as names) {
+    <p class="secondary"><ng-container i18n="@@message-view.to">To:</ng-container> {{ names }}</p>
+  }
+  @if (cc(); as names) {
+    <p class="secondary"><ng-container i18n="@@message-view.cc">Cc:</ng-container> {{ names }}</p>
+  }
+  @if (mail.labels.length) {
+    <ul class="labels" aria-label="Gmail labels" i18n-aria-label="@@message-view.labels">
+      @for (label of mail.labels; track label) {
+        <li>{{ label }}</li>
+      }
+    </ul>
+  }
+  @if (attachments().length) {
+    <ul
+      class="attachments"
+      aria-label="Attachments, in Gmail"
+      i18n-aria-label="@@message-view.attachments"
+    >
+      @for (attachment of attachments(); track $index) {
+        <li>
+          <a tuiLink target="_blank" rel="noreferrer" [href]="attachment.url">{{
+            attachment.fileName
+          }}</a>
+          @if (attachment.sizeBytes !== null) {
+            <span class="secondary">{{ attachment.sizeBytes | fileSize }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+  <a
+    tuiLink
+    target="_blank"
+    rel="noreferrer"
+    class="gmail"
+    [href]="mail.url"
+    i18n="@@message-view.gmail"
+    >Open in Gmail</a
+  >
+</header>
+<app-message-body [html]="mail.html" [text]="mail.text" />
