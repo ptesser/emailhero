@@ -110,6 +110,16 @@ The HTML of a message is written by strangers, so `message-body` treats it as ho
 
 Reading a message here does not mark it as read in Gmail, as the access is read-only.
 
+## Tags and Notes
+
+`workspaces/core/src/annotations.rs` writes them in `workspace.db`, on the stable key of the message, so
+they survive a rebuilt cache. They never leave the computer.
+
+- Names are unique whatever the case, and a double quote in them becomes a space, as the search uses it.
+- The colour is a position in a palette of 8 that the UI owns (`shared/tag-label`). A new tag takes the
+  one that fewest tags have.
+- A message with no tag and no note left is forgotten, so that its account can be removed whole.
+
 ## Search and Analytics
 
 - **Search**: SQLite `FTS5`, ignoring case and accents. `workspaces/core/src/search.rs` turns the query
@@ -117,14 +127,19 @@ Reading a message here does not mark it as read in Gmail, as the access is read-
 
   | Term | Finds |
   |---|---|
-  | `word`, `"some words"` | Subject, sender or text, each by its beginning |
+  | `word`, `"some words"` | Subject, sender or text, each by its beginning; any part of a note |
   | `from:`, `to:`, `subject:` | The sender, any recipient, the subject |
   | `label:` or `in:`, `is:unread` | Gmail labels, by their whole name |
+  | `tag:` | Local tags, by their whole name |
+  | `has:note` | Messages with a local note |
   | `has:attachment` | Attachments that are not inside the text |
   | `after:`, `before:` | Days as `2026-01-31`, in the local time; `after` includes the day |
   | `-term` | Excludes any of the above |
 
   What is not a known filter is searched as text.
+- **Conversations**: the same search can return whole conversations, those with at least a message that
+  matches, each with all its replies. The index `messages_by_conversation` holds the expression that
+  tells them apart, so `messages.rs` has to use the same one.
 - **Semantic search (planned)**: `sqlite-vec` with local embeddings, beside the one above.
 - **Analytics**: aggregate SQLite queries over cached headers and local metadata (volumes, response
   times, top senders/domains, open threads, time distributions). DuckDB can be added later as a

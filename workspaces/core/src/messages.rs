@@ -33,6 +33,13 @@ pub struct Found {
     pub messages: Vec<MessageSummary>,
 }
 
+/// Conversations, each with all its messages from the oldest.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FoundThreads {
+    pub total: i64,
+    pub threads: Vec<Vec<MessageSummary>>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Recipient {
     pub kind: String,
@@ -69,6 +76,8 @@ const SUMMARY: &str = "m.id, a.email, m.sender_name, m.sender_address, m.subject
      JOIN main.message_tags mt ON mt.message_ref_id = r.id
      JOIN main.tags t ON t.id = mt.tag_id
      WHERE r.account_id = a.id AND r.remote_message_id = m.remote_message_id)";
+/// A message without a conversation is one of its own.
+const THREAD: &str = "coalesce(m.remote_thread_id, m.remote_message_id)";
 const SOURCE: &str = "cache.messages m
     JOIN cache.accounts ca ON ca.id = m.account_id
     JOIN main.accounts a ON a.provider = ca.provider AND a.fingerprint = ca.fingerprint";
@@ -95,6 +104,45 @@ pub fn find(
         .query_map(params_from_iter(&parameters), read_summary)?
         .collect::<Result<_, _>>()?;
     Ok(Found { total, messages })
+}
+
+/// The conversations with a message that matches, from the one where the latest of these is newest.
+pub fn find_threads(
+    database: &Database,
+    query: &str,
+    account_id: Option<i64>,
+    limit: u32,
+) -> rusqlite::Result<FoundThreads> {
+    let (matching, mut parameters) = matching(query, account_id);
+    let connection = database.connection();
+    let total = connection.query_row(
+        &format!("SELECT count(DISTINCT m.account_id || ' ' || {THREAD}) FROM {matching}"),
+        params_from_iter(&parameters),
+        |row| row.get(0),
+    )?;
+    parameters.push(Value::from(limit));
+    let found: Vec<(i64, String)> = connection
+        .prepare(&format!(
+            "SELECT m.account_id, {THREAD} AS thread FROM {matching}
+             GROUP BY m.account_id, thread ORDER BY max(m.sent_at) DESC, max(m.id) DESC LIMIT ?"
+        ))?
+        .query_map(params_from_iter(&parameters), |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })?
+        .collect::<Result<_, _>>()?;
+    let mut messages = connection.prepare(&format!(
+        "SELECT {SUMMARY} FROM {SOURCE}
+         WHERE m.account_id = ?1 AND {THREAD} = ?2 ORDER BY m.sent_at, m.id"
+    ))?;
+    let threads = found
+        .iter()
+        .map(|(account, thread)| {
+            messages
+                .query_map(params![account, thread], read_summary)?
+                .collect()
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(FoundThreads { total, threads })
 }
 
 /// The messages a search asks for, as the rest of a query, with its parameters.
@@ -278,5 +326,25 @@ mod tests {
         assert_eq!(message.attachments[0].file_name, "a.pdf");
         assert!(message.url.ends_with("#all/r1"));
         assert_eq!(read(&database, 99).unwrap(), None);
+    }
+
+    #[test]
+    fn lists_whole_conversations_from_the_one_that_matches_latest() {
+        let (_dir, database) = mail();
+        let subjects = |query: &str, limit| {
+            let found = find_threads(&database, query, None, limit).unwrap();
+            let threads: Vec<Vec<String>> = found
+                .threads
+                .into_iter()
+                .map(|thread| thread.into_iter().map(|m| m.subject).collect())
+                .collect();
+            (found.total, threads)
+        };
+        let ordine = vec!["Ordine".to_string()];
+        let fattura = vec!["Fattura".to_string(), "Riunione".to_string()];
+
+        assert_eq!(subjects("", 50), (2, vec![ordine.clone(), fattura.clone()]));
+        assert_eq!(subjects("", 1), (2, vec![ordine]));
+        assert_eq!(subjects("subject:fattura", 50), (1, vec![fattura]));
     }
 }
