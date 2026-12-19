@@ -14,6 +14,7 @@ Every repeatable development task lives in `scripts/` as an executable script wi
 | Script | Purpose |
 |---|---|
 | `scripts/generated-paths.sh` | List generated paths and the command that writes each |
+| `scripts/install-app.sh` | Build the macOS app and install it, or update the installed one |
 | `scripts/install-hooks.sh` | Enable `.githooks` for this clone |
 | `scripts/lint-commit-msg.sh` | Validate Conventional Commits format, scopes, line length, and trailers |
 | `scripts/lint-commit-msg.test.sh` | Test cases for `scripts/lint-commit-msg.sh` |
@@ -68,6 +69,22 @@ statement for each entry; `scripts/security.sh` picks it up automatically when p
 | `yarn icons` | Regenerate `src-tauri/icons` from `src-tauri/icon.svg` |
 
 `scripts/generated-paths.sh` lists the files these commands write; never edit them by hand.
+
+### Installed app
+
+`scripts/install-app.sh` is the way to use the app outside development, on the machine that builds it.
+
+- **Data**: the installed app and `yarn app:dev` have the same identifier, so they share the databases
+  in `~/Library/Application Support/dev.emailenhancer.client` and the keychain entries. Do not keep both
+  open. Removing the app leaves the data.
+- **Going back**: migrations only go forward. An older app refuses a newer `workspace.db`, so copy that
+  folder, with the app closed, before trying a change that adds a migration.
+- **Signature**: ad hoc, without an Apple certificate. It changes at every build, so macOS can ask again
+  for the access to the keychain after an update.
+- **Other machines**: `yarn app:build --bundles dmg` makes the installer, for the processor of this Mac
+  only. macOS blocks a downloaded app that is not notarized by Apple, until the user allows it in the
+  Privacy & Security settings.
+- There is no automatic update.
 
 ## CI workflows
 

@@ -23,8 +23,18 @@ yarn install
 yarn app:dev
 ```
 
-`yarn app:dev` runs in English only. `yarn app:build --bundles app` builds the macOS app in both
-languages, in `src-tauri/target/release/bundle/macos`.
+`yarn app:dev` runs in English only.
+
+## Install and update the app
+
+On macOS, with the same requirements:
+
+```bash
+scripts/install-app.sh
+```
+
+It builds the app in both languages and puts it in `/Applications`. To update, quit the app, run
+`git pull` and then the script again: the local data stays.
 
 To connect a Google account, follow [docs/google-setup.md](docs/google-setup.md).
 
