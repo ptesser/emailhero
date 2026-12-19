@@ -2,6 +2,7 @@ pub mod accounts;
 pub mod ai;
 pub mod annotations;
 pub mod auth;
+pub mod dashboard;
 pub mod export;
 pub mod gmail;
 pub mod messages;

@@ -141,9 +141,19 @@ they survive a rebuilt cache. They never leave the computer.
   matches, each with all its replies. The index `messages_by_conversation` holds the expression that
   tells them apart, so `messages.rs` has to use the same one.
 - **Semantic search (planned)**: `sqlite-vec` with local embeddings, beside the one above.
-- **Analytics**: aggregate SQLite queries over cached headers and local metadata (volumes, response
-  times, top senders/domains, open threads, time distributions). DuckDB can be added later as a
-  read-only OLAP layer if message volumes warrant it.
+- **Dashboard**: `workspaces/core/src/dashboard` reads the downloaded mail of the last 3, 6 or 12
+  calendar months, in the local time and without drafts. DuckDB can be added later as a read-only OLAP
+  layer if message volumes warrant it.
+
+  | Figure | Definition |
+  |---|---|
+  | Sent | Has the Gmail label `SENT`, or comes from the address of the account; the rest is received |
+  | Reply time | Median time from a received message to the next one of the user in the conversation |
+  | Waiting for the user | The last message is not theirs and is more than 2 days old; mail in the Gmail categories (promotions, social, updates, forums) or from a no-reply address is left out |
+  | Waiting for others | The last message is the user's, and asks something (`?` outside quoted mail) or is in a conversation with the Gmail label the user chose |
+
+  The index `messages_by_conversation` also holds the sender, so that the figures never open the texts
+  except the last message of a conversation.
 
 ## AI Support
 

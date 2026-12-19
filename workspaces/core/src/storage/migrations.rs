@@ -11,6 +11,7 @@ const CACHE: &[M] = &[
     M::up(include_str!("cache/001_messages.sql")),
     M::up(include_str!("cache/002_gmail_sync.sql")),
     M::up(include_str!("cache/003_conversations.sql")),
+    M::up(include_str!("cache/004_dashboard.sql")),
 ];
 
 pub const WORKSPACE_MIGRATIONS: Migrations = Migrations::from_slice(WORKSPACE);

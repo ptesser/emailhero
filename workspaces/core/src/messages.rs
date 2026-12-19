@@ -77,8 +77,8 @@ const SUMMARY: &str = "m.id, a.email, m.sender_name, m.sender_address, m.subject
      JOIN main.tags t ON t.id = mt.tag_id
      WHERE r.account_id = a.id AND r.remote_message_id = m.remote_message_id)";
 /// A message without a conversation is one of its own.
-const THREAD: &str = "coalesce(m.remote_thread_id, m.remote_message_id)";
-const SOURCE: &str = "cache.messages m
+pub(crate) const THREAD: &str = "coalesce(m.remote_thread_id, m.remote_message_id)";
+pub(crate) const SOURCE: &str = "cache.messages m
     JOIN cache.accounts ca ON ca.id = m.account_id
     JOIN main.accounts a ON a.provider = ca.provider AND a.fingerprint = ca.fingerprint";
 
