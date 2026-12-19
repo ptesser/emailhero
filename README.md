@@ -13,6 +13,19 @@ Install the repository Git hooks once per clone:
 scripts/install-hooks.sh
 ```
 
+## Run the app
+
+Requires Node 24, yarn 1 and Rust from [rustup](https://rustup.rs):
+
+```bash
+cd workspaces/client
+yarn install
+yarn app:dev
+```
+
+`yarn app:dev` runs in English only. `yarn app:build --bundles app` builds the macOS app in both
+languages, in `src-tauri/target/release/bundle/macos`.
+
 To connect a Google account, follow [docs/google-setup.md](docs/google-setup.md).
 
 ## Checks
