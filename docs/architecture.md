@@ -43,7 +43,7 @@ SQLite databases:
 
 1. **`workspace.db`** (small, durable user state — source of truth):
    - Non-secret account metadata (provider, email address, stable `account_fingerprint`)
-   - Local tags, categories, thread notes/annotations, custom rules/filters
+   - Local tags and notes on messages; later categories and custom rules/filters
    - Saved searches, dashboard configurations, AI prompt templates
    - User-confirmed or edited AI artifacts (summaries, action items)
 2. **`cache.db`** (large, rebuildable from providers):
@@ -55,9 +55,21 @@ SQLite databases:
 losing anything in `workspace.db`. Queries that combine cached mail and local annotations use
 SQLite `ATTACH DATABASE`.
 
+`Database::open` in `workspaces/core/src/storage` creates or migrates both files and attaches
+`cache.db` as `cache`:
+
+- **Migrations** are the numbered SQL files in `storage/workspace` and `storage/cache`, listed in
+  `storage/migrations.rs` and applied by `rusqlite_migration`. A released migration never changes;
+  a new one is added. Tables arrive with the feature that uses them.
+- **A cache that is damaged or written by a newer app** is deleted and created again, empty.
+- **A workspace in the same state** is never touched: the app reports the error.
+- **Deleting an account** that still has tags or notes fails, until its retention is decided.
+- The two files share no row ids: they join on provider, account fingerprint and remote message id.
+- With WAL, a transaction is atomic within each file, not across both.
+
 ## Search and Analytics
 
-- **Hybrid search**: SQLite `FTS5` for fast structured and full-text queries (`from:`, date ranges,
+- **Hybrid search**: SQLite `FTS5` (ignoring case and accents) for fast structured and full-text queries (`from:`, date ranges,
   `has:attachment`, labels) combined with `sqlite-vec` semantic search using local embeddings.
 - **Analytics**: aggregate SQLite queries over cached headers and local metadata (volumes, response
   times, top senders/domains, open threads, time distributions). DuckDB can be added later as a
