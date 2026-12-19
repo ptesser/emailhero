@@ -48,6 +48,11 @@ impl Database {
         Ok(Self { connection })
     }
 
+    #[cfg(test)]
+    pub fn open_in(dir: &tempfile::TempDir) -> Self {
+        Self::open(&StorageLayout::from_app_data_dir(dir.path())).unwrap()
+    }
+
     pub fn connection(&self) -> &Connection {
         &self.connection
     }
@@ -136,7 +141,8 @@ mod tests {
         database
             .connection()
             .execute_batch(
-                "INSERT INTO accounts VALUES (1, 'gmail', 'acct-1', 'ada@example.com', 0);
+                "INSERT INTO accounts (id, provider, fingerprint, email, created_at)
+                 VALUES (1, 'gmail', 'acct-1', 'ada@example.com', 0);
                  INSERT INTO message_refs VALUES (1, 1, 'msg-1', '<a@example.com>');
                  INSERT INTO notes VALUES (1, 1, 'call back', 0, 0);",
             )

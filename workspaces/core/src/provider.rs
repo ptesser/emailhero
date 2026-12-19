@@ -1,7 +1,28 @@
+use sha2::{Digest, Sha256};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MailProviderKind {
     Gmail,
     Imap,
+}
+
+impl MailProviderKind {
+    /// As stored in the databases and in exports.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Gmail => "gmail",
+            Self::Imap => "imap",
+        }
+    }
+
+    /// The same address gives the same value on every computer, so that an import finds its account.
+    pub fn account_fingerprint(&self, email: &str) -> String {
+        let address = email.trim().to_lowercase();
+        format!(
+            "{:x}",
+            Sha256::digest(format!("{}:{address}", self.as_str()))
+        )
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,6 +69,19 @@ mod tests {
             remote_message_id: remote_id.to_string(),
             rfc_message_id: rfc_id.map(str::to_string),
         }
+    }
+
+    #[test]
+    fn fingerprints_an_address_whatever_its_case() {
+        let gmail = MailProviderKind::Gmail.account_fingerprint("ada@example.com");
+        assert_eq!(
+            MailProviderKind::Gmail.account_fingerprint(" Ada@Example.com"),
+            gmail
+        );
+        assert_ne!(
+            MailProviderKind::Imap.account_fingerprint("ada@example.com"),
+            gmail
+        );
     }
 
     #[test]

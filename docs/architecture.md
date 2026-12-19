@@ -27,10 +27,13 @@ content, metadata, attachments, or tokens leave the machine without explicit use
 ## Authentication and Provider Scope
 
 - **Google OAuth (BYO)**: users supply their own Google Cloud OAuth Desktop client ID (and optional
-  secret) during onboarding. Authorization uses loopback redirect with PKCE.
+  secret) once, for all accounts. Each account then goes through the normal Google sign-in in the
+  system browser: loopback redirect on a random port, PKCE, and a `state` check. The user guide is
+  [google-setup.md](google-setup.md).
 - **Secrets**: OAuth tokens and optional cloud AI API keys live exclusively in the OS keychain
   (macOS Keychain, Windows Credential Manager, Linux Secret Service). They are never written to
-  SQLite or export archives.
+  SQLite or export archives. One entry holds the Google client, and one per account its refresh token
+  with the client that obtained it. The client secret is never sent back to the window.
 - **v1 Gmail scope**: `gmail.readonly` with incremental sync via Gmail `historyId`. Write actions
   (archive, labels, drafts, send) are deferred past v1.
 - **Multi-provider**: all mail access goes through a `MailProvider` trait so IMAP/SMTP and Microsoft
@@ -63,7 +66,9 @@ SQLite `ATTACH DATABASE`.
   a new one is added. Tables arrive with the feature that uses them.
 - **A cache that is damaged or written by a newer app** is deleted and created again, empty.
 - **A workspace in the same state** is never touched: the app reports the error.
-- **Deleting an account** that still has tags or notes fails, until its retention is decided.
+- **Removing an account** deletes its credentials and its cached mail. Tags and notes stay, with the
+  account marked as disconnected, and return when it is connected again; the user can erase them
+  instead. The database itself refuses to delete an account that still has them.
 - The two files share no row ids: they join on provider, account fingerprint and remote message id.
 - With WAL, a transaction is atomic within each file, not across both.
 

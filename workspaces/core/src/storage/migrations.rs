@@ -1,7 +1,10 @@
 use rusqlite_migration::{M, Migrations};
 
 // Append only: a released migration never changes, or existing databases would miss the change.
-const WORKSPACE: &[M] = &[M::up(include_str!("workspace/001_accounts_tags_notes.sql"))];
+const WORKSPACE: &[M] = &[
+    M::up(include_str!("workspace/001_accounts_tags_notes.sql")),
+    M::up(include_str!("workspace/002_disconnected_accounts.sql")),
+];
 const CACHE: &[M] = &[M::up(include_str!("cache/001_messages.sql"))];
 
 pub const WORKSPACE_MIGRATIONS: Migrations = Migrations::from_slice(WORKSPACE);
