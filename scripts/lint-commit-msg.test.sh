@@ -24,6 +24,8 @@ check() {
   fi
 }
 
+check pass 'feat(core): add sqlite workspace store'
+check pass 'feat(client): add dashboard page'
 check pass 'feat(ops): add commit linter'
 check pass 'docs: explain the setup'
 check pass 'ci(ops): run security checks'

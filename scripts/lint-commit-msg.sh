@@ -4,7 +4,7 @@
 set -euo pipefail
 
 TYPES='feat|fix|chore|refactor|docs|test|perf|ci|revert'
-SCOPES='fixtures|test|e2e|ops|docs'
+SCOPES='core|client|fixtures|test|e2e|ops|docs'
 MAX=100
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
