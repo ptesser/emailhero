@@ -9,7 +9,9 @@ enum Filter {
     To(String),
     Subject(String),
     Label(String),
+    Tag(String),
     HasAttachment,
+    HasNote,
     After(String),
     Before(String),
 }
@@ -20,7 +22,7 @@ struct Term {
     negated: bool,
 }
 
-/// SQL conditions on `cache.messages m`, all to be met, and their parameters in order.
+/// SQL conditions on `cache.messages m` of `main.accounts a`, all to be met, and their parameters in order.
 #[derive(Debug, Default)]
 pub struct Conditions {
     pub sql: Vec<String>,
@@ -31,23 +33,29 @@ pub struct Conditions {
 pub fn conditions(query: &str) -> Conditions {
     let mut conditions = Conditions::default();
     for term in parse(query) {
-        let (sql, parameter) = term.filter.condition();
+        let (sql, parameters) = term.filter.condition();
         conditions.sql.push(if term.negated {
             format!("NOT ({sql})")
         } else {
-            sql.to_string()
+            format!("({sql})")
         });
-        conditions.parameters.extend(parameter);
+        conditions.parameters.extend(parameters);
     }
     conditions
 }
 
 impl Filter {
-    fn condition(self) -> (&'static str, Option<Value>) {
+    fn condition(self) -> (String, Vec<Value>) {
         const TEXT: &str =
             "m.id IN (SELECT rowid FROM cache.messages_fts WHERE messages_fts MATCH ?)";
         let (sql, parameter) = match self {
-            Self::Text(text) => (TEXT, phrase(&text)),
+            Self::Text(text) => {
+                let notes = annotated("main.notes", "instr(lower(n.body), lower(?)) > 0");
+                return (
+                    format!("{TEXT} OR {notes}"),
+                    vec![phrase(&text).into(), text.into()],
+                );
+            }
             Self::From(text) => (
                 TEXT,
                 format!("{{sender_name sender_address}} : {}", phrase(&text)),
@@ -67,16 +75,30 @@ impl Filter {
             // the day of the user, not the one in Greenwich
             Self::After(day) => ("m.sent_at >= unixepoch(?, 'utc') * 1000", day),
             Self::Before(day) => ("m.sent_at < unixepoch(?, 'utc') * 1000", day),
-            Self::HasAttachment => {
-                return (
-                    "EXISTS (SELECT 1 FROM cache.attachments f
-                     WHERE f.message_id = m.id AND NOT f.is_inline)",
-                    None,
+            Self::Tag(name) => {
+                let tagged = annotated(
+                    "main.message_tags",
+                    "n.tag_id IN (SELECT id FROM main.tags WHERE name = ?)",
                 );
+                return (tagged, vec![name.into()]);
+            }
+            Self::HasNote => return (annotated("main.notes", "TRUE"), Vec::new()),
+            Self::HasAttachment => {
+                let attached = "EXISTS (SELECT 1 FROM cache.attachments f
+                     WHERE f.message_id = m.id AND NOT f.is_inline)";
+                return (attached.to_string(), Vec::new());
             }
         };
-        (sql, Some(Value::Text(parameter)))
+        (sql.to_string(), vec![Value::Text(parameter)])
     }
+}
+
+/// The message has a row, called n, in one of the tables with the data of the user.
+fn annotated(table: &str, condition: &str) -> String {
+    format!(
+        "EXISTS (SELECT 1 FROM main.message_refs r JOIN {table} n ON n.message_ref_id = r.id
+         WHERE r.account_id = a.id AND r.remote_message_id = m.remote_message_id AND {condition})"
+    )
 }
 
 /// Quoted, as FTS5 has operators of its own.
@@ -127,7 +149,9 @@ fn filter(name: &str, value: &str) -> Option<Filter> {
         "subject" => Filter::Subject(text),
         "label" | "in" => Filter::Label(text),
         "is" if value.eq_ignore_ascii_case("unread") => Filter::Label(text),
+        "tag" => Filter::Tag(text),
         "has" if value.eq_ignore_ascii_case("attachment") => Filter::HasAttachment,
+        "has" if value.eq_ignore_ascii_case("note") => Filter::HasNote,
         "after" => Filter::After(day(value)?),
         "before" => Filter::Before(day(value)?),
         _ => return None,

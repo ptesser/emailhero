@@ -1,9 +1,10 @@
 //! Reads the downloaded mail.
 
-use rusqlite::{OptionalExtension, Row, params, params_from_iter, types::Value};
+use rusqlite::{OptionalExtension, Row, params, params_from_iter, types::Type, types::Value};
 use serde::Serialize;
 
 use crate::{
+    annotations::{self, Note, TagLabel},
     gmail::{self, Attachment},
     search,
     storage::Database,
@@ -22,6 +23,8 @@ pub struct MessageSummary {
     pub sent_at: i64,
     pub unread: bool,
     pub has_attachments: bool,
+    pub has_notes: bool,
+    pub tags: Vec<TagLabel>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -48,6 +51,7 @@ pub struct MessageDetail {
     /// The labels the user gave in Gmail.
     pub labels: Vec<String>,
     pub attachments: Vec<Attachment>,
+    pub notes: Vec<Note>,
     /// The message in Gmail.
     pub url: String,
 }
@@ -56,7 +60,15 @@ const SUMMARY: &str = "m.id, a.email, m.sender_name, m.sender_address, m.subject
     m.sent_at,
     EXISTS (SELECT 1 FROM cache.message_labels l
             WHERE l.message_id = m.id AND l.remote_label_id = 'UNREAD'),
-    EXISTS (SELECT 1 FROM cache.attachments f WHERE f.message_id = m.id AND NOT f.is_inline)";
+    EXISTS (SELECT 1 FROM cache.attachments f WHERE f.message_id = m.id AND NOT f.is_inline),
+    EXISTS (SELECT 1 FROM main.message_refs r JOIN main.notes n ON n.message_ref_id = r.id
+            WHERE r.account_id = a.id AND r.remote_message_id = m.remote_message_id),
+    (SELECT json_group_array(json_object('id', t.id, 'name', t.name, 'color', t.color)
+                             ORDER BY t.name)
+     FROM main.message_refs r
+     JOIN main.message_tags mt ON mt.message_ref_id = r.id
+     JOIN main.tags t ON t.id = mt.tag_id
+     WHERE r.account_id = a.id AND r.remote_message_id = m.remote_message_id)";
 const SOURCE: &str = "cache.messages m
     JOIN cache.accounts ca ON ca.id = m.account_id
     JOIN main.accounts a ON a.provider = ca.provider AND a.fingerprint = ca.fingerprint";
@@ -68,30 +80,36 @@ pub fn find(
     account_id: Option<i64>,
     limit: u32,
 ) -> rusqlite::Result<Found> {
+    let (matching, mut parameters) = matching(query, account_id);
+    let connection = database.connection();
+    let total = connection.query_row(
+        &format!("SELECT count(*) FROM {matching}"),
+        params_from_iter(&parameters),
+        |row| row.get(0),
+    )?;
+    parameters.push(Value::from(limit));
+    let messages = connection
+        .prepare(&format!(
+            "SELECT {SUMMARY} FROM {matching} ORDER BY m.sent_at DESC, m.id DESC LIMIT ?"
+        ))?
+        .query_map(params_from_iter(&parameters), read_summary)?
+        .collect::<Result<_, _>>()?;
+    Ok(Found { total, messages })
+}
+
+/// The messages a search asks for, as the rest of a query, with its parameters.
+fn matching(query: &str, account_id: Option<i64>) -> (String, Vec<Value>) {
     let mut conditions = search::conditions(query);
     if let Some(account) = account_id {
         conditions.sql.push("a.id = ?".into());
         conditions.parameters.push(account.into());
     }
-    let matching = if conditions.sql.is_empty() {
+    let source = if conditions.sql.is_empty() {
         SOURCE.to_string()
     } else {
         format!("{SOURCE} WHERE {}", conditions.sql.join(" AND "))
     };
-    let connection = database.connection();
-    let total = connection.query_row(
-        &format!("SELECT count(*) FROM {matching}"),
-        params_from_iter(&conditions.parameters),
-        |row| row.get(0),
-    )?;
-    conditions.parameters.push(Value::from(limit));
-    let messages = connection
-        .prepare(&format!(
-            "SELECT {SUMMARY} FROM {matching} ORDER BY m.sent_at DESC, m.id DESC LIMIT ?"
-        ))?
-        .query_map(params_from_iter(&conditions.parameters), read_summary)?
-        .collect::<Result<_, _>>()?;
-    Ok(Found { total, messages })
+    (source, conditions.parameters)
 }
 
 /// None when the message is gone, as when a sync removed it meanwhile.
@@ -105,8 +123,8 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
             ),
             [id],
             |row| {
-                let remote_id: String = row.get(11)?;
-                Ok((read_summary(row)?, row.get(9)?, row.get(10)?, remote_id))
+                let remote_id: String = row.get(13)?;
+                Ok((read_summary(row)?, row.get(11)?, row.get(12)?, remote_id))
             },
         )
         .optional()?;
@@ -142,12 +160,14 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
         recipients,
         labels,
         attachments: gmail::attachments(database, id)?,
+        notes: annotations::notes(database, id)?,
         url: gmail::message_url(&summary.account, &remote_id),
         summary,
     }))
 }
 
 fn read_summary(row: &Row) -> rusqlite::Result<MessageSummary> {
+    let tags: String = row.get(10)?;
     Ok(MessageSummary {
         id: row.get(0)?,
         account: row.get(1)?,
@@ -158,16 +178,20 @@ fn read_summary(row: &Row) -> rusqlite::Result<MessageSummary> {
         sent_at: row.get(6)?,
         unread: row.get(7)?,
         has_attachments: row.get(8)?,
+        has_notes: row.get(9)?,
+        tags: serde_json::from_str(&tags).map_err(|error| {
+            rusqlite::Error::FromSqlConversionFailure(10, Type::Text, Box::new(error))
+        })?,
     })
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
+pub(crate) mod testing {
+    use crate::storage::Database;
     use tempfile::TempDir;
 
     /// Two accounts; the subjects name the messages, from the oldest to the newest.
-    fn mail() -> (TempDir, Database) {
+    pub fn mail() -> (TempDir, Database) {
         let dir = tempfile::tempdir().unwrap();
         let database = Database::open_in(&dir);
         database
@@ -178,13 +202,13 @@ mod tests {
                  INSERT INTO cache.accounts VALUES (11, 'gmail', 'f1'), (12, 'gmail', 'f2');
                  INSERT INTO cache.labels VALUES
                      (11, 'INBOX', 'INBOX', 1), (11, 'UNREAD', 'UNREAD', 1), (11, 'L1', 'Da fare', 0);
-                 INSERT INTO cache.messages (id, account_id, remote_message_id, sender_name,
+                 INSERT INTO cache.messages (id, account_id, remote_message_id, remote_thread_id, sender_name,
                      sender_address, subject, body_text, body_html, sent_at) VALUES
-                     (1, 11, 'r1', 'Bob Verdi', 'bob@shop.example', 'Fattura', 'Perché pagare', NULL,
+                     (1, 11, 'r1', 't1', 'Bob Verdi', 'bob@shop.example', 'Fattura', 'Perché pagare', NULL,
                       unixepoch('2026-03-01 00:30', 'utc') * 1000),
-                     (2, 11, 'r2', 'Eve', 'eve@example.com', 'Riunione', 'fattura di bob', '<p>x</p>',
+                     (2, 11, 'r2', 't1', 'Eve', 'eve@example.com', 'Riunione', 'fattura di bob', '<p>x</p>',
                       unixepoch('2026-03-02 12:00', 'utc') * 1000),
-                     (3, 12, 'r3', 'Bob Verdi', 'bob@shop.example', 'Ordine', 'C++ (nuovo)', NULL,
+                     (3, 12, 'r3', NULL, 'Bob Verdi', 'bob@shop.example', 'Ordine', 'C++ (nuovo)', NULL,
                       unixepoch('2026-03-03 23:30', 'utc') * 1000);
                  INSERT INTO cache.message_labels VALUES (1, 'INBOX'), (1, 'L1'), (2, 'UNREAD');
                  INSERT INTO cache.message_recipients VALUES
@@ -196,6 +220,11 @@ mod tests {
             .unwrap();
         (dir, database)
     }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{testing::mail, *};
 
     fn subjects(database: &Database, query: &str, account: Option<i64>) -> Vec<String> {
         let found = find(database, query, account, 50).unwrap();
