@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en">
+  <file id="ngi18n" original="ng.template">
+    <unit id="language.label">
+      <segment>
+        <source>Language</source>
+      </segment>
+    </unit>
+    <unit id="status.browser">
+      <segment>
+        <source>Open the desktop app to reach your local data.</source>
+      </segment>
+    </unit>
+    <unit id="status.error">
+      <segment>
+        <source>The app could not read its local data folder.</source>
+      </segment>
+    </unit>
+    <unit id="status.title">
+      <segment>
+        <source>Status</source>
+      </segment>
+    </unit>
+    <unit id="status.version">
+      <segment>
+        <source>Version</source>
+      </segment>
+    </unit>
+    <unit id="status.workspace-db">
+      <segment>
+        <source>Local data file</source>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -1,0 +1,17 @@
+html,
+body {
+  block-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+}
+
+:root {
+  --tui-font-text: system-ui, sans-serif;
+  --tui-font-heading: system-ui, sans-serif;
+  --tui-typography-family-text: system-ui, sans-serif;
+  --tui-typography-family-display: system-ui, sans-serif;
+}

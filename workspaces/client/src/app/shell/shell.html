@@ -1,0 +1,5 @@
+<header>
+  <strong>{{ title }}</strong>
+  <app-language-switch [current]="language.current" (languageChange)="language.use($event)" />
+</header>
+<main><router-outlet /></main>
