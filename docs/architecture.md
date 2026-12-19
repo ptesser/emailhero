@@ -1,0 +1,90 @@
+# Architecture
+
+Internal architecture decisions for Email Enhancer. All tools remain local-only by default: no email
+content, metadata, attachments, or tokens leave the machine without explicit user opt-in.
+
+## Confirmed Stack
+
+- **Desktop packaging**: Tauri v2 (`.dmg` on macOS, `.msi`/`.exe` on Windows, `.AppImage`/`.deb` on
+  Linux) for third-party local installation with native OS keychain access and low memory footprint.
+- **UI**: Angular (standalone components, signals, `OnPush`, built-in control flow, `inject()`),
+  following the same conventions used in `omni`.
+- **Shared core**: Rust library crate (`workspaces/core`) consumed by the Tauri shell in
+  `workspaces/client/src-tauri` so future CLI or companion tools can reuse sync, search, analytics,
+  AI, and export/import logic directly.
+
+## Workspace Layout (Planned)
+
+| Path | Purpose |
+|---|---|
+| `workspaces/core` | Rust crate: `MailProvider`, `AiProvider`, SQLite stores, search, analytics, export/import |
+| `workspaces/client` | Angular app and Tauri v2 desktop wrapper (`src-tauri/`) |
+| `fixtures` | Synthetic mail datasets and export bundles (never real accounts) |
+
+## Authentication and Provider Scope
+
+- **Google OAuth (BYO)**: users supply their own Google Cloud OAuth Desktop client ID (and optional
+  secret) during onboarding. Authorization uses loopback redirect with PKCE.
+- **Secrets**: OAuth tokens and optional cloud AI API keys live exclusively in the OS keychain
+  (macOS Keychain, Windows Credential Manager, Linux Secret Service). They are never written to
+  SQLite or export archives.
+- **v1 Gmail scope**: `gmail.readonly` with incremental sync via Gmail `historyId`. Write actions
+  (archive, labels, drafts, send) are deferred past v1.
+- **Multi-provider**: all mail access goes through a `MailProvider` trait so IMAP/SMTP and Microsoft
+  Graph adapters can be added without changing UI, search, or analytics layers.
+
+## Local Persistence
+
+Data lives in the OS application data directory (never inside the repository), split into two
+SQLite databases:
+
+1. **`workspace.db`** (small, durable user state — source of truth):
+   - Non-secret account metadata (provider, email address, stable `account_fingerprint`)
+   - Local tags, categories, thread notes/annotations, custom rules/filters
+   - Saved searches, dashboard configurations, AI prompt templates
+   - User-confirmed or edited AI artifacts (summaries, action items)
+2. **`cache.db`** (large, rebuildable from providers):
+   - Synced messages, headers, threads, bodies, attachment references
+   - Sync cursors (`historyId`, IMAP `UIDVALIDITY`)
+   - `FTS5` full-text index and `sqlite-vec` local embeddings
+
+`cache.db` can be deleted and rebuilt from scratch (or after switching embedding models) without
+losing anything in `workspace.db`. Queries that combine cached mail and local annotations use
+SQLite `ATTACH DATABASE`.
+
+## Search and Analytics
+
+- **Hybrid search**: SQLite `FTS5` for fast structured and full-text queries (`from:`, date ranges,
+  `has:attachment`, labels) combined with `sqlite-vec` semantic search using local embeddings.
+- **Analytics**: aggregate SQLite queries over cached headers and local metadata (volumes, response
+  times, top senders/domains, open threads, time distributions). DuckDB can be added later as a
+  read-only OLAP layer if message volumes warrant it.
+
+## AI Support
+
+- All AI calls go through an `AiProvider` trait.
+- **Default**: local Ollama on `127.0.0.1:11434` (chat + embeddings), keeping all data on device.
+- **Opt-in cloud providers**: external AI providers may be enabled explicitly by the user per
+  provider/action, with API keys stored in the OS keychain and clear indication before sending
+  content off-device.
+
+## Export and Import
+
+Two complementary mechanisms protect local user data:
+
+1. **Consistent snapshot backup**: atomic copy of `workspace.db` via SQLite `VACUUM INTO` / Backup
+   API (never copying a live WAL file directly), with optional passphrase encryption.
+2. **Portable versioned archive** (`email-enhancer-export-v1.zip`):
+   - `manifest.json` with `schema_version`, app version, timestamp, SHA-256 checksums, and included
+     sections.
+   - Human-readable JSON/JSONL files per domain (`tags.json`, `annotations.jsonl`, `rules.json`,
+     `dashboards.json`, `saved_searches.json`, `ai_artifacts.jsonl`).
+   - Optional checkbox to include message snapshots (`.eml` / JSONL) for offline archiving.
+   - **Never** includes OAuth tokens, secrets, or rebuildable embeddings.
+
+### Reconciliation and Import Safety
+
+- Local records reference messages via stable keys: `(provider, account_fingerprint,
+  remote_message_id)` with RFC 5322 `Message-ID` fallback, never internal SQLite row IDs.
+- Import always supports a dry-run preview (new, conflicting, orphaned items), explicit merge modes
+  (`skip`, `overwrite`, `keep_newest`), and schema migrations keyed by `schema_version`.

@@ -4,6 +4,7 @@
 node_modules/
 dist/
 build/
+target/
 coverage/
 test-results/
 playwright-report/

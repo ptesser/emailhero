@@ -27,5 +27,6 @@ Run the same security scans used in CI (requires Docker):
 scripts/security.sh
 ```
 
-See [AGENTS.md](AGENTS.md) for repository conventions and [docs/infra.md](docs/infra.md) for hooks,
-scripts, and CI details.
+See [AGENTS.md](AGENTS.md) for repository conventions, [docs/architecture.md](docs/architecture.md)
+for the confirmed architecture, and [docs/infra.md](docs/infra.md) for hooks, scripts, and CI
+details.

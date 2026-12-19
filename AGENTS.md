@@ -8,11 +8,12 @@ Code, comments, commits, APIs, and documentation are in English.
 
 ## Workspaces
 
-No tool workspace has been added yet. When a workspace or tool is created, register it here and add
-its scope to `scripts/lint-commit-msg.sh`.
+No code workspace has been scaffolded yet. Planned layout:
 
 | Path | Content | Commit scope |
 |---|---|---|
+| `workspaces/core` | Rust crate: providers, SQLite stores (`workspace.db` / `cache.db`), search, analytics, AI, export/import | `core` |
+| `workspaces/client` | Angular desktop UI and Tauri v2 shell (`src-tauri/`) | `client` |
 | `scripts` | Repository automation, hooks, and checks | `ops` |
 | `docs` | Internal architecture and infrastructure documentation | `docs` |
 | `fixtures` | Synthetic scenarios independent of real accounts | `fixtures` |
@@ -48,3 +49,20 @@ its scope to `scripts/lint-commit-msg.sh`.
   refuses them.
 - Small and atomic, one concern each; every commit builds and passes its tests.
 - No `Co-Authored-By` trailer.
+
+## UI
+
+Follow Angular best practices (`angular.dev/style-guide`): standalone components, signals,
+`OnPush`, built-in control flow (`@if`, `@for`, `@switch`), and `inject()`.
+
+Components are small, reusable, and dumb: inputs in, outputs out. Only pages and containers inject
+services or invoke Tauri commands.
+
+Folders follow features, not component size. One folder per component or page holding its `.ts`,
+`.html`, `.scss`, and `.spec.ts`; page names end in `-page`.
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md) for the confirmed stack (Tauri v2, Angular, Rust
+core), split SQLite design (`workspace.db` / `cache.db`), BYO Google OAuth, AI provider policy, and
+export/import contract.
