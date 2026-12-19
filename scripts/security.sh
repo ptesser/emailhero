@@ -23,7 +23,7 @@ trivy() {
     ignore_args=(--ignorefile .trivyignore.yaml)
   fi
   docker run --rm -v "${PWD}:/repo:ro" -v email-enhancer-trivy-cache:/root/.cache -w /repo "$TRIVY" \
-    fs --quiet --exit-code 1 "${ignore_args[@]}" \
+    fs --quiet --exit-code 1 ${ignore_args[@]+"${ignore_args[@]}"} \
     --skip-dirs '**/node_modules' --skip-dirs '**/dist' --skip-dirs '**/.venv' "$@" .
 }
 
