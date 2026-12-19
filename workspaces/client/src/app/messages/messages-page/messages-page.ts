@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TuiButton, TuiLink, TuiLoader } from '@taiga-ui/core';
 import { debounceTime } from 'rxjs';
 import { Desktop, errorCode, FoundThreads } from '../../core/desktop';
@@ -37,6 +37,8 @@ interface Search {
 interface Results extends FoundThreads {
   grouping: Grouping;
 }
+
+const numberOrNull = (value: string | null) => (value === null ? null : Number(value));
 
 @Component({
   selector: 'app-messages-page',
@@ -71,12 +73,14 @@ export class MessagesPage {
     { value: 'threads', name: $localize`:@@messages.threads:Conversations` },
   ];
 
-  protected readonly query = signal('');
-  protected readonly accountId = signal<number | null>(null);
-  protected readonly selected = signal<number | null>(null);
+  /** Other pages link to a search or to a message. */
+  private readonly asked = inject(ActivatedRoute).snapshot.queryParamMap;
+  protected readonly query = signal(this.asked.get('query') ?? '');
+  protected readonly accountId = signal(numberOrNull(this.asked.get('account')));
+  protected readonly selected = signal(numberOrNull(this.asked.get('message')));
   private readonly settledQuery = toSignal(
     toObservable(this.query).pipe(debounceTime(typingPause)),
-    { initialValue: '' },
+    { initialValue: this.query() },
   );
   private readonly limit = linkedSignal({
     source: () => [this.settledQuery(), this.accountId(), this.view.grouping()],

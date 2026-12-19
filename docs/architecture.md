@@ -154,6 +154,8 @@ they survive a rebuilt cache. They never leave the computer.
 
   The index `messages_by_conversation` also holds the sender, so that the figures never open the texts
   except the last message of a conversation.
+- **Links between pages**: `/messages` takes `query`, `account` and `message` in its address, so a figure
+  opens the messages behind it.
 
 ## AI Support
 

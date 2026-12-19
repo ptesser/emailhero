@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Params, provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { Account, Desktop, MessageDetail, MessageSummary } from '../../core/desktop';
 import { MessagesPage } from './messages-page';
@@ -33,7 +33,7 @@ const detail = (id: number): MessageDetail => ({
 
 beforeEach(() => localStorage.clear());
 
-async function render(desktop: Partial<Desktop> = {}) {
+async function render(desktop: Partial<Desktop> = {}, queryParams: Params = {}) {
   const findMessages = vi.fn(async (query: string, _: number | null, limit: number) =>
     query === 'nothing'
       ? { total: 0, messages: [] }
@@ -43,6 +43,10 @@ async function render(desktop: Partial<Desktop> = {}) {
     providers: [
       provideTaiga(),
       provideRouter([]),
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+      },
       {
         provide: Desktop,
         useValue: {
@@ -182,4 +186,15 @@ it('explains why a tag was not removed', async () => {
   await click('app-message-tags .remove');
 
   expect(page.querySelector('[role=alert]')?.textContent).toContain('local data');
+});
+
+it('opens on the search and on the message a link asks for', async () => {
+  const { page, findMessages } = await render(
+    {},
+    { query: 'from:bob', account: '2', message: '7' },
+  );
+
+  expect(findMessages).toHaveBeenLastCalledWith('from:bob', 2, 50);
+  expect(page.querySelector('input')!.value).toBe('from:bob');
+  expect(page.querySelector('app-message-view')?.textContent).toContain('Text 7');
 });
