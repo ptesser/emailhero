@@ -1,0 +1,58 @@
+<ul aria-label="Tags" i18n-aria-label="@@message-tags.label">
+  @for (tag of tags(); track tag.id) {
+    <li class="tag">
+      <app-tag-label [tag]="tag" />
+      <button
+        tuiIconButton
+        type="button"
+        size="xs"
+        appearance="flat"
+        iconStart="@tui.x"
+        class="remove"
+        (click)="removed.emit(tag.id)"
+      >
+        <ng-container i18n="@@message-tags.remove">Remove the tag {{ tag.name }}</ng-container>
+      </button>
+    </li>
+  }
+  <li>
+    <button
+      tuiButton
+      type="button"
+      size="xs"
+      appearance="outline-grayscale"
+      iconStart="@tui.plus"
+      class="add"
+      [attr.aria-expanded]="adding()"
+      (click)="toggle()"
+      i18n="@@message-tags.add"
+    >
+      Tag
+    </button>
+  </li>
+</ul>
+@if (adding()) {
+  <form class="menu" (submit)="$event.preventDefault(); add(name())" (keydown.escape)="toggle()">
+    <tui-textfield tuiTextfieldSize="m">
+      <label tuiLabel i18n="@@message-tags.find">Find or create a tag</label>
+      <input tuiInput name="tag" autocomplete="off" [(ngModel)]="text" />
+    </tui-textfield>
+    @for (tag of choices(); track tag.id) {
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="flat"
+        class="choice"
+        (click)="add(tag.name)"
+      >
+        <app-tag-label [tag]="tag" />
+      </button>
+    }
+    @if (isNew()) {
+      <button tuiButton type="submit" size="s" appearance="flat" i18n="@@message-tags.create">
+        Create “{{ name() }}”
+      </button>
+    }
+  </form>
+}

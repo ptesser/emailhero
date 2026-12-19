@@ -1,0 +1,112 @@
+button {
+  display: grid;
+  grid-template:
+    'sender marks time' auto
+    'subject subject subject' auto
+    'snippet snippet snippet' auto
+    'extras extras extras' auto / minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+  inline-size: 100%;
+  padding: 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--tui-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.rows {
+  grid-template:
+    'sender subject snippet extras marks time' auto / 11rem fit-content(45%) minmax(0, 1fr)
+    auto auto 6rem;
+  gap: 1rem;
+}
+
+button.rows.nested {
+  grid-template: 'sender snippet extras marks time' auto / 11rem minmax(0, 1fr) auto auto 6rem;
+}
+
+button:hover,
+button[aria-current] {
+  background: var(--tui-background-neutral-1);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: -2px;
+}
+
+.sender,
+.subject,
+.snippet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sender {
+  grid-area: sender;
+}
+
+.marks {
+  display: flex;
+  grid-area: marks;
+  gap: 0.25rem;
+}
+
+time {
+  grid-area: time;
+  text-align: end;
+}
+
+.subject {
+  grid-area: subject;
+}
+
+.snippet {
+  grid-area: snippet;
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: extras;
+  gap: 0.125rem 0.75rem;
+}
+
+.rows .extras {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.unread .sender,
+.unread .subject {
+  font-weight: 600;
+}
+
+.dot {
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: 0.25rem;
+  border-radius: 50%;
+  background: var(--tui-background-accent-1);
+}
+
+tui-icon {
+  font-size: 1rem;
+}
+
+time,
+tui-icon,
+.snippet,
+.extras {
+  color: var(--tui-text-secondary);
+}
+
+time,
+.extras {
+  font-size: 0.8125rem;
+}

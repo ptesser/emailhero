@@ -1,0 +1,54 @@
+@let mail = message();
+<button
+  type="button"
+  [class.unread]="mail.unread"
+  [class.rows]="layout() === 'rows'"
+  [class.nested]="nested()"
+  [attr.aria-current]="current() ? 'true' : null"
+  (click)="opened.emit()"
+>
+  <span class="sender">{{ mail.senderName || mail.senderAddress }}</span>
+  <span class="marks">
+    @if (mail.hasNotes) {
+      <tui-icon
+        icon="@tui.sticky-note"
+        role="img"
+        aria-label="With notes"
+        i18n-aria-label="@@message-list.notes"
+      />
+    }
+    @if (mail.hasAttachments) {
+      <tui-icon
+        icon="@tui.paperclip"
+        role="img"
+        aria-label="With attachments"
+        i18n-aria-label="@@message-list.attachments"
+      />
+    }
+  </span>
+  <time>{{ mail.sentAt | date: dateFormat() }}</time>
+  @if (!nested()) {
+    <span class="subject">
+      @if (mail.unread) {
+        <span class="dot" role="img" aria-label="Unread" i18n-aria-label="@@message-list.unread">
+        </span>
+      }
+      @if (mail.subject) {
+        {{ mail.subject }}
+      } @else {
+        <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
+      }
+    </span>
+  }
+  <span class="snippet">{{ mail.snippet }}</span>
+  @if (mail.tags.length || showAccount()) {
+    <span class="extras">
+      @for (tag of mail.tags; track tag.id) {
+        <app-tag-label [tag]="tag" />
+      }
+      @if (showAccount()) {
+        <span>{{ mail.account }}</span>
+      }
+    </span>
+  }
+</button>

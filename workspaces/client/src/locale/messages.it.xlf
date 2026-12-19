@@ -24,6 +24,12 @@
         <target>Google ha chiuso l&apos;accesso a questo account. Ricollegalo con lo stesso indirizzo.</target>
       </segment>
     </unit>
+    <unit id="command-error.gone">
+      <segment state="translated">
+        <source>It was removed in the meantime. Open the page again.</source>
+        <target>È stato rimosso nel frattempo. Riapri la pagina.</target>
+      </segment>
+    </unit>
     <unit id="command-error.keychain">
       <segment state="translated">
         <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
@@ -58,6 +64,12 @@
       <segment state="translated">
         <source>The local data could not be read or written.</source>
         <target>Impossibile leggere o scrivere i dati locali.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.tag-exists">
+      <segment state="translated">
+        <source>Another tag has this name. Choose a different one, or merge the two tags.</source>
+        <target>Un altro tag ha già questo nome. Scegline uno diverso, oppure unisci i due tag.</target>
       </segment>
     </unit>
     <unit id="command-error.timed-out">
@@ -306,10 +318,52 @@
         <target>Mostra altri</target>
       </segment>
     </unit>
+    <unit id="message-list.notes">
+      <segment state="translated">
+        <source>With notes</source>
+        <target>Con note</target>
+      </segment>
+    </unit>
+    <unit id="message-list.replies">
+      <segment state="translated">
+        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messages </source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messaggi</target>
+      </segment>
+    </unit>
     <unit id="message-list.unread">
       <segment state="translated">
         <source>Unread</source>
         <target>Da leggere</target>
+      </segment>
+    </unit>
+    <unit id="message-notes.add">
+      <segment state="translated">
+        <source> Add the note </source>
+        <target>Aggiungi la nota</target>
+      </segment>
+    </unit>
+    <unit id="message-notes.delete">
+      <segment state="translated">
+        <source> Delete </source>
+        <target>Elimina</target>
+      </segment>
+    </unit>
+    <unit id="message-notes.local">
+      <segment state="translated">
+        <source> Tags and notes stay on this computer. Gmail does not see them. </source>
+        <target>Tag e note restano su questo computer. Gmail non li vede.</target>
+      </segment>
+    </unit>
+    <unit id="message-notes.new">
+      <segment state="translated">
+        <source>New note</source>
+        <target>Nuova nota</target>
+      </segment>
+    </unit>
+    <unit id="message-notes.title">
+      <segment state="translated">
+        <source>Notes</source>
+        <target>Note</target>
       </segment>
     </unit>
     <unit id="message-search.filters">
@@ -328,6 +382,36 @@
       <segment state="translated">
         <source>Search the messages</source>
         <target>Cerca nei messaggi</target>
+      </segment>
+    </unit>
+    <unit id="message-tags.add">
+      <segment state="translated">
+        <source> Tag </source>
+        <target>Tag</target>
+      </segment>
+    </unit>
+    <unit id="message-tags.create">
+      <segment state="translated">
+        <source> Create “<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>” </source>
+        <target>Crea “<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>”</target>
+      </segment>
+    </unit>
+    <unit id="message-tags.find">
+      <segment state="translated">
+        <source>Find or create a tag</source>
+        <target>Cerca o crea un tag</target>
+      </segment>
+    </unit>
+    <unit id="message-tags.label">
+      <segment state="translated">
+        <source>Tags</source>
+        <target>Tag</target>
+      </segment>
+    </unit>
+    <unit id="message-tags.remove">
+      <segment state="translated">
+        <source>Remove the tag <ph id="0" equiv="INTERPOLATION" disp="{{ tag.name }}"/></source>
+        <target>Togli il tag <ph id="0" equiv="INTERPOLATION" disp="{{ tag.name }}"/></target>
       </segment>
     </unit>
     <unit id="message-view.attachments">
@@ -366,6 +450,12 @@
         <target>(nessun oggetto)</target>
       </segment>
     </unit>
+    <unit id="messages.back">
+      <segment state="translated">
+        <source> Back to the list </source>
+        <target>Torna all’elenco</target>
+      </segment>
+    </unit>
     <unit id="messages.choose">
       <segment state="translated">
         <source>Choose a message to read it.</source>
@@ -390,6 +480,18 @@
         <target>Questo messaggio non è più qui.</target>
       </segment>
     </unit>
+    <unit id="messages.grouping">
+      <segment state="translated">
+        <source>Group by</source>
+        <target>Raggruppa per</target>
+      </segment>
+    </unit>
+    <unit id="messages.layout">
+      <segment state="translated">
+        <source>Layout</source>
+        <target>Disposizione</target>
+      </segment>
+    </unit>
     <unit id="messages.no-account">
       <segment state="translated">
         <source>Connect an account to see its mail here.</source>
@@ -402,10 +504,34 @@
         <target>Nessun messaggio corrisponde alla ricerca.</target>
       </segment>
     </unit>
+    <unit id="messages.panes">
+      <segment state="translated">
+        <source>Panes</source>
+        <target>Riquadri</target>
+      </segment>
+    </unit>
     <unit id="messages.reading">
       <segment state="translated">
         <source>Open message</source>
         <target>Messaggio aperto</target>
+      </segment>
+    </unit>
+    <unit id="messages.rows">
+      <segment state="translated">
+        <source>Extended rows</source>
+        <target>Righe estese</target>
+      </segment>
+    </unit>
+    <unit id="messages.single">
+      <segment state="translated">
+        <source>Single messages</source>
+        <target>Messaggi singoli</target>
+      </segment>
+    </unit>
+    <unit id="messages.threads">
+      <segment state="translated">
+        <source>Conversations</source>
+        <target>Conversazioni</target>
       </segment>
     </unit>
     <unit id="messages.title">
@@ -424,6 +550,12 @@
       <segment state="translated">
         <source>{VAR_PLURAL, plural, =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
         <target>{VAR_PLURAL, plural, =1 {1 messaggio} other {<ph id="0" equiv="INTERPOLATION"/> messaggi}}</target>
+      </segment>
+    </unit>
+    <unit id="messages.total-threads">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {1 conversation} other {<ph id="0" equiv="INTERPOLATION"/> conversations}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 conversazione} other {<ph id="0" equiv="INTERPOLATION"/> conversazioni}}</target>
       </segment>
     </unit>
     <unit id="shell.accounts">
@@ -478,6 +610,12 @@
       <segment state="translated">
         <source>Local data file</source>
         <target>File dei dati locali</target>
+      </segment>
+    </unit>
+    <unit id="tag-filter.label">
+      <segment state="translated">
+        <source>Tags</source>
+        <target>Tag</target>
       </segment>
     </unit>
   </file>

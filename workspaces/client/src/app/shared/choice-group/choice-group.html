@@ -1,0 +1,14 @@
+<div role="group" [attr.aria-label]="label()">
+  @for (choice of choices(); track choice.value) {
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      [appearance]="choice.value === selected() ? 'secondary' : 'flat'"
+      [attr.aria-pressed]="choice.value === selected()"
+      (click)="chosen.emit(choice.value)"
+    >
+      {{ choice.name }}
+    </button>
+  }
+</div>

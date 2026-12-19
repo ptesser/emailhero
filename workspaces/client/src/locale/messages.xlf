@@ -21,6 +21,11 @@
         <source>Google ended the access to this account. Connect it again with the same address.</source>
       </segment>
     </unit>
+    <unit id="command-error.gone">
+      <segment>
+        <source>It was removed in the meantime. Open the page again.</source>
+      </segment>
+    </unit>
     <unit id="command-error.keychain">
       <segment>
         <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
@@ -49,6 +54,11 @@
     <unit id="command-error.storage">
       <segment>
         <source>The local data could not be read or written.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.tag-exists">
+      <segment>
+        <source>Another tag has this name. Choose a different one, or merge the two tags.</source>
       </segment>
     </unit>
     <unit id="command-error.timed-out">
@@ -256,9 +266,44 @@
         <source> Show more </source>
       </segment>
     </unit>
+    <unit id="message-list.notes">
+      <segment>
+        <source>With notes</source>
+      </segment>
+    </unit>
+    <unit id="message-list.replies">
+      <segment>
+        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messages </source>
+      </segment>
+    </unit>
     <unit id="message-list.unread">
       <segment>
         <source>Unread</source>
+      </segment>
+    </unit>
+    <unit id="message-notes.add">
+      <segment>
+        <source> Add the note </source>
+      </segment>
+    </unit>
+    <unit id="message-notes.delete">
+      <segment>
+        <source> Delete </source>
+      </segment>
+    </unit>
+    <unit id="message-notes.local">
+      <segment>
+        <source> Tags and notes stay on this computer. Gmail does not see them. </source>
+      </segment>
+    </unit>
+    <unit id="message-notes.new">
+      <segment>
+        <source>New note</source>
+      </segment>
+    </unit>
+    <unit id="message-notes.title">
+      <segment>
+        <source>Notes</source>
       </segment>
     </unit>
     <unit id="message-search.filters">
@@ -274,6 +319,31 @@
     <unit id="message-search.label">
       <segment>
         <source>Search the messages</source>
+      </segment>
+    </unit>
+    <unit id="message-tags.add">
+      <segment>
+        <source> Tag </source>
+      </segment>
+    </unit>
+    <unit id="message-tags.create">
+      <segment>
+        <source> Create “<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>” </source>
+      </segment>
+    </unit>
+    <unit id="message-tags.find">
+      <segment>
+        <source>Find or create a tag</source>
+      </segment>
+    </unit>
+    <unit id="message-tags.label">
+      <segment>
+        <source>Tags</source>
+      </segment>
+    </unit>
+    <unit id="message-tags.remove">
+      <segment>
+        <source>Remove the tag <ph id="0" equiv="INTERPOLATION" disp="{{ tag.name }}"/></source>
       </segment>
     </unit>
     <unit id="message-view.attachments">
@@ -306,6 +376,11 @@
         <source>(no subject)</source>
       </segment>
     </unit>
+    <unit id="messages.back">
+      <segment>
+        <source> Back to the list </source>
+      </segment>
+    </unit>
     <unit id="messages.choose">
       <segment>
         <source>Choose a message to read it.</source>
@@ -326,6 +401,16 @@
         <source>This message is no longer here.</source>
       </segment>
     </unit>
+    <unit id="messages.grouping">
+      <segment>
+        <source>Group by</source>
+      </segment>
+    </unit>
+    <unit id="messages.layout">
+      <segment>
+        <source>Layout</source>
+      </segment>
+    </unit>
     <unit id="messages.no-account">
       <segment>
         <source>Connect an account to see its mail here.</source>
@@ -336,9 +421,29 @@
         <source>No message matches this search.</source>
       </segment>
     </unit>
+    <unit id="messages.panes">
+      <segment>
+        <source>Panes</source>
+      </segment>
+    </unit>
     <unit id="messages.reading">
       <segment>
         <source>Open message</source>
+      </segment>
+    </unit>
+    <unit id="messages.rows">
+      <segment>
+        <source>Extended rows</source>
+      </segment>
+    </unit>
+    <unit id="messages.single">
+      <segment>
+        <source>Single messages</source>
+      </segment>
+    </unit>
+    <unit id="messages.threads">
+      <segment>
+        <source>Conversations</source>
       </segment>
     </unit>
     <unit id="messages.title">
@@ -354,6 +459,11 @@
     <unit id="messages.total">
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+      </segment>
+    </unit>
+    <unit id="messages.total-threads">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 conversation} other {<ph id="0" equiv="INTERPOLATION"/> conversations}}</source>
       </segment>
     </unit>
     <unit id="shell.accounts">
@@ -399,6 +509,11 @@
     <unit id="status.workspace-db">
       <segment>
         <source>Local data file</source>
+      </segment>
+    </unit>
+    <unit id="tag-filter.label">
+      <segment>
+        <source>Tags</source>
       </segment>
     </unit>
   </file>

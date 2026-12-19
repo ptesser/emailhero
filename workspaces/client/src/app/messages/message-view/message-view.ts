@@ -1,19 +1,26 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TuiLink } from '@taiga-ui/core';
-import { MessageDetail, Recipient } from '../../core/desktop';
+import { MessageDetail, Recipient, Tag } from '../../core/desktop';
 import { FileSizePipe } from '../file-size/file-size';
 import { MessageBody } from '../message-body/message-body';
+import { MessageNotes } from '../message-notes/message-notes';
+import { MessageTags } from '../message-tags/message-tags';
 
 @Component({
   selector: 'app-message-view',
-  imports: [DatePipe, FileSizePipe, MessageBody, TuiLink],
+  imports: [DatePipe, FileSizePipe, MessageBody, MessageNotes, MessageTags, TuiLink],
   templateUrl: './message-view.html',
   styleUrl: './message-view.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MessageView {
   readonly message = input.required<MessageDetail>();
+  readonly allTags = input.required<readonly Tag[]>();
+  readonly tagged = output<string>();
+  readonly untagged = output<number>();
+  readonly noteAdded = output<string>();
+  readonly noteDeleted = output<number>();
 
   protected readonly to = computed(() => this.recipients('to'));
   protected readonly cc = computed(() => this.recipients('cc'));

@@ -7,18 +7,42 @@
     <a tuiLink routerLink="/accounts" i18n="@@messages.to-accounts">Go to the accounts</a>
   </p>
 } @else {
-  <section class="results">
+  <section class="results" [class.wide]="view.layout() === 'rows'" [hidden]="!listShown()">
     <app-message-search [(query)]="query" />
     @if (accounts(); as accounts) {
       @if (accounts.length > 1) {
         <app-account-filter [accounts]="accounts" [(selected)]="accountId" />
       }
     }
+    @if (tags().length) {
+      <app-tag-filter [tags]="tags()" [(query)]="query" />
+    }
+    <div class="views">
+      <app-choice-group
+        label="Layout"
+        i18n-label="@@messages.layout"
+        [choices]="layouts"
+        [selected]="view.layout()"
+        (chosen)="view.useLayout($event)"
+      />
+      <app-choice-group
+        label="Group by"
+        i18n-label="@@messages.grouping"
+        [choices]="groupings"
+        [selected]="view.grouping()"
+        (chosen)="view.useGrouping($event)"
+      />
+    </div>
     @if (search.error(); as failure) {
       <app-command-error [code]="codeOf(failure)" />
     } @else if (found(); as found) {
       <p role="status">
-        @if (found.total > 0) {
+        @if (found.total > 0 && found.grouping === 'threads') {
+          <ng-container i18n="@@messages.total-threads">{found.total, plural,
+            =1 {1 conversation}
+            other {{{ found.total | number }} conversations}
+          }</ng-container>
+        } @else if (found.total > 0) {
           <ng-container i18n="@@messages.total">{found.total, plural,
             =1 {1 message}
             other {{{ found.total | number }} messages}
@@ -32,23 +56,53 @@
         }
       </p>
       <app-message-list
-        [messages]="found.messages"
+        [threads]="found.threads"
+        [layout]="view.layout()"
         [total]="found.total"
         [selected]="selected()"
         [showAccount]="accountId() === null && (accounts()?.length ?? 0) > 1"
-        (opened)="selected.set($event)"
+        (opened)="open($event)"
         (moreAsked)="showMore()"
       />
     } @else {
       <tui-loader />
     }
   </section>
-  <section class="reading" aria-label="Open message" i18n-aria-label="@@messages.reading">
+  <section
+    class="reading"
+    aria-label="Open message"
+    i18n-aria-label="@@messages.reading"
+    [hidden]="!messageShown()"
+  >
+    @if (view.layout() === 'rows') {
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="secondary"
+        iconStart="@tui.arrow-left"
+        class="back"
+        (click)="open(null)"
+        i18n="@@messages.back"
+      >
+        Back to the list
+      </button>
+    }
+    @if (error(); as code) {
+      <app-command-error [code]="code" />
+    }
     @if (message.error(); as failure) {
       <app-command-error [code]="codeOf(failure)" />
     } @else if (message.hasValue()) {
       @if (message.value(); as open) {
-        <app-message-view [message]="open" />
+        <app-message-view
+          [message]="open"
+          [allTags]="tags()"
+          (tagged)="tag(open.id, $event)"
+          (untagged)="untag(open.id, $event)"
+          (noteAdded)="addNote(open.id, $event)"
+          (noteDeleted)="deleteNote($event)"
+        />
       } @else {
         <p i18n="@@messages.gone">This message is no longer here.</p>
       }

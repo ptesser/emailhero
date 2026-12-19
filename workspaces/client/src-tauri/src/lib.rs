@@ -1,4 +1,5 @@
 mod accounts;
+mod annotations;
 mod app_info;
 mod data;
 mod error;
@@ -36,7 +37,17 @@ pub fn run() {
             accounts::remove_account,
             accounts::open_google_console,
             messages::find_messages,
+            messages::find_threads,
             messages::read_message,
+            annotations::list_tags,
+            annotations::create_tag,
+            annotations::update_tag,
+            annotations::merge_tag,
+            annotations::delete_tag,
+            annotations::tag_message,
+            annotations::untag_message,
+            annotations::add_note,
+            annotations::delete_note,
             sync::sync_status,
             sync::sync_account,
             sync::extend_sync,

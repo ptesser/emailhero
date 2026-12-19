@@ -1,0 +1,32 @@
+<h3 i18n="@@message-notes.title">Notes</h3>
+@for (note of notes(); track note.id) {
+  <article>
+    <p class="body">{{ note.body }}</p>
+    <footer>
+      <time>{{ note.createdAt | date: 'short' }}</time>
+      <button
+        tuiButton
+        type="button"
+        size="xs"
+        appearance="flat"
+        class="delete"
+        (click)="deleted.emit(note.id)"
+        i18n="@@message-notes.delete"
+      >
+        Delete
+      </button>
+    </footer>
+  </article>
+}
+<form (submit)="$event.preventDefault(); save()">
+  <label>
+    <ng-container i18n="@@message-notes.new">New note</ng-container>
+    <textarea name="note" rows="3" [(ngModel)]="draft"></textarea>
+  </label>
+  <button tuiButton type="submit" size="s" [disabled]="!draft().trim()" i18n="@@message-notes.add">
+    Add the note
+  </button>
+</form>
+<p class="hint" i18n="@@message-notes.local">
+  Tags and notes stay on this computer. Gmail does not see them.
+</p>

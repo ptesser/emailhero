@@ -37,6 +37,26 @@ export interface AccountSync {
   lastSyncedAt: number | null;
 }
 
+export interface TagLabel {
+  id: number;
+  name: string;
+  /** The position in `tagColors`. */
+  color: number;
+}
+
+/** Shared by all the accounts; the labels of Gmail are something else. */
+export interface Tag extends TagLabel {
+  messages: number;
+  accounts: string[];
+}
+
+export interface Note {
+  id: number;
+  body: string;
+  /** Unix milliseconds. */
+  createdAt: number;
+}
+
 export interface MessageSummary {
   id: number;
   account: string;
@@ -48,12 +68,20 @@ export interface MessageSummary {
   sentAt: number;
   unread: boolean;
   hasAttachments: boolean;
+  hasNotes: boolean;
+  tags: TagLabel[];
 }
 
 export interface FoundMessages {
   total: number;
   /** The newest ones, up to the limit asked for. */
   messages: MessageSummary[];
+}
+
+export interface FoundThreads {
+  total: number;
+  /** Conversations, each with all its messages from the oldest. */
+  threads: MessageSummary[][];
 }
 
 export interface Recipient {
@@ -77,6 +105,7 @@ export interface MessageDetail extends MessageSummary {
   recipients: Recipient[];
   labels: string[];
   attachments: Attachment[];
+  notes: Note[];
   url: string;
 }
 
@@ -137,9 +166,52 @@ export class Desktop {
     return invoke('find_messages', { query, accountId, limit });
   }
 
+  /** The conversations with at least a message that matches. */
+  findThreads(query: string, accountId: number | null, limit: number): Promise<FoundThreads> {
+    return invoke('find_threads', { query, accountId, limit });
+  }
+
   /** Null when the message is no longer here. */
   readMessage(id: number): Promise<MessageDetail | null> {
     return invoke('read_message', { id });
+  }
+
+  tags(): Promise<Tag[]> {
+    return invoke('list_tags');
+  }
+
+  createTag(name: string): Promise<void> {
+    return invoke('create_tag', { name });
+  }
+
+  updateTag({ id, name, color }: TagLabel): Promise<void> {
+    return invoke('update_tag', { tag: { id, name, color } });
+  }
+
+  /** Gives the messages of a tag to another one, and deletes it. */
+  mergeTag(id: number, into: number): Promise<void> {
+    return invoke('merge_tag', { id, into });
+  }
+
+  deleteTag(id: number): Promise<void> {
+    return invoke('delete_tag', { id });
+  }
+
+  /** Creates the tag when there is none with this name. */
+  tagMessage(messageId: number, name: string): Promise<void> {
+    return invoke('tag_message', { messageId, name });
+  }
+
+  untagMessage(messageId: number, tagId: number): Promise<void> {
+    return invoke('untag_message', { messageId, tagId });
+  }
+
+  addNote(messageId: number, body: string): Promise<void> {
+    return invoke('add_note', { messageId, body });
+  }
+
+  deleteNote(id: number): Promise<void> {
+    return invoke('delete_note', { id });
   }
 }
 

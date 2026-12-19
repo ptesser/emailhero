@@ -12,11 +12,13 @@ const message: MessageSummary = {
   sentAt: new Date(2026, 2, 1, 9, 30).getTime(),
   unread: false,
   hasAttachments: false,
+  hasNotes: false,
+  tags: [],
 };
 
-async function render(messages: MessageSummary[], total = messages.length) {
+async function render(threads: MessageSummary[][], total = threads.length) {
   const fixture = TestBed.createComponent(MessageList);
-  fixture.componentRef.setInput('messages', messages);
+  fixture.componentRef.setInput('threads', threads);
   fixture.componentRef.setInput('total', total);
   await fixture.whenStable();
   return { fixture, list: fixture.nativeElement as HTMLElement };
@@ -24,8 +26,8 @@ async function render(messages: MessageSummary[], total = messages.length) {
 
 it('tells who wrote, when and what', async () => {
   const { list } = await render([
-    message,
-    { ...message, id: 2, senderName: '', subject: '', sentAt: Date.now() },
+    [message],
+    [{ ...message, id: 2, senderName: '', subject: '', sentAt: Date.now() }],
   ]);
   const [first, second] = list.querySelectorAll('li');
 
@@ -36,26 +38,52 @@ it('tells who wrote, when and what', async () => {
   expect(second.querySelector('time')?.textContent).toMatch(/^\d+:\d\d/);
 });
 
-it('marks unread messages and attachments', async () => {
+it('marks unread messages, attachments, notes and tags', async () => {
+  const tag = { id: 1, name: 'Urgent', color: 1 };
   const { list } = await render([
-    message,
-    { ...message, id: 2, unread: true, hasAttachments: true },
+    [message],
+    [{ ...message, id: 2, unread: true, hasAttachments: true, hasNotes: true, tags: [tag] }],
   ]);
   const marks = [...list.querySelectorAll('li')].map((item) =>
     [...item.querySelectorAll('[role=img]')].map((mark) => mark.getAttribute('aria-label')),
   );
 
-  expect(marks).toEqual([[], ['With attachments', 'Unread']]);
+  expect(marks).toEqual([[], ['With notes', 'With attachments', 'Unread']]);
+  expect(list.querySelectorAll('li')[1].textContent).toContain('Urgent');
+});
+
+it('shows every reply of a conversation under it', async () => {
+  const reply = { ...message, id: 2, senderName: 'Ada', subject: 'Re: Invoice', snippet: 'Thanks' };
+  const { fixture, list } = await render([[message, reply]]);
+  const opened = vi.fn();
+  fixture.componentInstance.opened.subscribe(opened);
+  expect(list.textContent).toContain('Bob Green, Ada');
+  expect(list.querySelector('.nested')).toBeNull();
+
+  list.querySelector<HTMLElement>('.replies')!.click();
+  await fixture.whenStable();
+
+  const replies = list.querySelectorAll<HTMLElement>('.nested app-message-row button');
+  expect([...replies].map((item) => item.querySelector('.snippet')?.textContent)).toEqual([
+    'Here it is',
+    'Thanks',
+  ]);
+  replies[0].click();
+  expect(opened).toHaveBeenCalledWith(1);
+
+  list.querySelector<HTMLElement>('.replies')!.click();
+  await fixture.whenStable();
+  expect(list.querySelector('.nested')).toBeNull();
 });
 
 it('opens a message and asks for more only when there are', async () => {
-  const { fixture, list } = await render([message], 2);
+  const { fixture, list } = await render([[message]], 2);
   const opened = vi.fn();
   const moreAsked = vi.fn();
   fixture.componentInstance.opened.subscribe(opened);
   fixture.componentInstance.moreAsked.subscribe(moreAsked);
 
-  list.querySelector<HTMLElement>('.message')!.click();
+  list.querySelector<HTMLElement>('app-message-row button')!.click();
   list.querySelector<HTMLElement>('.more')!.click();
   expect(opened).toHaveBeenCalledWith(1);
   expect(moreAsked).toHaveBeenCalledOnce();

@@ -3,10 +3,12 @@
   flex-direction: column;
   gap: 1rem;
   block-size: 100%;
+  container-type: inline-size;
 }
 
 header {
-  max-block-size: 50%;
+  flex-shrink: 0;
+  max-block-size: 45%;
   padding-block-end: 1rem;
   overflow: auto;
   border-block-end: 1px solid var(--tui-border-normal);
@@ -45,6 +47,34 @@ ul {
   font-size: 0.8125rem;
 }
 
+.content {
+  display: flex;
+  flex: 1;
+  gap: 1.5rem;
+  min-block-size: 0;
+}
+
 app-message-body {
   flex: 1;
+  min-inline-size: 0;
+}
+
+app-message-notes {
+  flex: 0 0 15rem;
+  overflow: auto;
+}
+
+@container (inline-size < 40rem) {
+  .content {
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  app-message-body {
+    flex: 1 0 18rem;
+  }
+
+  app-message-notes {
+    flex: none;
+  }
 }

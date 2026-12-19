@@ -11,29 +11,46 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { TuiLink, TuiLoader } from '@taiga-ui/core';
+import { TuiButton, TuiLink, TuiLoader } from '@taiga-ui/core';
 import { debounceTime } from 'rxjs';
-import { Desktop, errorCode, FoundMessages } from '../../core/desktop';
+import { Desktop, errorCode, FoundThreads } from '../../core/desktop';
+import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
+import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
 import { CommandError } from '../../shared/command-error/command-error';
 import { AccountFilter } from '../account-filter/account-filter';
 import { MessageList } from '../message-list/message-list';
 import { MessageSearch } from '../message-search/message-search';
 import { MessageView } from '../message-view/message-view';
+import { TagFilter } from '../tag-filter/tag-filter';
 
 const pageSize = 50;
 const typingPause = 250;
 const refreshEvery = 5000;
 
+interface Search {
+  query: string;
+  accountId: number | null;
+  limit: number;
+  grouping: Grouping;
+}
+
+interface Results extends FoundThreads {
+  grouping: Grouping;
+}
+
 @Component({
   selector: 'app-messages-page',
   imports: [
     AccountFilter,
+    ChoiceGroup,
     CommandError,
     DecimalPipe,
     MessageList,
     MessageSearch,
     MessageView,
     RouterLink,
+    TagFilter,
+    TuiButton,
     TuiLink,
     TuiLoader,
   ],
@@ -43,6 +60,16 @@ const refreshEvery = 5000;
 })
 export class MessagesPage {
   private readonly desktop = inject(Desktop);
+  protected readonly view = inject(ViewSettings);
+
+  protected readonly layouts: readonly Choice<Layout>[] = [
+    { value: 'panes', name: $localize`:@@messages.panes:Panes` },
+    { value: 'rows', name: $localize`:@@messages.rows:Extended rows` },
+  ];
+  protected readonly groupings: readonly Choice<Grouping>[] = [
+    { value: 'messages', name: $localize`:@@messages.single:Single messages` },
+    { value: 'threads', name: $localize`:@@messages.threads:Conversations` },
+  ];
 
   protected readonly query = signal('');
   protected readonly accountId = signal<number | null>(null);
@@ -52,7 +79,7 @@ export class MessagesPage {
     { initialValue: '' },
   );
   private readonly limit = linkedSignal({
-    source: () => [this.settledQuery(), this.accountId()],
+    source: () => [this.settledQuery(), this.accountId(), this.view.grouping()],
     computation: () => pageSize,
   });
 
@@ -83,12 +110,13 @@ export class MessagesPage {
       query: this.settledQuery(),
       accountId: this.accountId(),
       limit: this.limit(),
+      grouping: this.view.grouping(),
       stamp: this.mailStamp(),
     }),
-    loader: ({ params }) => this.desktop.findMessages(params.query, params.accountId, params.limit),
+    loader: ({ params }) => this.find(params),
   });
   /** The last result stays until the next one is here, so that the list does not flash. */
-  protected readonly found = linkedSignal<FoundMessages | undefined, FoundMessages | undefined>({
+  protected readonly found = linkedSignal<Results | undefined, Results | undefined>({
     source: () => (this.search.hasValue() ? this.search.value() : undefined),
     computation: (found, previous) => found ?? previous?.value,
   });
@@ -96,6 +124,16 @@ export class MessagesPage {
     params: () => this.selected() ?? undefined,
     loader: ({ params }) => this.desktop.readMessage(params),
   });
+  private readonly tagList = resource({ loader: () => this.desktop.tags() });
+  protected readonly tags = computed(() => (this.tagList.hasValue() ? this.tagList.value() : []));
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly listShown = computed(
+    () => this.view.layout() === 'panes' || this.selected() === null,
+  );
+  protected readonly messageShown = computed(
+    () => this.view.layout() === 'panes' || this.selected() !== null,
+  );
 
   constructor() {
     const timer = setInterval(() => this.syncs.reload(), refreshEvery);
@@ -106,7 +144,48 @@ export class MessagesPage {
     this.limit.update((limit) => limit + pageSize);
   }
 
+  protected tag(message: number, name: string): Promise<void> {
+    return this.run(() => this.desktop.tagMessage(message, name));
+  }
+
+  protected untag(message: number, tag: number): Promise<void> {
+    return this.run(() => this.desktop.untagMessage(message, tag));
+  }
+
+  protected addNote(message: number, body: string): Promise<void> {
+    return this.run(() => this.desktop.addNote(message, body));
+  }
+
+  protected deleteNote(note: number): Promise<void> {
+    return this.run(() => this.desktop.deleteNote(note));
+  }
+
+  protected open(message: number | null): void {
+    this.error.set(null);
+    this.selected.set(message);
+  }
+
   protected codeOf(error: Error): string {
     return errorCode(error.cause ?? error);
+  }
+
+  private async find({ query, accountId, limit, grouping }: Search): Promise<Results> {
+    if (grouping === 'threads') {
+      return { grouping, ...(await this.desktop.findThreads(query, accountId, limit)) };
+    }
+    const { total, messages } = await this.desktop.findMessages(query, accountId, limit);
+    return { grouping, total, threads: messages.map((message) => [message]) };
+  }
+
+  private async run(command: () => Promise<void>): Promise<void> {
+    this.error.set(null);
+    try {
+      await command();
+    } catch (error) {
+      this.error.set(errorCode(error));
+    }
+    this.message.reload();
+    this.search.reload();
+    this.tagList.reload();
   }
 }

@@ -18,6 +18,8 @@ export class MessageSearch {
     'to:team@example.com',
     'subject:"new order"',
     'label:work',
+    'tag:urgent',
+    'has:note',
     'is:unread',
     'has:attachment',
     'after:2026-01-31',

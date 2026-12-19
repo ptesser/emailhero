@@ -20,6 +20,22 @@
   min-block-size: 0;
 }
 
+.results.wide {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+// stronger than the display set here
+section[hidden] {
+  display: none;
+}
+
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
 .results p {
   margin: 0;
   color: var(--tui-text-secondary);
@@ -32,8 +48,20 @@ app-message-list {
 }
 
 .reading {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
   min-inline-size: 0;
+}
+
+.back {
+  align-self: flex-start;
+}
+
+app-message-view {
+  flex: 1;
+  min-block-size: 0;
 }
 
 .hint {

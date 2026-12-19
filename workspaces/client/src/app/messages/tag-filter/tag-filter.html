@@ -1,0 +1,14 @@
+<div role="group" aria-label="Tags" i18n-aria-label="@@tag-filter.label">
+  @for (item of items(); track item.tag.id) {
+    <button
+      tuiButton
+      type="button"
+      size="xs"
+      [appearance]="item.on ? 'secondary' : 'flat'"
+      [attr.aria-pressed]="item.on"
+      (click)="toggle(item.term, item.on)"
+    >
+      <app-tag-label [tag]="item.tag" />
+    </button>
+  }
+</div>

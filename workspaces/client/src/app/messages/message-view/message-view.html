@@ -58,4 +58,18 @@
     >Open in Gmail</a
   >
 </header>
-<app-message-body [html]="mail.html" [text]="mail.text" />
+<app-message-tags
+  [tags]="mail.tags"
+  [allTags]="allTags()"
+  (added)="tagged.emit($event)"
+  (removed)="untagged.emit($event)"
+/>
+<div class="content">
+  <app-message-body [html]="mail.html" [text]="mail.text" />
+  <app-message-notes
+    [messageId]="mail.id"
+    [notes]="mail.notes"
+    (added)="noteAdded.emit($event)"
+    (deleted)="noteDeleted.emit($event)"
+  />
+</div>

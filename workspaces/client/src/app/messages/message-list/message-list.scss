@@ -8,77 +8,17 @@ li {
   border-block-end: 1px solid var(--tui-border-normal);
 }
 
-.message {
-  display: grid;
-  gap: 0.125rem;
-  inline-size: 100%;
-  padding: 0.75rem;
-  border: 0;
-  background: none;
-  color: var(--tui-text-primary);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
+.replies {
+  margin: 0 0 0.5rem 0.25rem;
 }
 
-.message:hover,
-.message[aria-current] {
-  background: var(--tui-background-neutral-1);
+.nested {
+  margin-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--tui-border-normal);
 }
 
-.message:focus-visible {
-  outline: 2px solid var(--tui-border-focus);
-  outline-offset: -2px;
-}
-
-.line {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-inline-size: 0;
-}
-
-.sender,
-.subject,
-.snippet,
-.account {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sender {
-  flex: 1;
-}
-
-.unread .sender,
-.unread .subject {
-  font-weight: 600;
-}
-
-.dot {
-  display: inline-block;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  margin-inline-end: 0.25rem;
-  border-radius: 50%;
-  background: var(--tui-background-accent-1);
-}
-
-tui-icon {
-  font-size: 1rem;
-}
-
-time,
-tui-icon,
-.snippet,
-.account {
-  color: var(--tui-text-secondary);
-}
-
-time,
-.account {
-  font-size: 0.8125rem;
+.nested li:last-child {
+  border-block-end: 0;
 }
 
 .more {

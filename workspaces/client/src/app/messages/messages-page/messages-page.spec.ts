@@ -17,6 +17,8 @@ const summary = (id: number): MessageSummary => ({
   sentAt: 0,
   unread: false,
   hasAttachments: false,
+  hasNotes: false,
+  tags: [],
 });
 const detail = (id: number): MessageDetail => ({
   ...summary(id),
@@ -25,8 +27,11 @@ const detail = (id: number): MessageDetail => ({
   recipients: [],
   labels: [],
   attachments: [],
+  notes: [],
   url: 'https://mail.google.com/',
 });
+
+beforeEach(() => localStorage.clear());
 
 async function render(desktop: Partial<Desktop> = {}) {
   const findMessages = vi.fn(async (query: string, _: number | null, limit: number) =>
@@ -44,6 +49,8 @@ async function render(desktop: Partial<Desktop> = {}) {
           accounts: async () => [ada, work],
           syncStatus: async () => [],
           findMessages,
+          findThreads: async () => ({ total: 1, threads: [[summary(1), summary(2)]] }),
+          tags: async () => [],
           readMessage: async (id: number) => detail(id),
           ...desktop,
         },
@@ -68,9 +75,9 @@ async function render(desktop: Partial<Desktop> = {}) {
 it('lists all the mail and opens a message', async () => {
   const { page, click } = await render();
   expect(page.querySelector('[role=status]')?.textContent).toContain('60 messages');
-  expect(page.querySelectorAll('.message')).toHaveLength(50);
+  expect(page.querySelectorAll('app-message-row button')).toHaveLength(50);
 
-  await click('.message');
+  await click('app-message-row button');
 
   expect(page.querySelector('app-message-view')?.textContent).toContain('Text 0');
 });
@@ -78,7 +85,7 @@ it('lists all the mail and opens a message', async () => {
 it('searches once the user stops typing, from the first page again', async () => {
   const { page, click, type, findMessages } = await render();
   await click('.more');
-  expect(page.querySelectorAll('.message')).toHaveLength(60);
+  expect(page.querySelectorAll('app-message-row button')).toHaveLength(60);
 
   type('noth');
   type('nothing');
@@ -113,7 +120,66 @@ it('explains why the messages cannot be shown', async () => {
 it('tells when a message is gone meanwhile', async () => {
   const { page, click } = await render({ readMessage: async () => null });
 
-  await click('.message');
+  await click('app-message-row button');
 
   expect(page.textContent).toContain('no longer here');
+});
+
+it('shows the conversations with their replies', async () => {
+  const { page, click } = await render();
+
+  await click('app-choice-group:last-of-type button:last-of-type');
+  expect(page.querySelector('[role=status]')?.textContent).toContain('1 conversation');
+  await click('app-message-row button');
+
+  expect(page.querySelectorAll('.nested app-message-row')).toHaveLength(2);
+  expect(page.querySelector('app-message-view')?.textContent).toContain('Text 2');
+});
+
+it('gives the whole window to the list and then to the message', async () => {
+  const { page, click } = await render();
+  const hidden = () =>
+    ['.results', '.reading'].map((part) => page.querySelector<HTMLElement>(part)!.hidden);
+
+  await click('app-choice-group button:last-of-type');
+  expect(hidden()).toEqual([false, true]);
+  await click('app-message-row button');
+  expect(hidden()).toEqual([true, false]);
+  await click('.back');
+  expect(hidden()).toEqual([false, true]);
+});
+
+it('saves a note and shows it', async () => {
+  const notes: MessageDetail['notes'] = [];
+  const addNote = vi.fn(async (_: number, body: string) => {
+    notes.push({ id: 1, body, createdAt: 0 });
+  });
+  const { fixture, page, click } = await render({
+    addNote,
+    readMessage: async (id) => ({ ...detail(id), notes: [...notes] }),
+  });
+  await click('app-message-row button');
+  const textarea = page.querySelector('textarea')!;
+  textarea.value = 'Call back';
+  textarea.dispatchEvent(new Event('input'));
+  await fixture.whenStable();
+
+  await click('app-message-notes [type=submit]');
+  await fixture.whenStable();
+
+  expect(addNote).toHaveBeenCalledWith(0, 'Call back');
+  expect(page.querySelector('app-message-notes article')?.textContent).toContain('Call back');
+});
+
+it('explains why a tag was not removed', async () => {
+  const tags = [{ id: 1, name: 'Urgent', color: 0 }];
+  const { page, click } = await render({
+    readMessage: async (id) => ({ ...detail(id), tags }),
+    untagMessage: () => Promise.reject({ code: 'storage' }),
+  });
+  await click('app-message-row button');
+
+  await click('app-message-tags .remove');
+
+  expect(page.querySelector('[role=alert]')?.textContent).toContain('local data');
 });

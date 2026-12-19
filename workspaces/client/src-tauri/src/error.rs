@@ -1,4 +1,7 @@
-use email_enhancer_core::{accounts::AccountError, auth::AuthError, gmail::SyncError};
+use email_enhancer_core::{
+    accounts::AccountError, annotations::AnnotationError, auth::AuthError, gmail::SyncError,
+    rusqlite,
+};
 use serde::Serialize;
 
 /// The UI translates the code; the detail is for whoever has to find out what happened.
@@ -55,5 +58,23 @@ impl From<SyncError> for CommandError {
             SyncError::Database(_) => Self::new("storage", error),
             SyncError::NotFound => Self::new("unknown", error),
         }
+    }
+}
+
+impl From<rusqlite::Error> for CommandError {
+    fn from(error: rusqlite::Error) -> Self {
+        Self::new("storage", error)
+    }
+}
+
+impl From<AnnotationError> for CommandError {
+    fn from(error: AnnotationError) -> Self {
+        let code = match error {
+            AnnotationError::NameTaken => "tag-exists",
+            AnnotationError::Gone => "gone",
+            AnnotationError::Empty => "unknown",
+            AnnotationError::Database(_) => "storage",
+        };
+        Self::new(code, error)
     }
 }

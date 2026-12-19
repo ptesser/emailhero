@@ -1,50 +1,49 @@
 <ul>
-  @for (message of messages(); track message.id) {
+  @for (item of items(); track item.key) {
     <li>
-      <button
-        type="button"
-        class="message"
-        [class.unread]="message.unread"
-        [attr.aria-current]="message.id === selected() ? 'true' : null"
-        (click)="opened.emit(message.id)"
-      >
-        <span class="line">
-          <span class="sender">{{ message.senderName || message.senderAddress }}</span>
-          @if (message.hasAttachments) {
-            <tui-icon
-              icon="@tui.paperclip"
-              role="img"
-              aria-label="With attachments"
-              i18n-aria-label="@@message-list.attachments"
-            />
-          }
-          <time>{{ message.sentAt | date: dateFormat(message.sentAt) }}</time>
-        </span>
-        <span class="subject">
-          @if (message.unread) {
-            <span
-              class="dot"
-              role="img"
-              aria-label="Unread"
-              i18n-aria-label="@@message-list.unread"
-            >
-            </span>
-          }
-          @if (message.subject) {
-            {{ message.subject }}
-          } @else {
-            <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
-          }
-        </span>
-        <span class="snippet">{{ message.snippet }}</span>
-        @if (showAccount()) {
-          <span class="account">{{ message.account }}</span>
+      <div class="thread">
+        <app-message-row
+          [message]="item.cover"
+          [layout]="layout()"
+          [current]="item.cover.id === selected() && !item.expanded"
+          [showAccount]="showAccount()"
+          (opened)="open(item.key, item.cover)"
+        />
+        @if (item.messages.length > 1) {
+          <button
+            tuiButton
+            type="button"
+            size="xs"
+            appearance="flat"
+            class="replies"
+            [iconEnd]="item.expanded ? '@tui.chevron-up' : '@tui.chevron-down'"
+            [attr.aria-expanded]="item.expanded"
+            (click)="toggle(item.key)"
+            i18n="@@message-list.replies"
+          >
+            {{ item.messages.length }} messages
+          </button>
         }
-      </button>
+      </div>
+      @if (item.expanded && item.messages.length > 1) {
+        <ul class="nested">
+          @for (message of item.messages; track message.id) {
+            <li>
+              <app-message-row
+                [message]="message"
+                [layout]="layout()"
+                [current]="message.id === selected()"
+                [nested]="true"
+                (opened)="opened.emit(message.id)"
+              />
+            </li>
+          }
+        </ul>
+      }
     </li>
   }
 </ul>
-@if (messages().length < total()) {
+@if (threads().length < total()) {
   <button
     tuiButton
     type="button"

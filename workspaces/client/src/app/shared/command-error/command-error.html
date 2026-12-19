@@ -57,6 +57,16 @@
         >The local data could not be read or written.</ng-container
       >
     }
+    @case ('tag-exists') {
+      <ng-container i18n="@@command-error.tag-exists"
+        >Another tag has this name. Choose a different one, or merge the two tags.</ng-container
+      >
+    }
+    @case ('gone') {
+      <ng-container i18n="@@command-error.gone"
+        >It was removed in the meantime. Open the page again.</ng-container
+      >
+    }
     @default {
       <ng-container i18n="@@command-error.unknown">Something went wrong. Try again.</ng-container>
     }
