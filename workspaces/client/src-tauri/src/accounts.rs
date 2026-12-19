@@ -4,9 +4,9 @@ use std::sync::{
 };
 
 use email_enhancer_core::{
-    accounts::{self, Account, AccountError, LocalData},
+    accounts::{self, Account, LocalData},
     auth::{
-        AuthError, SIGN_IN_TIMEOUT,
+        SIGN_IN_TIMEOUT,
         google::{self, GoogleClient, GoogleEndpoints},
     },
     secrets::SystemKeychain,
@@ -15,7 +15,11 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 
-use crate::data::Data;
+use crate::{
+    data::Data,
+    error::CommandError,
+    sync::{self, Syncs},
+};
 
 pub struct Keychain(pub SystemKeychain);
 
@@ -35,50 +39,6 @@ impl SignIn {
     fn cancel(&self) {
         let current = self.0.lock().unwrap_or_else(|broken| broken.into_inner());
         current.store(true, Ordering::Relaxed);
-    }
-}
-
-/// The UI translates the code; the detail is for whoever has to find out what happened.
-#[derive(Debug, Serialize)]
-pub struct CommandError {
-    code: &'static str,
-    detail: String,
-}
-
-impl CommandError {
-    fn new(code: &'static str, detail: impl ToString) -> Self {
-        Self {
-            code,
-            detail: detail.to_string(),
-        }
-    }
-}
-
-impl From<AuthError> for CommandError {
-    fn from(error: AuthError) -> Self {
-        let code = match error {
-            AuthError::Cancelled => "cancelled",
-            AuthError::TimedOut => "timed-out",
-            AuthError::Denied => "denied",
-            AuthError::MissingPermission => "missing-permission",
-            AuthError::ApiDisabled => "api-disabled",
-            AuthError::Rejected(_) => "rejected",
-            AuthError::Network(_) => "network",
-            AuthError::Browser(_) => "browser",
-            AuthError::Io(_) => "unknown",
-        };
-        Self::new(code, error)
-    }
-}
-
-impl From<AccountError> for CommandError {
-    fn from(error: AccountError) -> Self {
-        let code = match error {
-            AccountError::Secrets(_) | AccountError::Format(_) => "keychain",
-            AccountError::Database(_) => "storage",
-            AccountError::Unknown => "unknown",
-        };
-        Self::new(code, error)
     }
 }
 
@@ -150,13 +110,15 @@ pub fn connect_google(app: AppHandle, landing_text: String) -> Result<Account, C
                 .map_err(|error| error.to_string())
         },
     )?;
-    app.state::<Data>().with(|database| {
+    let account = app.state::<Data>().with(|database| {
         Ok(accounts::connect_google(
             database,
             &keychain.0,
             &authorization,
         )?)
-    })
+    })?;
+    sync::start(&app, account.id);
+    Ok(account)
 }
 
 #[tauri::command]
@@ -168,6 +130,7 @@ pub fn cancel_sign_in(sign_in: State<'_, SignIn>) {
 pub fn remove_account(
     data: State<'_, Data>,
     keychain: State<'_, Keychain>,
+    syncs: State<'_, Syncs>,
     id: i64,
     erase: bool,
 ) -> Result<(), CommandError> {
@@ -176,7 +139,9 @@ pub fn remove_account(
     } else {
         LocalData::Keep
     };
-    data.with(|database| Ok(accounts::remove(database, &keychain.0, id, local_data)?))
+    syncs.without(id, || {
+        data.with(|database| Ok(accounts::remove(database, &keychain.0, id, local_data)?))
+    })
 }
 
 #[tauri::command(async)]
@@ -187,18 +152,6 @@ pub fn open_google_console(app: AppHandle) -> Result<(), CommandError> {
             None::<&str>,
         )
         .map_err(|error| CommandError::new("browser", error))
-}
-
-impl Data {
-    fn with<T>(
-        &self,
-        work: impl FnOnce(&mut email_enhancer_core::storage::Database) -> Result<T, CommandError>,
-    ) -> Result<T, CommandError> {
-        let database = self
-            .database()
-            .map_err(|error| CommandError::new("storage", error))?;
-        work(&mut database.lock().unwrap_or_else(|broken| broken.into_inner()))
-    }
 }
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 use std::{fs, io, path::Path, path::PathBuf, time::Duration};
 
-use rusqlite::{Connection, ErrorCode};
+use rusqlite::{Connection, ErrorCode, Transaction, TransactionBehavior};
 use rusqlite_migration::{Error as MigrationError, MigrationDefinitionError, Migrations};
 use thiserror::Error;
 
@@ -39,7 +39,13 @@ impl Database {
             }
         }
         migrate_cache(&layout.cache_db)?;
-        let connection = open_migrated(&layout.workspace_db, &WORKSPACE_MIGRATIONS)?;
+        open_migrated(&layout.workspace_db, &WORKSPACE_MIGRATIONS)?;
+        Self::connect(layout)
+    }
+
+    /// Another connection to files that `open` prepared, for work on another thread.
+    pub fn connect(layout: &StorageLayout) -> Result<Self, StorageError> {
+        let connection = connect(&layout.workspace_db)?;
         let cache = layout
             .cache_db
             .to_str()
@@ -57,8 +63,10 @@ impl Database {
         &self.connection
     }
 
-    pub fn connection_mut(&mut self) -> &mut Connection {
-        &mut self.connection
+    /// Takes the write lock at once: one taken halfway fails when another thread is writing.
+    pub fn write(&mut self) -> rusqlite::Result<Transaction<'_>> {
+        self.connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
     }
 }
 
@@ -74,14 +82,19 @@ fn migrate_cache(path: &Path) -> Result<(), StorageError> {
 
 fn open_migrated(path: &Path, migrations: &Migrations) -> Result<Connection, StorageError> {
     let migrate = || -> Result<Connection, MigrationError> {
-        let mut connection = Connection::open(path)?;
-        connection.busy_timeout(Duration::from_secs(5))?;
-        connection.pragma_update(None, "journal_mode", "WAL")?;
-        connection.pragma_update(None, "foreign_keys", true)?;
+        let mut connection = connect(path)?;
         migrations.to_latest(&mut connection)?;
         Ok(connection)
     };
     migrate().map_err(|error| classify(path, error))
+}
+
+fn connect(path: &Path) -> rusqlite::Result<Connection> {
+    let connection = Connection::open(path)?;
+    connection.busy_timeout(Duration::from_secs(10))?;
+    connection.pragma_update(None, "journal_mode", "WAL")?;
+    connection.pragma_update(None, "foreign_keys", true)?;
+    Ok(connection)
 }
 
 fn classify(path: &Path, error: MigrationError) -> StorageError {

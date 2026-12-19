@@ -1,0 +1,285 @@
+use std::{
+    sync::atomic::{AtomicBool, Ordering},
+    thread,
+    time::{Duration, Instant},
+};
+
+use oauth2::reqwest::{StatusCode, blocking::Client};
+use serde::{Deserialize, de::DeserializeOwned};
+
+use super::{SyncError, message::ApiMessage};
+use crate::auth::{
+    AuthError,
+    google::{self, GoogleCredentials, GoogleEndpoints},
+};
+
+// Google allows 6,000 units a minute for each user; the rest is left to other uses of the project.
+const UNITS_PER_MINUTE: u32 = 5_400;
+const MAX_ATTEMPTS: u32 = 6;
+const CANCEL_POLL: Duration = Duration::from_millis(50);
+
+/// How fast to call Gmail.
+#[derive(Debug, Clone, Copy)]
+pub struct Pace {
+    pub per_unit: Duration,
+    /// The wait before the second attempt; it doubles at each one.
+    pub first_retry: Duration,
+}
+
+impl Default for Pace {
+    fn default() -> Self {
+        Self {
+            per_unit: Duration::from_secs(60) / UNITS_PER_MINUTE,
+            first_retry: Duration::from_secs(2),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Profile {
+    history_id: String,
+}
+
+#[derive(Deserialize)]
+pub struct Label {
+    pub id: String,
+    pub name: String,
+    #[serde(rename = "type", default)]
+    pub kind: String,
+}
+
+#[derive(Deserialize)]
+struct Labels {
+    #[serde(default)]
+    labels: Vec<Label>,
+}
+
+#[derive(Deserialize)]
+pub struct MessageId {
+    pub id: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct MessagePage {
+    #[serde(default)]
+    messages: Vec<MessageId>,
+    next_page_token: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct MessageChange {
+    pub message: MessageId,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LabelChange {
+    pub message: MessageId,
+    #[serde(default)]
+    pub label_ids: Vec<String>,
+}
+
+/// What happened in the mailbox, one step at a time and in order.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryRecord {
+    #[serde(default)]
+    pub messages_added: Vec<MessageChange>,
+    #[serde(default)]
+    pub messages_deleted: Vec<MessageChange>,
+    #[serde(default)]
+    pub labels_added: Vec<LabelChange>,
+    #[serde(default)]
+    pub labels_removed: Vec<LabelChange>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct HistoryPage {
+    #[serde(default)]
+    history: Vec<HistoryRecord>,
+    next_page_token: Option<String>,
+    history_id: String,
+}
+
+pub struct GmailClient<'a> {
+    http: Client,
+    endpoints: &'a GoogleEndpoints,
+    credentials: GoogleCredentials,
+    access_token: Option<(String, Instant)>,
+    pace: Pace,
+    next_call: Instant,
+    cancelled: &'a AtomicBool,
+}
+
+impl<'a> GmailClient<'a> {
+    pub fn new(
+        endpoints: &'a GoogleEndpoints,
+        credentials: GoogleCredentials,
+        pace: Pace,
+        cancelled: &'a AtomicBool,
+    ) -> Result<Self, SyncError> {
+        Ok(Self {
+            http: google::http_client()?,
+            endpoints,
+            credentials,
+            access_token: None,
+            pace,
+            next_call: Instant::now(),
+            cancelled,
+        })
+    }
+
+    pub fn history_id(&mut self) -> Result<String, SyncError> {
+        Ok(self.get::<Profile>("profile", &[], 1)?.history_id)
+    }
+
+    pub fn labels(&mut self) -> Result<Vec<Label>, SyncError> {
+        Ok(self.get::<Labels>("labels", &[], 1)?.labels)
+    }
+
+    /// The ids that match a Gmail search, newest first; spam and trash are left out.
+    pub fn search(&mut self, query: &str) -> Result<Vec<String>, SyncError> {
+        let mut ids = Vec::new();
+        let mut page = String::new();
+        loop {
+            let found: MessagePage = self.get(
+                "messages",
+                &[("maxResults", "500"), ("q", query), ("pageToken", &page)],
+                5,
+            )?;
+            ids.extend(found.messages.into_iter().map(|message| message.id));
+            match found.next_page_token {
+                Some(next) => page = next,
+                None => return Ok(ids),
+            }
+        }
+    }
+
+    pub fn message(&mut self, id: &str) -> Result<ApiMessage, SyncError> {
+        self.get(&format!("messages/{id}"), &[("format", "full")], 60)
+    }
+
+    pub fn message_labels(&mut self, id: &str) -> Result<Vec<String>, SyncError> {
+        let message: ApiMessage =
+            self.get(&format!("messages/{id}"), &[("format", "minimal")], 20)?;
+        Ok(message.label_ids)
+    }
+
+    /// The changes since a history id and the id to ask from the next time. `NotFound` when Gmail
+    /// has already forgotten that far back.
+    pub fn history(&mut self, since: &str) -> Result<(Vec<HistoryRecord>, String), SyncError> {
+        let mut records = Vec::new();
+        let mut page = String::new();
+        loop {
+            let found: HistoryPage = self.get(
+                "history",
+                &[
+                    ("startHistoryId", since),
+                    ("maxResults", "500"),
+                    ("pageToken", &page),
+                ],
+                2,
+            )?;
+            records.extend(found.history);
+            match found.next_page_token {
+                Some(next) => page = next,
+                None => return Ok((records, found.history_id)),
+            }
+        }
+    }
+
+    fn get<T: DeserializeOwned>(
+        &mut self,
+        path: &str,
+        query: &[(&str, &str)],
+        units: u32,
+    ) -> Result<T, SyncError> {
+        let query: Vec<_> = query
+            .iter()
+            .filter(|(_, value)| !value.is_empty())
+            .collect();
+        let mut renewed = false;
+        let mut attempt = 0;
+        loop {
+            let token = self.access_token()?;
+            self.wait_until(self.next_call)?;
+            self.next_call = Instant::now() + self.pace.per_unit * units;
+            let answer = self
+                .http
+                .get(format!("{}/gmail/v1/users/me/{path}", self.endpoints.gmail))
+                .query(&query)
+                .bearer_auth(token)
+                .send()
+                .and_then(|response| Ok((response.status(), response.text()?)));
+            attempt += 1;
+            let error = match answer {
+                Ok((status, body)) if status.is_success() => {
+                    return serde_json::from_str(&body)
+                        .map_err(|error| google::network(error).into());
+                }
+                Ok((StatusCode::NOT_FOUND, _)) => return Err(SyncError::NotFound),
+                Ok((StatusCode::UNAUTHORIZED, _)) if !renewed => {
+                    renewed = true;
+                    self.access_token = None;
+                    continue;
+                }
+                Ok((StatusCode::UNAUTHORIZED, _)) => return Err(AuthError::Expired.into()),
+                Ok((status, body)) if google::is_api_disabled(status, &body) => {
+                    return Err(AuthError::ApiDisabled.into());
+                }
+                Ok((status, body)) if is_rate_limit(status, &body) => SyncError::RateLimited,
+                Ok((status, _)) if status.is_server_error() => {
+                    AuthError::Network(format!("Gmail answered {status}")).into()
+                }
+                Ok((status, _)) => {
+                    return Err(AuthError::Rejected(format!("Gmail answered {status}")).into());
+                }
+                Err(error) => google::network(error).into(),
+            };
+            if attempt == MAX_ATTEMPTS {
+                return Err(error);
+            }
+            self.wait_until(Instant::now() + self.pace.first_retry * 2_u32.pow(attempt - 1))?;
+        }
+    }
+
+    fn access_token(&mut self) -> Result<String, SyncError> {
+        if let Some((token, expires)) = &self.access_token
+            && Instant::now() < *expires
+        {
+            return Ok(token.clone());
+        }
+        let (token, lasts) = google::refresh(&self.http, self.endpoints, &self.credentials)?;
+        let margin = Duration::from_secs(60);
+        self.access_token = Some((token.clone(), Instant::now() + lasts.saturating_sub(margin)));
+        Ok(token)
+    }
+
+    fn wait_until(&self, moment: Instant) -> Result<(), SyncError> {
+        loop {
+            if self.cancelled.load(Ordering::Relaxed) {
+                return Err(AuthError::Cancelled.into());
+            }
+            let left = moment.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return Ok(());
+            }
+            thread::sleep(left.min(CANCEL_POLL));
+        }
+    }
+}
+
+fn is_rate_limit(status: StatusCode, body: &str) -> bool {
+    status == StatusCode::TOO_MANY_REQUESTS
+        || (status == StatusCode::FORBIDDEN
+            && [
+                "rateLimitExceeded",
+                "userRateLimitExceeded",
+                "RATE_LIMIT_EXCEEDED",
+            ]
+            .iter()
+            .any(|reason| body.contains(reason)))
+}

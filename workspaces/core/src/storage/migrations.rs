@@ -4,8 +4,12 @@ use rusqlite_migration::{M, Migrations};
 const WORKSPACE: &[M] = &[
     M::up(include_str!("workspace/001_accounts_tags_notes.sql")),
     M::up(include_str!("workspace/002_disconnected_accounts.sql")),
+    M::up(include_str!("workspace/003_sync_since.sql")),
 ];
-const CACHE: &[M] = &[M::up(include_str!("cache/001_messages.sql"))];
+const CACHE: &[M] = &[
+    M::up(include_str!("cache/001_messages.sql")),
+    M::up(include_str!("cache/002_gmail_sync.sql")),
+];
 
 pub const WORKSPACE_MIGRATIONS: Migrations = Migrations::from_slice(WORKSPACE);
 pub const CACHE_MIGRATIONS: Migrations = Migrations::from_slice(CACHE);

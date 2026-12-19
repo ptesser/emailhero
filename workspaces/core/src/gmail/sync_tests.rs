@@ -1,0 +1,393 @@
+use std::{sync::atomic::Ordering, time::Duration};
+
+use mockito::{Matcher, Mock, Server, ServerGuard};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+
+use super::*;
+use crate::{
+    accounts::connect_google,
+    auth::google::{Authorization, GoogleClient, GoogleCredentials},
+    gmail::{SyncStatus, attachments, status},
+    secrets::testing::MemorySecrets,
+};
+
+/// An account on a Gmail that answers what each test tells it to.
+struct Fixture {
+    _dir: TempDir,
+    database: Database,
+    secrets: MemorySecrets,
+    account: i64,
+    gmail: ServerGuard,
+    cancelled: AtomicBool,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let database = Database::open_in(&dir);
+        let secrets = MemorySecrets::default();
+        let authorization = Authorization {
+            email: "ada@example.com".into(),
+            credentials: GoogleCredentials {
+                client: GoogleClient {
+                    client_id: "c1".into(),
+                    client_secret: None,
+                },
+                refresh_token: "rt".into(),
+            },
+        };
+        let account = connect_google(&database, &secrets, &authorization).unwrap();
+        let mut fixture = Self {
+            _dir: dir,
+            database,
+            secrets,
+            account: account.id,
+            gmail: Server::new(),
+            cancelled: AtomicBool::new(false),
+        };
+        fixture.token(
+            200,
+            json!({ "access_token": "at", "token_type": "Bearer", "expires_in": 3599 }),
+        );
+        fixture.answer("profile", &[], json!({ "historyId": "10" }));
+        fixture.answer(
+            "labels",
+            &[],
+            json!({ "labels": [
+                { "id": "INBOX", "name": "INBOX", "type": "system" },
+                { "id": "Label_7", "name": "Clienti", "type": "user" },
+            ]}),
+        );
+        fixture
+    }
+
+    fn token(&mut self, status: usize, body: Value) {
+        self.gmail
+            .mock("POST", "/token")
+            .with_status(status)
+            .with_header("content-type", "application/json")
+            .with_body(body.to_string())
+            .create();
+    }
+
+    fn mock(&mut self, path: &str, query: &[(&str, &str)], status: usize, body: &Value) -> Mock {
+        let query = query
+            .iter()
+            .map(|(name, value)| Matcher::UrlEncoded((*name).into(), (*value).into()))
+            .collect();
+        self.gmail
+            .mock("GET", format!("/gmail/v1/users/me/{path}").as_str())
+            .match_query(Matcher::AllOf(query))
+            .with_status(status)
+            .with_body(body.to_string())
+            .expect_at_least(0)
+            .create()
+    }
+
+    fn answer(&mut self, path: &str, query: &[(&str, &str)], body: Value) {
+        self.mock(path, query, 200, &body);
+    }
+
+    fn mailbox(&mut self, ids: &[&str]) {
+        let messages: Vec<_> = ids.iter().map(|id| json!({ "id": id })).collect();
+        self.answer("messages", &[], json!({ "messages": messages }));
+        for id in ids {
+            self.message(id, &["INBOX"]);
+        }
+    }
+
+    fn message(&mut self, id: &str, labels: &[&str]) {
+        let body = json!({
+            "id": id, "threadId": "t1", "labelIds": labels,
+            "internalDate": accounts::now().to_string(),
+            "payload": {
+                "mimeType": "multipart/mixed",
+                "headers": [{ "name": "Subject", "value": format!("Subject {id}") }],
+                "parts": [{ "partId": "1", "mimeType": "application/pdf", "filename": "a.pdf",
+                            "body": { "attachmentId": "x", "size": 5 } }],
+            },
+        });
+        self.answer(&format!("messages/{id}"), &[], body);
+    }
+
+    fn history(&mut self, since: &str, next: &str, records: Value) {
+        let body = json!({ "historyId": next, "history": records });
+        self.answer("history", &[("startHistoryId", since)], body);
+    }
+
+    fn sync(&mut self) -> Result<(), SyncError> {
+        let endpoints = GoogleEndpoints {
+            authorize: String::new(),
+            token: format!("{}/token", self.gmail.url()),
+            gmail: self.gmail.url(),
+        };
+        let pace = Pace {
+            per_unit: Duration::ZERO,
+            first_retry: Duration::from_millis(1),
+        };
+        sync_at_pace(
+            &mut self.database,
+            &self.secrets,
+            &endpoints,
+            self.account,
+            &self.cancelled,
+            pace,
+        )
+    }
+
+    fn status(&self) -> SyncStatus {
+        status(&self.database, self.account).unwrap()
+    }
+
+    fn column(&self, query: &str) -> Vec<String> {
+        self.database
+            .connection()
+            .prepare(query)
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    }
+
+    fn stored(&self) -> Vec<String> {
+        self.column("SELECT remote_message_id FROM cache.messages ORDER BY remote_message_id")
+    }
+
+    fn labels_of(&self, id: &str) -> Vec<String> {
+        self.column(&format!(
+            "SELECT remote_label_id FROM cache.message_labels l
+             JOIN cache.messages m ON m.id = l.message_id
+             WHERE m.remote_message_id = '{id}' ORDER BY remote_label_id"
+        ))
+    }
+}
+
+#[test]
+fn downloads_the_last_year_the_first_time() {
+    let mut fixture = Fixture::new();
+    fixture.history("10", "10", json!([]));
+    fixture.message("m1", &["INBOX"]);
+    fixture.message("m2", &["INBOX"]);
+    let since = (accounts::now() - YEAR) / 1000;
+    // a few seconds, should the clock move during the test
+    let query = Matcher::Regex(format!("q=after%3A({since}|{}|{})", since + 1, since + 2));
+    for (page, body) in [
+        (
+            "",
+            json!({ "messages": [{ "id": "m1" }], "nextPageToken": "p2" }),
+        ),
+        ("pageToken=p2", json!({ "messages": [{ "id": "m2" }] })),
+    ] {
+        fixture
+            .gmail
+            .mock("GET", "/gmail/v1/users/me/messages")
+            .match_query(Matcher::AllOf(vec![
+                query.clone(),
+                Matcher::Regex(page.into()),
+            ]))
+            .with_body(body.to_string())
+            .create();
+    }
+
+    fixture.sync().unwrap();
+
+    assert_eq!(fixture.stored(), ["m1", "m2"]);
+    let status = fixture.status();
+    assert_eq!((status.messages, status.pending), (2, 0));
+    assert!(status.last_synced_at.is_some());
+    assert_eq!(status.since.unwrap() / 1000 / 10, since / 10);
+    assert_eq!(
+        fixture.column("SELECT name FROM cache.labels WHERE is_system = 0"),
+        ["Clienti"]
+    );
+}
+
+#[test]
+fn links_each_attachment_to_its_message_in_gmail() {
+    let mut fixture = Fixture::new();
+    fixture.history("10", "10", json!([]));
+    fixture.mailbox(&["m1"]);
+    fixture.sync().unwrap();
+
+    let files = attachments(&fixture.database, 1).unwrap();
+
+    assert_eq!(files[0].file_name, "a.pdf");
+    assert_eq!(files[0].size_bytes, Some(5));
+    assert_eq!(
+        files[0].url,
+        "https://mail.google.com/mail/?authuser=ada%40example.com#all/m1"
+    );
+}
+
+#[test]
+fn follows_what_changes_in_the_mailbox() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1", "m2", "m3"]);
+    fixture.history(
+        "10",
+        "20",
+        json!([
+            { "messagesAdded": [{ "message": { "id": "m4" } }] },
+            { "labelsAdded": [{ "message": { "id": "m1" }, "labelIds": ["Label_7"] }] },
+            { "labelsRemoved": [{ "message": { "id": "m1" }, "labelIds": ["INBOX"] }] },
+            { "messagesDeleted": [{ "message": { "id": "m2" } }] },
+            { "labelsAdded": [{ "message": { "id": "m3" }, "labelIds": ["TRASH"] }] },
+        ]),
+    );
+    fixture.message("m4", &["INBOX"]);
+    fixture.history(
+        "20",
+        "30",
+        json!([
+            { "labelsRemoved": [{ "message": { "id": "m3" }, "labelIds": ["TRASH"] }] },
+        ]),
+    );
+
+    fixture.sync().unwrap();
+    // the first sync only lists: the changes since then arrive with the second
+    assert_eq!(fixture.stored(), ["m1", "m2", "m3"]);
+
+    fixture.sync().unwrap();
+    assert_eq!(fixture.stored(), ["m1", "m4"]);
+    assert_eq!(fixture.labels_of("m1"), ["Label_7"]);
+
+    fixture.sync().unwrap();
+    assert_eq!(fixture.stored(), ["m1", "m3", "m4"], "back from the trash");
+}
+
+#[test]
+fn compares_everything_when_gmail_forgot_the_history() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1", "m2"]);
+    fixture.sync().unwrap();
+
+    fixture.gmail.reset();
+    fixture.token(200, json!({ "access_token": "at", "token_type": "Bearer" }));
+    fixture.answer("labels", &[], json!({}));
+    fixture.answer("profile", &[], json!({ "historyId": "90" }));
+    fixture.mock("history", &[("startHistoryId", "10")], 404, &json!({}));
+    let messages = json!({ "messages": [{ "id": "m3" }, { "id": "m2" }] });
+    fixture.answer("messages", &[], messages);
+    fixture.message("m3", &["INBOX"]);
+    let labels = json!({ "id": "m2", "labelIds": ["Label_7"] });
+    fixture.answer("messages/m2", &[("format", "minimal")], labels);
+
+    fixture.sync().unwrap();
+
+    assert_eq!(fixture.stored(), ["m2", "m3"]);
+    assert_eq!(fixture.labels_of("m2"), ["Label_7"]);
+}
+
+#[test]
+fn goes_on_from_where_it_stopped() {
+    let mut fixture = Fixture::new();
+    fixture.history("10", "10", json!([]));
+    fixture.answer(
+        "messages",
+        &[],
+        json!({ "messages": [{ "id": "m1" }, { "id": "m2" }] }),
+    );
+    fixture.message("m1", &["INBOX"]);
+    let refused = fixture.mock("messages/m2", &[], 400, &json!({}));
+
+    assert!(matches!(
+        fixture.sync(),
+        Err(SyncError::Auth(AuthError::Rejected(_)))
+    ));
+    let status = fixture.status();
+    assert_eq!((status.messages, status.pending), (1, 1));
+    assert_eq!(status.last_synced_at, None);
+
+    refused.remove();
+    fixture.message("m2", &["INBOX"]);
+    fixture.sync().unwrap();
+    assert_eq!(fixture.stored(), ["m1", "m2"]);
+}
+
+#[test]
+fn downloads_older_mail_when_the_user_extends_the_period() {
+    let mut fixture = Fixture::new();
+    fixture.history("10", "10", json!([]));
+    fixture.mailbox(&["m1"]);
+    fixture.sync().unwrap();
+    let first = fixture.status().since.unwrap();
+
+    extend(&fixture.database, fixture.account, Extension::OneYear).unwrap();
+    assert_eq!(fixture.status().since, Some(first - YEAR));
+
+    extend(&fixture.database, fixture.account, Extension::Everything).unwrap();
+    assert_eq!(fixture.status().since, Some(0));
+    let query = format!("before:{}", first / 1000 + 1);
+    let messages = json!({ "messages": [{ "id": "m1" }, { "id": "m0" }] });
+    fixture.gmail.reset();
+    fixture.token(200, json!({ "access_token": "at", "token_type": "Bearer" }));
+    fixture.answer("labels", &[], json!({}));
+    fixture.history("10", "10", json!([]));
+    fixture.answer("messages", &[("q", &query)], messages);
+    fixture.message("m0", &["INBOX"]);
+
+    fixture.sync().unwrap();
+    assert_eq!(fixture.stored(), ["m0", "m1"]);
+    // listed once: the same call again would find no mock for another query
+    fixture.sync().unwrap();
+}
+
+#[test]
+fn leaves_out_spam_and_messages_deleted_meanwhile() {
+    let mut fixture = Fixture::new();
+    let messages = json!({ "messages": [{ "id": "spam" }, { "id": "gone" }, { "id": "m1" }] });
+    fixture.answer("messages", &[], messages);
+    fixture.message("spam", &["SPAM"]);
+    fixture.mock("messages/gone", &[], 404, &json!({}));
+    fixture.message("m1", &["INBOX"]);
+
+    fixture.sync().unwrap();
+
+    assert_eq!(fixture.stored(), ["m1"]);
+    assert_eq!(fixture.status().pending, 0);
+}
+
+#[test]
+fn slows_down_and_tries_again() {
+    let mut fixture = Fixture::new();
+    let limit = json!({ "error": { "errors": [{ "reason": "userRateLimitExceeded" }] } });
+    fixture.gmail.reset();
+    fixture.token(200, json!({ "access_token": "at", "token_type": "Bearer" }));
+    fixture.answer("labels", &[], json!({}));
+    let limited = fixture
+        .gmail
+        .mock("GET", "/gmail/v1/users/me/profile")
+        .with_status(403)
+        .with_body(limit.to_string())
+        .expect(MAX_TRIES)
+        .create();
+
+    assert!(matches!(fixture.sync(), Err(SyncError::RateLimited)));
+
+    limited.assert();
+}
+
+const MAX_TRIES: usize = 6;
+
+#[test]
+fn asks_to_connect_again_when_the_access_is_over() {
+    let mut fixture = Fixture::new();
+    fixture.gmail.reset();
+    fixture.token(400, json!({ "error": "invalid_grant" }));
+    assert!(matches!(
+        fixture.sync(),
+        Err(SyncError::Auth(AuthError::Expired))
+    ));
+}
+
+#[test]
+fn stops_when_cancelled() {
+    let mut fixture = Fixture::new();
+    fixture.cancelled.store(true, Ordering::Relaxed);
+    assert!(matches!(
+        fixture.sync(),
+        Err(SyncError::Auth(AuthError::Cancelled))
+    ));
+}

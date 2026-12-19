@@ -1,0 +1,59 @@
+use email_enhancer_core::{accounts::AccountError, auth::AuthError, gmail::SyncError};
+use serde::Serialize;
+
+/// The UI translates the code; the detail is for whoever has to find out what happened.
+#[derive(Debug, Serialize)]
+pub struct CommandError {
+    pub code: &'static str,
+    pub detail: String,
+}
+
+impl CommandError {
+    pub fn new(code: &'static str, detail: impl ToString) -> Self {
+        Self {
+            code,
+            detail: detail.to_string(),
+        }
+    }
+}
+
+impl From<AuthError> for CommandError {
+    fn from(error: AuthError) -> Self {
+        let code = match error {
+            AuthError::Cancelled => "cancelled",
+            AuthError::TimedOut => "timed-out",
+            AuthError::Expired => "expired",
+            AuthError::Denied => "denied",
+            AuthError::MissingPermission => "missing-permission",
+            AuthError::ApiDisabled => "api-disabled",
+            AuthError::Rejected(_) => "rejected",
+            AuthError::Network(_) => "network",
+            AuthError::Browser(_) => "browser",
+            AuthError::Io(_) => "unknown",
+        };
+        Self::new(code, error)
+    }
+}
+
+impl From<AccountError> for CommandError {
+    fn from(error: AccountError) -> Self {
+        let code = match error {
+            AccountError::Secrets(_) | AccountError::Format(_) => "keychain",
+            AccountError::Database(_) => "storage",
+            AccountError::Unknown => "unknown",
+        };
+        Self::new(code, error)
+    }
+}
+
+impl From<SyncError> for CommandError {
+    fn from(error: SyncError) -> Self {
+        match error {
+            SyncError::Auth(error) => error.into(),
+            SyncError::Account(error) => error.into(),
+            SyncError::RateLimited => Self::new("rate-limited", error),
+            SyncError::Database(_) => Self::new("storage", error),
+            SyncError::NotFound => Self::new("unknown", error),
+        }
+    }
+}

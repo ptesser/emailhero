@@ -78,6 +78,26 @@ SQLite `ATTACH DATABASE`.
 - The two files share no row ids: they join on provider, account fingerprint and remote message id.
 - With WAL, a transaction is atomic within each file, not across both.
 
+## Gmail Sync
+
+`workspaces/core/src/gmail` copies a mailbox into `cache.db`; the desktop shell runs it on one thread
+per account, when the app starts, every 5 minutes while it is open, and on request.
+
+- **Period**: the last 12 months at first, kept in `accounts.sync_since` of `workspace.db`. The user
+  can add 12 months at a time or ask for all the mail. Mail already downloaded stays.
+- **First sync**: lists the ids, saves them in `pending_messages`, then downloads them newest first.
+  Each message is saved on its own, so an interrupted sync goes on from there.
+- **Next syncs**: `history.list` from the last `historyId`. When Gmail has forgotten that far back,
+  the whole period is compared again, without downloading known messages twice.
+- **Not copied**: spam, trash, and the content of attachments. An attachment keeps its name, type,
+  size, part id and a link to its message in Gmail, as Google has no public address for a single
+  attachment. Links inside a message, such as Drive files, stay in its HTML.
+- **Pace**: Google allows 6,000 quota units a minute per user and a full message costs 60; the client
+  stays at 5,400, about 90 messages a minute. The API is free on Google's Standard Tier.
+- **AI features**: from February 2027 Google requires "external AI agents or similar access tools" to
+  read Workspace data through its MCP servers or `gwscli`. Check whether that covers AI over the local
+  copy before building it ([usage tiers](https://developers.google.com/workspace/guides/quota-usage-tiers)).
+
 ## Search and Analytics
 
 - **Hybrid search**: SQLite `FTS5` (ignoring case and accents) for fast structured and full-text queries (`from:`, date ranges,

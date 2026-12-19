@@ -12,6 +12,8 @@ pub enum AuthError {
     TimedOut,
     #[error("the user refused the access")]
     Denied,
+    #[error("the access has expired or was withdrawn")]
+    Expired,
     #[error("the permission to read the mail was not granted")]
     MissingPermission,
     #[error("the Gmail API is not enabled in the Google Cloud project")]

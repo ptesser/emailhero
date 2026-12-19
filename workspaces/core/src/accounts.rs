@@ -5,7 +5,7 @@ use serde::Serialize;
 use thiserror::Error;
 
 use crate::{
-    auth::google::{Authorization, GoogleClient},
+    auth::google::{Authorization, GoogleClient, GoogleCredentials},
     provider::MailProviderKind,
     secrets::{SecretError, SecretStore},
     storage::Database,
@@ -53,6 +53,16 @@ pub fn set_google_client(
     client: &GoogleClient,
 ) -> Result<(), AccountError> {
     Ok(secrets.set(GOOGLE_CLIENT, &serde_json::to_string(client)?)?)
+}
+
+pub(crate) fn google_credentials(
+    secrets: &dyn SecretStore,
+    fingerprint: &str,
+) -> Result<Option<GoogleCredentials>, AccountError> {
+    let stored = secrets.get(&credentials_name(fingerprint))?;
+    Ok(stored
+        .map(|credentials| serde_json::from_str(&credentials))
+        .transpose()?)
 }
 
 pub fn list(database: &Database) -> Result<Vec<Account>, AccountError> {
@@ -106,7 +116,7 @@ pub fn remove(
         .ok_or(AccountError::Unknown)?;
     secrets.delete(&credentials_name(&fingerprint))?;
 
-    let transaction = database.connection_mut().transaction()?;
+    let transaction = database.write()?;
     transaction.execute(
         "DELETE FROM cache.accounts WHERE provider = ?1 AND fingerprint = ?2",
         [&provider, &fingerprint],
@@ -153,7 +163,7 @@ fn credentials_name(fingerprint: &str) -> String {
     format!("account-{fingerprint}")
 }
 
-fn now() -> i64 {
+pub(crate) fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_millis() as i64)
@@ -162,7 +172,7 @@ fn now() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{auth::google::GoogleCredentials, secrets::testing::MemorySecrets};
+    use crate::secrets::testing::MemorySecrets;
     use tempfile::TempDir;
 
     struct Fixture {

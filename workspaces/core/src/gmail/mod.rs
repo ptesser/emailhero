@@ -1,0 +1,26 @@
+//! Copies a Gmail mailbox into `cache.db` and keeps it up to date.
+
+mod api;
+mod message;
+mod store;
+mod sync;
+
+pub use store::{Attachment, SyncStatus, attachments, message_url, status};
+pub use sync::{Extension, extend, sync_account};
+
+use crate::{accounts::AccountError, auth::AuthError};
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub enum SyncError {
+    #[error(transparent)]
+    Auth(#[from] AuthError),
+    #[error(transparent)]
+    Account(#[from] AccountError),
+    #[error("Gmail does not have it any more")]
+    NotFound,
+    #[error("Gmail asks to slow down")]
+    RateLimited,
+    #[error(transparent)]
+    Database(#[from] rusqlite::Error),
+}

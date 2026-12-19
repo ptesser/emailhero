@@ -2,8 +2,8 @@ use std::{sync::atomic::AtomicBool, time::Duration};
 
 use oauth2::{
     AuthType, AuthUrl, AuthorizationCode, ClientId, ClientSecret, CsrfToken, PkceCodeChallenge,
-    RedirectUrl, RequestTokenError, Scope, TokenResponse, TokenUrl,
-    basic::BasicClient,
+    RedirectUrl, RefreshToken, RequestTokenError, Scope, TokenResponse, TokenUrl,
+    basic::{BasicClient, BasicErrorResponseType},
     reqwest::{StatusCode, blocking::Client, redirect::Policy},
 };
 use serde::{Deserialize, Serialize};
@@ -118,7 +118,37 @@ pub fn sign_in(
     })
 }
 
-fn http_client() -> Result<Client, AuthError> {
+/// A new access token and how long it lasts.
+pub(crate) fn refresh(
+    http: &Client,
+    endpoints: &GoogleEndpoints,
+    credentials: &GoogleCredentials,
+) -> Result<(String, Duration), AuthError> {
+    let mut oauth = BasicClient::new(ClientId::new(credentials.client.client_id.clone()))
+        .set_token_uri(TokenUrl::new(endpoints.token.clone()).map_err(network)?)
+        .set_auth_type(AuthType::RequestBody);
+    if let Some(secret) = &credentials.client.client_secret {
+        oauth = oauth.set_client_secret(ClientSecret::new(secret.clone()));
+    }
+    let tokens = oauth
+        .exchange_refresh_token(&RefreshToken::new(credentials.refresh_token.clone()))
+        .request(http)
+        .map_err(|error| match error {
+            RequestTokenError::ServerResponse(response)
+                if *response.error() == BasicErrorResponseType::InvalidGrant =>
+            {
+                AuthError::Expired
+            }
+            RequestTokenError::ServerResponse(response) => {
+                AuthError::Rejected(response.to_string())
+            }
+            other => network(other),
+        })?;
+    let lasts = tokens.expires_in().unwrap_or(Duration::from_secs(3600));
+    Ok((tokens.access_token().secret().clone(), lasts))
+}
+
+pub(crate) fn http_client() -> Result<Client, AuthError> {
     Client::builder()
         .redirect(Policy::none())
         .timeout(Duration::from_secs(30))
@@ -138,9 +168,7 @@ fn read_email(
         .map_err(network)?;
     let status = response.status();
     let body = response.text().map_err(network)?;
-    if status == StatusCode::FORBIDDEN
-        && (body.contains("SERVICE_DISABLED") || body.contains("accessNotConfigured"))
-    {
+    if is_api_disabled(status, &body) {
         return Err(AuthError::ApiDisabled);
     }
     if !status.is_success() {
@@ -150,7 +178,12 @@ fn read_email(
     Ok(profile.email_address)
 }
 
-fn network(error: impl std::error::Error) -> AuthError {
+pub(crate) fn is_api_disabled(status: StatusCode, body: &str) -> bool {
+    status == StatusCode::FORBIDDEN
+        && (body.contains("SERVICE_DISABLED") || body.contains("accessNotConfigured"))
+}
+
+pub(crate) fn network(error: impl std::error::Error) -> AuthError {
     let mut message = error.to_string();
     let mut source = error.source();
     while let Some(cause) = source {
