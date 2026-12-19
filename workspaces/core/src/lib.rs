@@ -3,6 +3,8 @@ pub mod ai;
 pub mod auth;
 pub mod export;
 pub mod gmail;
+pub mod messages;
 pub mod provider;
+pub mod search;
 pub mod secrets;
 pub mod storage;
