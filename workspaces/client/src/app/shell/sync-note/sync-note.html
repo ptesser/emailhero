@@ -1,0 +1,5 @@
+@if (downloading()) {
+  <ng-container i18n="@@sync-note.downloading">Downloading your mail…</ng-container>
+} @else if (updated(); as age) {
+  <ng-container i18n="@@sync-note.updated">Mail updated: {{ age }}</ng-container>
+}

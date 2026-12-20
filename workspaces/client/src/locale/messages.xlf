@@ -661,6 +661,11 @@
         <source>Sections</source>
       </segment>
     </unit>
+    <unit id="shell.sidebar">
+      <segment>
+        <source> Sidebar </source>
+      </segment>
+    </unit>
     <unit id="shell.status">
       <segment>
         <source>Status</source>
@@ -689,6 +694,16 @@
     <unit id="status.workspace-db">
       <segment>
         <source>Local data file</source>
+      </segment>
+    </unit>
+    <unit id="sync-note.downloading">
+      <segment>
+        <source>Downloading your mail…</source>
+      </segment>
+    </unit>
+    <unit id="sync-note.updated">
+      <segment>
+        <source>Mail updated: <ph id="0" equiv="INTERPOLATION" disp="{{ age }}"/></source>
       </segment>
     </unit>
     <unit id="tag-filter.label">

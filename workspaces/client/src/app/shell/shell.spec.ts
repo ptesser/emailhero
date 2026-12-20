@@ -1,27 +1,47 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideTaiga } from '@taiga-ui/core';
 import { Desktop } from '../core/desktop';
 import { LanguageSettings } from '../core/language';
 import { Shell } from './shell';
+
+beforeEach(() => localStorage.clear());
 
 async function render(available: boolean) {
   const use = vi.fn();
   TestBed.configureTestingModule({
     providers: [
+      provideTaiga(),
       provideRouter([]),
-      { provide: Desktop, useValue: { available } },
+      { provide: Desktop, useValue: { available, syncStatus: async () => [] } },
       { provide: LanguageSettings, useValue: { current: 'en', use } },
     ],
   });
   const fixture = TestBed.createComponent(Shell);
   await fixture.whenStable();
-  return { shell: fixture.nativeElement as HTMLElement, use };
+  return { fixture, shell: fixture.nativeElement as HTMLElement, use };
 }
+
+it('starts with the dashboard and keeps the names of the sections when it is closed', async () => {
+  const { fixture, shell } = await render(true);
+  const names = () => [...shell.querySelectorAll('nav a')].map((a) => a.getAttribute('aria-label'));
+  expect(names()).toEqual(['Dashboard', 'Messages', 'Tags', 'Accounts', 'Status']);
+  expect(shell.querySelector('nav')?.textContent).toContain('Dashboard');
+
+  shell.querySelector<HTMLElement>('.toggle')!.click();
+  await fixture.whenStable();
+
+  expect(shell.querySelector('nav')?.textContent).not.toContain('Dashboard');
+  expect(names()).toContain('Dashboard');
+  expect(shell.querySelector('app-language-switch')).toBeNull();
+});
 
 it('hands the chosen language to the settings', async () => {
   const { shell, use } = await render(true);
 
-  shell.querySelector<HTMLElement>('button[lang=it]')?.click();
+  const select = shell.querySelector('select')!;
+  select.value = 'it';
+  select.dispatchEvent(new Event('change'));
 
   expect(use).toHaveBeenCalledWith('it');
 });

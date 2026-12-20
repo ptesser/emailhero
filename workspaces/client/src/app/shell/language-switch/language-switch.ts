@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { TuiButton } from '@taiga-ui/core';
 import { Language } from '../../core/language';
+import { Choice } from '../../shared/choice-group/choice-group';
+import { ChoiceSelect } from '../../shared/choice-select/choice-select';
 
 @Component({
   selector: 'app-language-switch',
-  imports: [TuiButton],
+  imports: [ChoiceSelect],
   templateUrl: './language-switch.html',
-  styleUrl: './language-switch.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LanguageSwitch {
@@ -14,8 +14,8 @@ export class LanguageSwitch {
   readonly languageChange = output<Language>();
 
   // each language by its own name, so never translated
-  protected readonly languages: readonly { code: Language; name: string }[] = [
-    { code: 'en', name: 'English' },
-    { code: 'it', name: 'Italiano' },
+  protected readonly languages: readonly Choice<Language>[] = [
+    { value: 'en', name: 'English' },
+    { value: 'it', name: 'Italiano' },
   ];
 }

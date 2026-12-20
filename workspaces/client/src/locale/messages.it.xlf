@@ -792,6 +792,12 @@
         <target>Sezioni</target>
       </segment>
     </unit>
+    <unit id="shell.sidebar">
+      <segment state="translated">
+        <source> Sidebar </source>
+        <target>Barra laterale</target>
+      </segment>
+    </unit>
     <unit id="shell.status">
       <segment state="translated">
         <source>Status</source>
@@ -826,6 +832,18 @@
       <segment state="translated">
         <source>Local data file</source>
         <target>File dei dati locali</target>
+      </segment>
+    </unit>
+    <unit id="sync-note.downloading">
+      <segment state="translated">
+        <source>Downloading your mail…</source>
+        <target>Scaricamento della posta…</target>
+      </segment>
+    </unit>
+    <unit id="sync-note.updated">
+      <segment state="translated">
+        <source>Mail updated: <ph id="0" equiv="INTERPOLATION" disp="{{ age }}"/></source>
+        <target>Posta aggiornata: <ph id="0" equiv="INTERPOLATION" disp="{{ age }}"/></target>
       </segment>
     </unit>
     <unit id="tag-filter.label">

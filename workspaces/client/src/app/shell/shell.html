@@ -1,40 +1,45 @@
-<header>
-  <strong>{{ title }}</strong>
+<aside [class.closed]="!view.sidebarOpen()">
+  <header>
+    @if (view.sidebarOpen()) {
+      <strong>{{ title }}</strong>
+    }
+    <button
+      tuiIconButton
+      type="button"
+      size="s"
+      appearance="flat"
+      iconStart="@tui.panel-left"
+      class="toggle"
+      [attr.aria-expanded]="view.sidebarOpen()"
+      (click)="view.toggleSidebar()"
+      i18n="@@shell.sidebar"
+    >
+      Sidebar
+    </button>
+  </header>
   <nav aria-label="Sections" i18n-aria-label="@@shell.sections">
-    <a
-      routerLink="/messages"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      i18n="@@shell.messages"
-      >Messages</a
-    >
-    <a
-      routerLink="/dashboard"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      i18n="@@shell.dashboard"
-      >Dashboard</a
-    >
-    <a routerLink="/tags" routerLinkActive="active" ariaCurrentWhenActive="page" i18n="@@shell.tags"
-      >Tags</a
-    >
-    <a
-      routerLink="/accounts"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      i18n="@@shell.accounts"
-      >Accounts</a
-    >
-    <a
-      routerLink="/status"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      i18n="@@shell.status"
-      >Status</a
-    >
+    @for (section of sections; track section.path) {
+      <a
+        [routerLink]="section.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="section.name"
+        [attr.title]="view.sidebarOpen() ? null : section.name"
+      >
+        <tui-icon [icon]="section.icon" />
+        @if (view.sidebarOpen()) {
+          {{ section.name }}
+        }
+      </a>
+    }
   </nav>
-  <app-language-switch [current]="language.current" (languageChange)="language.use($event)" />
-</header>
+  @if (view.sidebarOpen()) {
+    <footer>
+      <app-sync-note [syncs]="syncs()" />
+      <app-language-switch [current]="language.current" (languageChange)="language.use($event)" />
+    </footer>
+  }
+</aside>
 <main>
   @if (desktop.available) {
     <router-outlet />

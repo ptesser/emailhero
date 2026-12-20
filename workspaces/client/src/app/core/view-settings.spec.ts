@@ -35,13 +35,15 @@ it('remembers the label of who has to reply, and that there is none', () => {
   expect(reopened().waitingLabel()).toBeNull();
 });
 
-it('opens the notes at first, and remembers when they are closed', () => {
+it('opens the sidebar and the notes at first, and remembers when they are closed', () => {
   const settings = TestBed.inject(ViewSettings);
-  expect(settings.notesOpen()).toBe(true);
+  expect([settings.sidebarOpen(), settings.notesOpen()]).toEqual([true, true]);
 
+  settings.toggleSidebar();
+  settings.toggleNotes();
   settings.toggleNotes();
 
   TestBed.resetTestingModule();
   const reopened = TestBed.inject(ViewSettings);
-  expect(reopened.notesOpen()).toBe(false);
+  expect([reopened.sidebarOpen(), reopened.notesOpen()]).toEqual([false, true]);
 });

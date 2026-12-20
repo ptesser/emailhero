@@ -1,15 +1,7 @@
-<div role="group" aria-label="Language" i18n-aria-label="@@language.label">
-  @for (language of languages; track language.code) {
-    <button
-      tuiButton
-      type="button"
-      size="s"
-      [appearance]="language.code === current() ? 'secondary' : 'flat'"
-      [attr.aria-pressed]="language.code === current()"
-      [attr.lang]="language.code"
-      (click)="language.code !== current() && languageChange.emit(language.code)"
-    >
-      {{ language.name }}
-    </button>
-  }
-</div>
+<app-choice-select
+  [choices]="languages"
+  [selected]="current()"
+  (chosen)="languageChange.emit($event)"
+>
+  <ng-container i18n="@@language.label">Language</ng-container>
+</app-choice-select>

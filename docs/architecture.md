@@ -119,7 +119,7 @@ they survive a rebuilt cache. They never leave the computer.
 - The colour is a position in a palette of 8 that the UI owns (`shared/tag-label`). A new tag takes the
   one that fewest tags have.
 - A note can be changed; it keeps the date it was written on. The notes are in a panel at the right of
-  the message, which the user can close; the app remembers it.
+  the message, which the user can close; the app remembers it, as it does for the sidebar.
 - A message with no tag and no note left is forgotten, so that its account can be removed whole.
 
 ## Search and Analytics
