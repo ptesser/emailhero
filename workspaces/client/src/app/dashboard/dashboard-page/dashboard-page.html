@@ -1,6 +1,6 @@
 <header>
   <h1 i18n="@@dashboard.title">Dashboard</h1>
-  <app-choice-group
+  <app-choice-select
     label="Period"
     i18n-label="@@dashboard.period"
     [choices]="periods"
@@ -9,7 +9,7 @@
   />
   @if (accounts(); as choices) {
     @if (choices.length > 2) {
-      <app-choice-group
+      <app-choice-select
         label="Account"
         i18n-label="@@account-filter.label"
         [choices]="choices"
@@ -68,6 +68,8 @@
       <h2 i18n="@@dashboard.senders">Who writes to you most</h2>
       <app-bar-list [bars]="senders()" />
     </section>
+  </div>
+  <div class="cards">
     <section class="half">
       <h2>
         <ng-container i18n="@@dashboard.waiting-user">Waiting for your reply</ng-container>
@@ -95,18 +97,18 @@
       />
       <app-waiting-list [waiting]="data.waitingForOthers" [showReason]="true" />
     </section>
+  </div>
+  <div class="cards">
     <section class="wide">
       <h2 i18n="@@dashboard.arrivals">When the mail arrives</h2>
       <app-arrival-map [arrivals]="data.arrivals" />
     </section>
-    <section>
-      <h2 i18n="@@dashboard.tags">Messages by tag</h2>
-      @if (tags().length) {
+    @if (tags().length) {
+      <section>
+        <h2 i18n="@@dashboard.tags">Messages by tag</h2>
         <app-bar-list [bars]="tags()" />
-      } @else {
-        <p i18n="@@dashboard.no-tags">No tagged message in this period.</p>
-      }
-    </section>
+      </section>
+    }
   </div>
 } @else {
   <tui-loader />

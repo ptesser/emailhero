@@ -106,11 +106,6 @@
         <source>Connect an account to see its figures here.</source>
       </segment>
     </unit>
-    <unit id="dashboard.no-tags">
-      <segment>
-        <source>No tagged message in this period.</source>
-      </segment>
-    </unit>
     <unit id="dashboard.period">
       <segment>
         <source>Period</source>

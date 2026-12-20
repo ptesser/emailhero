@@ -41,7 +41,14 @@ async function render(desktop: Partial<Desktop> = {}) {
   });
   const fixture = TestBed.createComponent(DashboardPage);
   await fixture.whenStable();
-  return { fixture, page: fixture.nativeElement as HTMLElement, dashboard };
+  const page = fixture.nativeElement as HTMLElement;
+  const choose = async (select: number, value: string) => {
+    const field = page.querySelectorAll('select')[select];
+    field.value = value;
+    field.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  };
+  return { page, dashboard, choose };
 }
 
 it('shows the figures', async () => {
@@ -55,9 +62,8 @@ it('shows the figures', async () => {
 });
 
 it('links each figure to its messages in the same period and account', async () => {
-  const { fixture, page } = await render();
-  page.querySelector<HTMLElement>('app-choice-group:last-of-type button:last-of-type')!.click();
-  await fixture.whenStable();
+  const { page, choose } = await render();
+  await choose(1, '2');
 
   const links = [...page.querySelectorAll('app-bar-list a')].map(
     (link) => new URL(link.getAttribute('href')!, 'http://app').searchParams,
@@ -69,17 +75,13 @@ it('links each figure to its messages in the same period and account', async () 
 });
 
 it('reads the figures again for another period, account or label', async () => {
-  const { fixture, page, dashboard } = await render();
+  const { dashboard, choose } = await render();
   expect(dashboard).toHaveBeenLastCalledWith(null, 12, null);
 
-  page.querySelector<HTMLElement>('app-choice-group button')!.click();
-  await fixture.whenStable();
+  await choose(0, '3');
   expect(dashboard).toHaveBeenLastCalledWith(null, 3, null);
 
-  const select = page.querySelector('select')!;
-  select.value = 'To chase';
-  select.dispatchEvent(new Event('change'));
-  await fixture.whenStable();
+  await choose(2, 'To chase');
   expect(dashboard).toHaveBeenLastCalledWith(null, 3, 'To chase');
 });
 
@@ -94,4 +96,12 @@ it('explains why there are no figures', async () => {
   const { page } = await render({ dashboard: () => Promise.reject({ code: 'storage' }) });
 
   expect(page.querySelector('[role=alert]')?.textContent).toContain('local data');
+});
+
+it('leaves out the tags when there are none, so that no card is empty', async () => {
+  expect((await render()).page.textContent).toContain('Messages by tag');
+
+  TestBed.resetTestingModule();
+  const { page } = await render({ dashboard: async () => ({ ...figures, tags: [] }) });
+  expect(page.textContent).not.toContain('Messages by tag');
 });

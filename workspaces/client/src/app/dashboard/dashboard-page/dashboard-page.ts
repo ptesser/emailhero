@@ -14,7 +14,8 @@ import { Params, RouterLink } from '@angular/router';
 import { TuiLink, TuiLoader } from '@taiga-ui/core';
 import { Dashboard, Desktop, errorCode } from '../../core/desktop';
 import { ViewSettings } from '../../core/view-settings';
-import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
+import { Choice } from '../../shared/choice-group/choice-group';
+import { ChoiceSelect } from '../../shared/choice-select/choice-select';
 import { CommandError } from '../../shared/command-error/command-error';
 import { ArrivalMap } from '../arrival-map/arrival-map';
 import { Bar, BarList } from '../bar-list/bar-list';
@@ -30,7 +31,7 @@ const refreshEvery = 60_000;
   imports: [
     ArrivalMap,
     BarList,
-    ChoiceGroup,
+    ChoiceSelect,
     CommandError,
     DecimalPipe,
     LabelPicker,

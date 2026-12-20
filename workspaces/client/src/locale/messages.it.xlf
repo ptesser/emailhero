@@ -126,12 +126,6 @@
         <target>Collega un account per vedere qui i suoi dati.</target>
       </segment>
     </unit>
-    <unit id="dashboard.no-tags">
-      <segment state="translated">
-        <source>No tagged message in this period.</source>
-        <target>Nessun messaggio con tag in questo periodo.</target>
-      </segment>
-    </unit>
     <unit id="dashboard.period">
       <segment state="translated">
         <source>Period</source>
