@@ -1,0 +1,10 @@
+<label>
+  <ng-content />
+  <select [attr.aria-label]="label()" (change)="choose($event)">
+    @for (choice of choices(); track choice.value) {
+      <option [value]="choice.value ?? ''" [selected]="choice.value === selected()">
+        {{ choice.name }}
+      </option>
+    }
+  </select>
+</label>
