@@ -1,21 +1,23 @@
-import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { DOCUMENT, inject, Injectable, signal, WritableSignal } from '@angular/core';
 
 const options = {
   /** The list beside the message, or alone with a line for each message. */
   layout: ['panes', 'rows'],
   grouping: ['messages', 'threads'],
+  notes: ['open', 'closed'],
 } as const;
 
 export type Layout = (typeof options.layout)[number];
 export type Grouping = (typeof options.grouping)[number];
 
-/** How the user wants to see the messages, remembered on this computer. */
+/** How the user wants to see the app, remembered on this computer. */
 @Injectable({ providedIn: 'root' })
 export class ViewSettings {
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage;
 
   readonly layout = signal<Layout>(this.stored('layout'));
   readonly grouping = signal<Grouping>(this.stored('grouping'));
+  readonly notesOpen = signal(this.stored('notes') === 'open');
   /** The Gmail label of the conversations where the user waits for a reply. */
   readonly waitingLabel = signal(this.storage?.getItem('waitingLabel') || null);
 
@@ -29,9 +31,18 @@ export class ViewSettings {
     this.grouping.set(grouping);
   }
 
+  toggleNotes(): void {
+    this.toggle('notes', this.notesOpen);
+  }
+
   useWaitingLabel(label: string | null): void {
     this.storage?.setItem('waitingLabel', label ?? '');
     this.waitingLabel.set(label);
+  }
+
+  private toggle(name: 'notes', open: WritableSignal<boolean>): void {
+    open.update((value) => !value);
+    this.storage?.setItem(name, open() ? 'open' : 'closed');
   }
 
   private stored<Name extends keyof typeof options>(name: Name): (typeof options)[Name][number] {

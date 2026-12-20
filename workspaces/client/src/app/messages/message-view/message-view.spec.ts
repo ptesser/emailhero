@@ -40,6 +40,7 @@ it('shows the message with its labels and the attachments to open in Gmail', asy
   const fixture = TestBed.createComponent(MessageView);
   fixture.componentRef.setInput('message', message);
   fixture.componentRef.setInput('allTags', []);
+  fixture.componentRef.setInput('notesOpen', true);
   await fixture.whenStable();
   const view = fixture.nativeElement as HTMLElement;
 
@@ -56,4 +57,21 @@ it('shows the message with its labels and the attachments to open in Gmail', asy
     [gmail, '_blank'],
     [gmail, '_blank'],
   ]);
+});
+
+it('gives the whole width to the message when the notes are closed, and still counts them', async () => {
+  const fixture = TestBed.createComponent(MessageView);
+  fixture.componentRef.setInput('message', message);
+  fixture.componentRef.setInput('allTags', []);
+  fixture.componentRef.setInput('notesOpen', false);
+  const toggled = vi.fn();
+  fixture.componentInstance.notesToggled.subscribe(toggled);
+  await fixture.whenStable();
+  const view = fixture.nativeElement as HTMLElement;
+
+  expect(view.querySelector('app-message-notes')).toBeNull();
+  const toggle = view.querySelector<HTMLElement>('.notes-toggle')!;
+  expect(toggle.textContent?.trim()).toBe('1 note');
+  toggle.click();
+  expect(toggled).toHaveBeenCalledOnce();
 });

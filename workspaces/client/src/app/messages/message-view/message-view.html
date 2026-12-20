@@ -1,75 +1,102 @@
 @let mail = message();
-<header>
-  <h2>
-    @if (mail.subject) {
-      {{ mail.subject }}
-    } @else {
-      <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
-    }
-  </h2>
-  <p>
-    <strong>{{ mail.senderName || mail.senderAddress }}</strong>
-    @if (mail.senderName) {
-      <span class="secondary">&lt;{{ mail.senderAddress }}&gt;</span>
-    }
-  </p>
-  <p class="secondary">
-    <time>{{ mail.sentAt | date: 'medium' }}</time>
-    · {{ mail.account }}
-  </p>
-  @if (to(); as names) {
-    <p class="secondary"><ng-container i18n="@@message-view.to">To:</ng-container> {{ names }}</p>
-  }
-  @if (cc(); as names) {
-    <p class="secondary"><ng-container i18n="@@message-view.cc">Cc:</ng-container> {{ names }}</p>
-  }
-  @if (mail.labels.length) {
-    <ul class="labels" aria-label="Gmail labels" i18n-aria-label="@@message-view.labels">
-      @for (label of mail.labels; track label) {
-        <li>{{ label }}</li>
+<div class="panes">
+  <div class="mail">
+    <header>
+      <h2>
+        @if (mail.subject) {
+          {{ mail.subject }}
+        } @else {
+          <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
+        }
+      </h2>
+      <p>
+        <strong>{{ mail.senderName || mail.senderAddress }}</strong>
+        @if (mail.senderName) {
+          <span class="secondary">&lt;{{ mail.senderAddress }}&gt;</span>
+        }
+      </p>
+      <p class="secondary">
+        <time>{{ mail.sentAt | date: 'medium' }}</time>
+        · {{ mail.account }}
+      </p>
+      @if (to(); as names) {
+        <p class="secondary">
+          <ng-container i18n="@@message-view.to">To:</ng-container> {{ names }}
+        </p>
       }
-    </ul>
-  }
-  @if (attachments().length) {
-    <ul
-      class="attachments"
-      aria-label="Attachments, in Gmail"
-      i18n-aria-label="@@message-view.attachments"
-    >
-      @for (attachment of attachments(); track $index) {
-        <li>
-          <a tuiLink target="_blank" rel="noreferrer" [href]="attachment.url">{{
-            attachment.fileName
-          }}</a>
-          @if (attachment.sizeBytes !== null) {
-            <span class="secondary">{{ attachment.sizeBytes | fileSize }}</span>
+      @if (cc(); as names) {
+        <p class="secondary">
+          <ng-container i18n="@@message-view.cc">Cc:</ng-container> {{ names }}
+        </p>
+      }
+      @if (mail.labels.length) {
+        <ul class="labels" aria-label="Gmail labels" i18n-aria-label="@@message-view.labels">
+          @for (label of mail.labels; track label) {
+            <li>{{ label }}</li>
           }
-        </li>
+        </ul>
       }
-    </ul>
+      @if (attachments().length) {
+        <ul
+          class="attachments"
+          aria-label="Attachments, in Gmail"
+          i18n-aria-label="@@message-view.attachments"
+        >
+          @for (attachment of attachments(); track $index) {
+            <li>
+              <a tuiLink target="_blank" rel="noreferrer" [href]="attachment.url">{{
+                attachment.fileName
+              }}</a>
+              @if (attachment.sizeBytes !== null) {
+                <span class="secondary">{{ attachment.sizeBytes | fileSize }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+      <div class="links">
+        <a
+          tuiLink
+          target="_blank"
+          rel="noreferrer"
+          class="gmail"
+          [href]="mail.url"
+          i18n="@@message-view.gmail"
+          >Open in Gmail</a
+        >
+        <button
+          tuiButton
+          type="button"
+          size="s"
+          appearance="secondary"
+          iconStart="@tui.sticky-note"
+          class="notes-toggle"
+          [attr.aria-expanded]="notesOpen()"
+          (click)="notesToggled.emit()"
+        >
+          <ng-container i18n="@@message-view.notes">{mail.notes.length, plural,
+            =0 {Notes}
+            =1 {1 note}
+            other {{{ mail.notes.length }} notes}
+          }</ng-container>
+        </button>
+      </div>
+    </header>
+    <app-message-tags
+      [tags]="mail.tags"
+      [allTags]="allTags()"
+      (added)="tagged.emit($event)"
+      (removed)="untagged.emit($event)"
+    />
+    <app-message-body [html]="mail.html" [text]="mail.text" />
+  </div>
+  @if (notesOpen()) {
+    <app-message-notes
+      [messageId]="mail.id"
+      [notes]="mail.notes"
+      (added)="noteAdded.emit($event)"
+      (updated)="noteUpdated.emit($event)"
+      (deleted)="noteDeleted.emit($event)"
+    />
   }
-  <a
-    tuiLink
-    target="_blank"
-    rel="noreferrer"
-    class="gmail"
-    [href]="mail.url"
-    i18n="@@message-view.gmail"
-    >Open in Gmail</a
-  >
-</header>
-<app-message-tags
-  [tags]="mail.tags"
-  [allTags]="allTags()"
-  (added)="tagged.emit($event)"
-  (removed)="untagged.emit($event)"
-/>
-<div class="content">
-  <app-message-body [html]="mail.html" [text]="mail.text" />
-  <app-message-notes
-    [messageId]="mail.id"
-    [notes]="mail.notes"
-    (added)="noteAdded.emit($event)"
-    (deleted)="noteDeleted.emit($event)"
-  />
 </div>

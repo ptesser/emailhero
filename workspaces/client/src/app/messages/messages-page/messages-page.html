@@ -98,9 +98,12 @@
         <app-message-view
           [message]="open"
           [allTags]="tags()"
+          [notesOpen]="view.notesOpen()"
+          (notesToggled)="view.toggleNotes()"
           (tagged)="tag(open.id, $event)"
           (untagged)="untag(open.id, $event)"
           (noteAdded)="addNote(open.id, $event)"
+          (noteUpdated)="updateNote($event)"
           (noteDeleted)="deleteNote($event)"
         />
       } @else {

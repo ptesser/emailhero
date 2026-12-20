@@ -34,3 +34,14 @@ it('remembers the label of who has to reply, and that there is none', () => {
   reopened().useWaitingLabel(null);
   expect(reopened().waitingLabel()).toBeNull();
 });
+
+it('opens the notes at first, and remembers when they are closed', () => {
+  const settings = TestBed.inject(ViewSettings);
+  expect(settings.notesOpen()).toBe(true);
+
+  settings.toggleNotes();
+
+  TestBed.resetTestingModule();
+  const reopened = TestBed.inject(ViewSettings);
+  expect(reopened.notesOpen()).toBe(false);
+});

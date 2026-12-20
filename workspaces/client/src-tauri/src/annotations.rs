@@ -52,6 +52,11 @@ pub fn add_note(data: State<'_, Data>, message_id: i64, body: String) -> Result<
 }
 
 #[tauri::command(async)]
+pub fn update_note(data: State<'_, Data>, id: i64, body: String) -> Result<(), CommandError> {
+    data.with(|database| Ok(annotations::update_note(database, id, &body)?))
+}
+
+#[tauri::command(async)]
 pub fn delete_note(data: State<'_, Data>, id: i64) -> Result<(), CommandError> {
     data.with(|database| Ok(annotations::delete_note(database, id)?))
 }

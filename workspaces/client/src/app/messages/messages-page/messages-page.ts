@@ -160,6 +160,10 @@ export class MessagesPage {
     return this.run(() => this.desktop.addNote(message, body));
   }
 
+  protected updateNote({ id, body }: { id: number; body: string }): Promise<void> {
+    return this.run(() => this.desktop.updateNote(id, body));
+  }
+
   protected deleteNote(note: number): Promise<void> {
     return this.run(() => this.desktop.deleteNote(note));
   }

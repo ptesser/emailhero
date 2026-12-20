@@ -1,32 +1,73 @@
-<h3 i18n="@@message-notes.title">Notes</h3>
-@for (note of notes(); track note.id) {
-  <article>
-    <p class="body">{{ note.body }}</p>
-    <footer>
-      <time>{{ note.createdAt | date: 'short' }}</time>
+<h3 i18n="@@message-notes.title">Your notes</h3>
+<form (submit)="$event.preventDefault(); save()">
+  <textarea
+    #field
+    name="note"
+    [class.writing]="draft().id !== null || draft().body"
+    [ngModel]="draft().body"
+    (ngModelChange)="write($event)"
+    aria-label="Text of the note"
+    i18n-aria-label="@@message-notes.text"
+    placeholder="Write a note…"
+    i18n-placeholder="@@message-notes.placeholder"
+  ></textarea>
+  @if (draft().id !== null || draft().body) {
+    <div class="actions">
       <button
         tuiButton
         type="button"
-        size="xs"
+        size="s"
         appearance="flat"
-        class="delete"
-        (click)="deleted.emit(note.id)"
-        i18n="@@message-notes.delete"
+        class="cancel"
+        (click)="cancel()"
+        i18n="@@message-notes.cancel"
       >
-        Delete
+        Cancel
       </button>
-    </footer>
+      <button
+        tuiButton
+        type="submit"
+        size="s"
+        [disabled]="!draft().body.trim()"
+        i18n="@@message-notes.save"
+      >
+        Save
+      </button>
+    </div>
+  }
+</form>
+@for (note of latestFirst(); track note.id) {
+  <article [class.edited]="note.id === draft().id">
+    <div class="text">
+      <p class="body">{{ note.body }}</p>
+      <time>{{ note.createdAt | date: 'short' }}</time>
+    </div>
+    <button
+      tuiIconButton
+      type="button"
+      size="xs"
+      appearance="flat"
+      iconStart="@tui.pencil"
+      class="edit"
+      (click)="edit(note); field.focus()"
+      i18n="@@message-notes.edit"
+    >
+      Edit the note
+    </button>
+    <button
+      tuiIconButton
+      type="button"
+      size="xs"
+      appearance="flat"
+      iconStart="@tui.trash-2"
+      class="delete"
+      (click)="deleted.emit(note.id)"
+      i18n="@@message-notes.delete"
+    >
+      Delete the note
+    </button>
   </article>
 }
-<form (submit)="$event.preventDefault(); save()">
-  <label>
-    <ng-container i18n="@@message-notes.new">New note</ng-container>
-    <textarea name="note" rows="3" [(ngModel)]="draft"></textarea>
-  </label>
-  <button tuiButton type="submit" size="s" [disabled]="!draft().trim()" i18n="@@message-notes.add">
-    Add the note
-  </button>
-</form>
 <p class="hint" i18n="@@message-notes.local">
   Tags and notes stay on this computer. Gmail does not see them.
 </p>

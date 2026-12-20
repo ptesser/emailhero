@@ -498,16 +498,22 @@
         <target>Da leggere</target>
       </segment>
     </unit>
-    <unit id="message-notes.add">
+    <unit id="message-notes.cancel">
       <segment state="translated">
-        <source> Add the note </source>
-        <target>Aggiungi la nota</target>
+        <source> Cancel </source>
+        <target>Annulla</target>
       </segment>
     </unit>
     <unit id="message-notes.delete">
       <segment state="translated">
-        <source> Delete </source>
-        <target>Elimina</target>
+        <source> Delete the note </source>
+        <target>Elimina la nota</target>
+      </segment>
+    </unit>
+    <unit id="message-notes.edit">
+      <segment state="translated">
+        <source> Edit the note </source>
+        <target>Modifica la nota</target>
       </segment>
     </unit>
     <unit id="message-notes.local">
@@ -516,16 +522,28 @@
         <target>Tag e note restano su questo computer. Gmail non li vede.</target>
       </segment>
     </unit>
-    <unit id="message-notes.new">
+    <unit id="message-notes.placeholder">
       <segment state="translated">
-        <source>New note</source>
-        <target>Nuova nota</target>
+        <source>Write a note…</source>
+        <target>Scrivi una nota…</target>
+      </segment>
+    </unit>
+    <unit id="message-notes.save">
+      <segment state="translated">
+        <source> Save </source>
+        <target>Salva</target>
+      </segment>
+    </unit>
+    <unit id="message-notes.text">
+      <segment state="translated">
+        <source>Text of the note</source>
+        <target>Testo della nota</target>
       </segment>
     </unit>
     <unit id="message-notes.title">
       <segment state="translated">
-        <source>Notes</source>
-        <target>Note</target>
+        <source>Your notes</source>
+        <target>Le tue note</target>
       </segment>
     </unit>
     <unit id="message-search.filters">
@@ -598,6 +616,12 @@
       <segment state="translated">
         <source>Gmail labels</source>
         <target>Etichette di Gmail</target>
+      </segment>
+    </unit>
+    <unit id="message-view.notes">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =0 {Notes} =1 {1 note} other {<ph id="0" equiv="INTERPOLATION"/> notes}}</source>
+        <target>{VAR_PLURAL, plural, =0 {Note} =1 {1 nota} other {<ph id="0" equiv="INTERPOLATION"/> note}}</target>
       </segment>
     </unit>
     <unit id="message-view.to">

@@ -265,6 +265,10 @@ export class Desktop {
     return invoke('add_note', { messageId, body });
   }
 
+  updateNote(id: number, body: string): Promise<void> {
+    return invoke('update_note', { id, body });
+  }
+
   deleteNote(id: number): Promise<void> {
     return invoke('delete_note', { id });
   }

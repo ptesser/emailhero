@@ -48,6 +48,7 @@ pub fn run() {
             annotations::tag_message,
             annotations::untag_message,
             annotations::add_note,
+            annotations::update_note,
             annotations::delete_note,
             dashboard::read_dashboard,
             dashboard::gmail_labels,

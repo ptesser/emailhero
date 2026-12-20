@@ -48,3 +48,43 @@ it('keeps what is written when another note is deleted, not on another message',
   await fixture.whenStable();
   expect(textarea.value).toBe('');
 });
+
+it('changes a note and forgets the draft once it is saved', async () => {
+  const { fixture, view, textarea } = await render();
+  const updated = vi.fn();
+  const added = vi.fn();
+  fixture.componentInstance.updated.subscribe(updated);
+  fixture.componentInstance.added.subscribe(added);
+  const click = async (selector: string) => {
+    view.querySelector<HTMLElement>(selector)!.click();
+    await fixture.whenStable();
+  };
+
+  await click('.edit');
+  expect(textarea.value).toBe('Call back');
+  await click('[type=submit]');
+  expect(updated).not.toHaveBeenCalled();
+  expect(textarea.value).toBe('');
+
+  await click('.edit');
+  textarea.value = 'Call Bob back';
+  textarea.dispatchEvent(new Event('input'));
+  await fixture.whenStable();
+  await click('[type=submit]');
+  expect(updated).toHaveBeenCalledExactlyOnceWith({ id: 7, body: 'Call Bob back' });
+  expect(added).not.toHaveBeenCalled();
+  expect(textarea.value).toBe('Call Bob back');
+
+  fixture.componentRef.setInput('notes', [{ ...note, body: 'Call Bob back' }]);
+  await fixture.whenStable();
+  expect(textarea.value).toBe('');
+});
+
+it('shows the latest note first', async () => {
+  const { fixture, view } = await render();
+  fixture.componentRef.setInput('notes', [note, { ...note, id: 8, body: 'Paid' }]);
+  await fixture.whenStable();
+
+  const bodies = [...view.querySelectorAll('.body')].map((body) => body.textContent);
+  expect(bodies).toEqual(['Paid', 'Call back']);
+});

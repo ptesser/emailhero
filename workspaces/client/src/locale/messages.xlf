@@ -416,14 +416,19 @@
         <source>Unread</source>
       </segment>
     </unit>
-    <unit id="message-notes.add">
+    <unit id="message-notes.cancel">
       <segment>
-        <source> Add the note </source>
+        <source> Cancel </source>
       </segment>
     </unit>
     <unit id="message-notes.delete">
       <segment>
-        <source> Delete </source>
+        <source> Delete the note </source>
+      </segment>
+    </unit>
+    <unit id="message-notes.edit">
+      <segment>
+        <source> Edit the note </source>
       </segment>
     </unit>
     <unit id="message-notes.local">
@@ -431,14 +436,24 @@
         <source> Tags and notes stay on this computer. Gmail does not see them. </source>
       </segment>
     </unit>
-    <unit id="message-notes.new">
+    <unit id="message-notes.placeholder">
       <segment>
-        <source>New note</source>
+        <source>Write a note…</source>
+      </segment>
+    </unit>
+    <unit id="message-notes.save">
+      <segment>
+        <source> Save </source>
+      </segment>
+    </unit>
+    <unit id="message-notes.text">
+      <segment>
+        <source>Text of the note</source>
       </segment>
     </unit>
     <unit id="message-notes.title">
       <segment>
-        <source>Notes</source>
+        <source>Your notes</source>
       </segment>
     </unit>
     <unit id="message-search.filters">
@@ -499,6 +514,11 @@
     <unit id="message-view.labels">
       <segment>
         <source>Gmail labels</source>
+      </segment>
+    </unit>
+    <unit id="message-view.notes">
+      <segment>
+        <source>{VAR_PLURAL, plural, =0 {Notes} =1 {1 note} other {<ph id="0" equiv="INTERPOLATION"/> notes}}</source>
       </segment>
     </unit>
     <unit id="message-view.to">
