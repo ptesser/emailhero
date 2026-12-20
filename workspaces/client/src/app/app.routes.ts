@@ -5,7 +5,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./shell/shell').then((m) => m.Shell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'messages' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'messages',
         loadComponent: () =>
