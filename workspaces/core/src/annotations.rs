@@ -193,10 +193,7 @@ pub fn add_note(
     message_id: i64,
     body: &str,
 ) -> Result<(), AnnotationError> {
-    let body = body.trim();
-    if body.is_empty() {
-        return Err(AnnotationError::Empty);
-    }
+    let body = clean_body(body)?;
     let transaction = database.write()?;
     let message = message_ref(&transaction, message_id)?;
     transaction.execute(
@@ -206,11 +203,27 @@ pub fn add_note(
     Ok(transaction.commit()?)
 }
 
+pub fn update_note(database: &Database, id: i64, body: &str) -> Result<(), AnnotationError> {
+    let changed = database.connection().execute(
+        "UPDATE notes SET body = ?2, updated_at = ?3 WHERE id = ?1",
+        params![id, clean_body(body)?, now()],
+    )?;
+    found(changed)
+}
+
 pub fn delete_note(database: &mut Database, id: i64) -> Result<(), AnnotationError> {
     let transaction = database.write()?;
     found(transaction.execute("DELETE FROM notes WHERE id = ?1", [id])?)?;
     forget_unused_messages(&transaction)?;
     Ok(transaction.commit()?)
+}
+
+fn clean_body(body: &str) -> Result<&str, AnnotationError> {
+    let body = body.trim();
+    if body.is_empty() {
+        return Err(AnnotationError::Empty);
+    }
+    Ok(body)
 }
 
 /// Without the double quotes, which the search language uses around names.
@@ -343,6 +356,26 @@ mod tests {
         let bodies: Vec<_> = message.notes.iter().map(|n| n.body.as_str()).collect();
         assert_eq!(bodies, ["first\nline", "second"]);
         assert!(message.summary.has_notes);
+    }
+
+    #[test]
+    fn changes_the_text_of_a_note() {
+        let (_dir, mut database) = mail();
+        add_note(&mut database, 1, "first").unwrap();
+        let note = notes(&database, 1).unwrap().remove(0);
+
+        update_note(&database, note.id, " changed ").unwrap();
+        let changed = notes(&database, 1).unwrap().remove(0);
+        assert_eq!(changed.body, "changed");
+        assert_eq!(changed.created_at, note.created_at);
+        assert!(matches!(
+            update_note(&database, note.id, " "),
+            Err(AnnotationError::Empty)
+        ));
+        assert!(matches!(
+            update_note(&database, 99, "text"),
+            Err(AnnotationError::Gone)
+        ));
     }
 
     #[test]
