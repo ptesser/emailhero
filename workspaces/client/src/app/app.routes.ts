@@ -17,6 +17,11 @@ export const routes: Routes = [
           import('./dashboard/dashboard-page/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'semantic',
+        loadComponent: () =>
+          import('./semantic/semantic-page/semantic-page').then((m) => m.SemanticPage),
+      },
+      {
         path: 'tags',
         loadComponent: () => import('./tags/tags-page/tags-page').then((m) => m.TagsPage),
       },

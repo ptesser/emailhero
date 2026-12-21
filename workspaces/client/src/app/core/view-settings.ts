@@ -1,8 +1,8 @@
 import { DOCUMENT, inject, Injectable, signal, WritableSignal } from '@angular/core';
 
 const options = {
-  /** The list beside the message, or alone with a line for each message. */
-  layout: ['panes', 'rows'],
+  /** The list beside the message, alone with a line for each message, or a graph of a topic. */
+  layout: ['panes', 'rows', 'graph'],
   grouping: ['messages', 'threads'],
   sidebar: ['open', 'closed'],
   notes: ['open', 'closed'],

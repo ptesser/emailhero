@@ -25,6 +25,27 @@
   min-inline-size: 0;
 }
 
+.results.graph {
+  gap: 1rem;
+  overflow: auto;
+}
+
+.topic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+app-topic-graph {
+  flex: 999 1 32rem;
+  min-inline-size: 0;
+}
+
+app-topic-links {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+
 // stronger than the display set here
 section[hidden] {
   display: none;

@@ -41,6 +41,21 @@
         <source>Google could not be reached. Check your connection and try again.</source>
       </segment>
     </unit>
+    <unit id="command-error.ollama">
+      <segment>
+        <source>Ollama could not read the text. Try again in a moment.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.ollama-model-missing">
+      <segment>
+        <source>Ollama does not have the model of the search by meaning. Download it as the page of the search by meaning says.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.ollama-not-running">
+      <segment>
+        <source>Ollama does not answer on this computer. Start it and try again.</source>
+      </segment>
+    </unit>
     <unit id="command-error.rate-limited">
       <segment>
         <source>Gmail asked to slow down. The sync goes on by itself in a few minutes.</source>
@@ -174,6 +189,11 @@
     <unit id="dashboard.waiting-user-rule">
       <segment>
         <source> The last message is not yours and is more than 2 days old. Newsletters and automatic mail are left out. </source>
+      </segment>
+    </unit>
+    <unit id="5301180526721312048">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 minute} other {<ph id="0" equiv="INTERPOLATION"/> minutes}}</source>
       </segment>
     </unit>
     <unit id="account-filter.all">
@@ -526,6 +546,11 @@
         <source>(no subject)</source>
       </segment>
     </unit>
+    <unit id="messages.all-links">
+      <segment>
+        <source>All links</source>
+      </segment>
+    </unit>
     <unit id="messages.back">
       <segment>
         <source> Back to the list </source>
@@ -551,6 +576,11 @@
         <source>This message is no longer here.</source>
       </segment>
     </unit>
+    <unit id="messages.graph">
+      <segment>
+        <source>Graph</source>
+      </segment>
+    </unit>
     <unit id="messages.grouping">
       <segment>
         <source>Group by</source>
@@ -561,6 +591,11 @@
         <source>Layout</source>
       </segment>
     </unit>
+    <unit id="messages.links">
+      <segment>
+        <source>Links</source>
+      </segment>
+    </unit>
     <unit id="messages.no-account">
       <segment>
         <source>Connect an account to see its mail here.</source>
@@ -569,6 +604,11 @@
     <unit id="messages.none">
       <segment>
         <source>No message matches this search.</source>
+      </segment>
+    </unit>
+    <unit id="messages.ollama-not-ready">
+      <segment>
+        <source>Ollama is not ready on this computer.</source>
       </segment>
     </unit>
     <unit id="messages.panes">
@@ -586,9 +626,29 @@
         <source>Extended rows</source>
       </segment>
     </unit>
+    <unit id="messages.semantic-help">
+      <segment>
+        <source>See what to do</source>
+      </segment>
+    </unit>
+    <unit id="messages.semantic-off">
+      <segment>
+        <source>The graph shows the conversations of a topic by what they mean. The search by meaning is off.</source>
+      </segment>
+    </unit>
+    <unit id="messages.semantic-on">
+      <segment>
+        <source>Turn it on</source>
+      </segment>
+    </unit>
     <unit id="messages.single">
       <segment>
         <source>Single messages</source>
+      </segment>
+    </unit>
+    <unit id="messages.strong-links">
+      <segment>
+        <source>Strong links</source>
       </segment>
     </unit>
     <unit id="messages.threads">
@@ -604,6 +664,26 @@
     <unit id="messages.to-accounts">
       <segment>
         <source>Go to the accounts</source>
+      </segment>
+    </unit>
+    <unit id="messages.topic-hint">
+      <segment>
+        <source> Write a topic, for example “invoice of November”, to see its conversations. </source>
+      </segment>
+    </unit>
+    <unit id="messages.topic-none">
+      <segment>
+        <source>No conversation is close to this topic.</source>
+      </segment>
+    </unit>
+    <unit id="messages.topic-reading">
+      <segment>
+        <source>The model has read <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ status.total | number }}"/> messages so far.</source>
+      </segment>
+    </unit>
+    <unit id="messages.topic-total">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 conversation close to the topic} other {<ph id="0" equiv="INTERPOLATION"/> conversations close to the topic}}</source>
       </segment>
     </unit>
     <unit id="messages.total">
@@ -629,6 +709,121 @@
     <unit id="month-chart.sent">
       <segment>
         <source>Sent</source>
+      </segment>
+    </unit>
+    <unit id="semantic.enable">
+      <segment>
+        <source>Turn on the search by meaning</source>
+      </segment>
+    </unit>
+    <unit id="semantic.failed">
+      <segment>
+        <source>The reading stopped. It starts again with the next sync.</source>
+      </segment>
+    </unit>
+    <unit id="semantic.intro">
+      <segment>
+        <source> Finds the mail of a topic even when it uses other words, and shows it as a graph in Messages. A model reads the texts on this computer, with Ollama: nothing goes to the internet. </source>
+      </segment>
+    </unit>
+    <unit id="semantic.left">
+      <segment>
+        <source>About <ph id="0" equiv="ICU" disp="{minutes, plural, =1 {1 minute} other {{{ minutes }} minutes}}"/> left.</source>
+      </segment>
+    </unit>
+    <unit id="semantic.meanwhile">
+      <segment>
+        <source>You can use the app meanwhile; if you close it, the reading goes on from here.</source>
+      </segment>
+    </unit>
+    <unit id="semantic.missing-model">
+      <segment>
+        <source>Ollama does not have the model <ph id="0" equiv="INTERPOLATION" disp="{{ status.model }}"/></source>
+      </segment>
+    </unit>
+    <unit id="semantic.missing-model-help">
+      <segment>
+        <source> Download it once with this command in the Terminal, then try again: </source>
+      </segment>
+    </unit>
+    <unit id="semantic.model">
+      <segment>
+        <source>Model</source>
+      </segment>
+    </unit>
+    <unit id="semantic.model-default">
+      <segment>
+        <source>bge-m3 (recommended)</source>
+      </segment>
+    </unit>
+    <unit id="semantic.model-help">
+      <segment>
+        <source> Another model reads all the mail again, the first time; what each model read stays, so going back is immediate. Tags and notes do not change. </source>
+      </segment>
+    </unit>
+    <unit id="semantic.model-large">
+      <segment>
+        <source>qwen3-embedding:4b (slower, maybe more precise)</source>
+      </segment>
+    </unit>
+    <unit id="semantic.model-small">
+      <segment>
+        <source>qwen3-embedding:0.6b (faster)</source>
+      </segment>
+    </unit>
+    <unit id="semantic.not-running">
+      <segment>
+        <source>Ollama does not answer</source>
+      </segment>
+    </unit>
+    <unit id="semantic.not-running-help">
+      <segment>
+        <source> Start Ollama, the app or <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">ollama serve</pc> in the Terminal, then try again. If you do not have it, it can be downloaded from ollama.com. </source>
+      </segment>
+    </unit>
+    <unit id="semantic.pause">
+      <segment>
+        <source> Pause </source>
+      </segment>
+    </unit>
+    <unit id="semantic.paused">
+      <segment>
+        <source>Paused. The graph shows what is read so far.</source>
+      </segment>
+    </unit>
+    <unit id="semantic.reading">
+      <segment>
+        <source>Read <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ status.total | number }}"/> messages</source>
+      </segment>
+    </unit>
+    <unit id="semantic.ready">
+      <segment>
+        <source>Ready: <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> messages read</source>
+      </segment>
+    </unit>
+    <unit id="semantic.ready-help">
+      <segment>
+        <source> The new mail is read after each sync. Newsletters, quoted mail and signatures are left out. </source>
+      </segment>
+    </unit>
+    <unit id="semantic.resume">
+      <segment>
+        <source> Go on </source>
+      </segment>
+    </unit>
+    <unit id="semantic.retry">
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="semantic.title">
+      <segment>
+        <source>Search by meaning</source>
+      </segment>
+    </unit>
+    <unit id="semantic.to-messages">
+      <segment>
+        <source>See a topic as a graph in Messages</source>
       </segment>
     </unit>
     <unit id="shell.accounts">
@@ -774,6 +969,61 @@
     <unit id="tags.title">
       <segment>
         <source>Tags</source>
+      </segment>
+    </unit>
+    <unit id="topic-graph.legend">
+      <segment>
+        <source> Each circle is a conversation: the more messages, the larger; the colour is its first tag. Lines join similar conversations, thicker when they are closer. Point at a circle to see its name. </source>
+      </segment>
+    </unit>
+    <unit id="topic-graph.messages">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+      </segment>
+    </unit>
+    <unit id="topic-links.linked">
+      <segment>
+        <source>Linked to</source>
+      </segment>
+    </unit>
+    <unit id="topic-links.more-people">
+      <segment>
+        <source>and <ph id="0" equiv="INTERPOLATION" disp="{{ node.people.length - 3 }}"/> more</source>
+      </segment>
+    </unit>
+    <unit id="topic-links.none">
+      <segment>
+        <source>No similar conversation among these.</source>
+      </segment>
+    </unit>
+    <unit id="topic-links.open">
+      <segment>
+        <source> Open the conversation </source>
+      </segment>
+    </unit>
+    <unit id="topic-links.score">
+      <segment>
+        <source> Close to the topic: <ph id="0" equiv="INTERPOLATION" disp="{{ node.score * 100 | number: &apos;1.0-0&apos; }}"/>% </source>
+      </segment>
+    </unit>
+    <unit id="topic-links.shared">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 person in common} other {<ph id="0" equiv="INTERPOLATION"/> people in common}}</source>
+      </segment>
+    </unit>
+    <unit id="topic-links.similar">
+      <segment>
+        <source>Similar at <ph id="0" equiv="INTERPOLATION" disp="{{ link.similarity * 100 | number: &apos;1.0-0&apos; }}"/>%</source>
+      </segment>
+    </unit>
+    <unit id="topic-links.untitled">
+      <segment>
+        <source>(no subject)</source>
+      </segment>
+    </unit>
+    <unit id="topic-timeline.title">
+      <segment>
+        <source>The same conversations, by date</source>
       </segment>
     </unit>
     <unit id="waiting-list.days">

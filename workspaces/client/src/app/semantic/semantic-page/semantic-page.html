@@ -1,0 +1,129 @@
+<h1 i18n="@@semantic.title">Search by meaning</h1>
+<p i18n="@@semantic.intro">
+  Finds the mail of a topic even when it uses other words, and shows it as a graph in Messages. A
+  model reads the texts on this computer, with Ollama: nothing goes to the internet.
+</p>
+@if (error(); as code) {
+  <app-command-error [code]="code" />
+}
+@if (status.error(); as failure) {
+  <app-command-error [code]="codeOf(failure)" />
+} @else if (shown(); as status) {
+  <label class="switch">
+    <input
+      tuiCheckbox
+      type="checkbox"
+      [ngModel]="status.enabled"
+      (ngModelChange)="turn($event, status)"
+    />
+    <ng-container i18n="@@semantic.enable">Turn on the search by meaning</ng-container>
+  </label>
+  @switch (status.state) {
+    @case ('not-running') {
+      <div class="box warning" role="status">
+        <strong i18n="@@semantic.not-running">Ollama does not answer</strong>
+        <p i18n="@@semantic.not-running-help">
+          Start Ollama, the app or <code>ollama serve</code> in the Terminal, then try again. If you
+          do not have it, it can be downloaded from ollama.com.
+        </p>
+      </div>
+    }
+    @case ('missing-model') {
+      <div class="box warning" role="status">
+        <strong i18n="@@semantic.missing-model"
+          >Ollama does not have the model {{ status.model }}</strong
+        >
+        <p i18n="@@semantic.missing-model-help">
+          Download it once with this command in the Terminal, then try again:
+        </p>
+        <code class="command">{{ 'ollama pull ' + status.model }}</code>
+      </div>
+    }
+    @case ('ready') {
+      <div class="box ready" role="status">
+        <strong i18n="@@semantic.ready">Ready: {{ status.done | number }} messages read</strong>
+        <p i18n="@@semantic.ready-help">
+          The new mail is read after each sync. Newsletters, quoted mail and signatures are left
+          out.
+        </p>
+        <a tuiLink routerLink="/messages" i18n="@@semantic.to-messages"
+          >See a topic as a graph in Messages</a
+        >
+      </div>
+    }
+    @case ('off') {}
+    @default {
+      <div class="box" role="status">
+        <strong i18n="@@semantic.reading"
+          >Read {{ status.done | number }} of {{ status.total | number }} messages</strong
+        >
+        <progress [value]="share()" max="1"></progress>
+        @if (status.state === 'paused') {
+          <p i18n="@@semantic.paused">Paused. The graph shows what is read so far.</p>
+          <button
+            tuiButton
+            type="button"
+            size="s"
+            appearance="secondary"
+            (click)="pause(false)"
+            i18n="@@semantic.resume"
+          >
+            Go on
+          </button>
+        } @else {
+          <p>
+            @if (minutesLeft(); as minutes) {
+              <ng-container i18n="@@semantic.left"
+                >About
+                {minutes, plural, =1 {1 minute} other {{{ minutes }} minutes}} left.</ng-container
+              >{{ ' ' }}
+            }
+            <ng-container i18n="@@semantic.meanwhile"
+              >You can use the app meanwhile; if you close it, the reading goes on from
+              here.</ng-container
+            >
+          </p>
+          @if (status.state === 'failed') {
+            <p i18n="@@semantic.failed">The reading stopped. It starts again with the next sync.</p>
+          }
+          <button
+            tuiButton
+            type="button"
+            size="s"
+            appearance="secondary"
+            (click)="pause(true)"
+            i18n="@@semantic.pause"
+          >
+            Pause
+          </button>
+        }
+      </div>
+    }
+  }
+  @if (status.state === 'not-running' || status.state === 'missing-model') {
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="secondary"
+      class="retry"
+      (click)="retry(status)"
+      i18n="@@semantic.retry"
+    >
+      Try again
+    </button>
+  }
+  <app-choice-select
+    class="model"
+    [choices]="models"
+    [selected]="status.model"
+    (chosen)="use($event, status)"
+    ><ng-container i18n="@@semantic.model">Model</ng-container></app-choice-select
+  >
+  <p class="detail" i18n="@@semantic.model-help">
+    Another model reads all the mail again, the first time; what each model read stays, so going
+    back is immediate. Tags and notes do not change.
+  </p>
+} @else {
+  <tui-loader />
+}

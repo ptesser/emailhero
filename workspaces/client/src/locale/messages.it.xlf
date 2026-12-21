@@ -48,6 +48,24 @@
         <target>Impossibile raggiungere Google. Controlla la connessione e riprova.</target>
       </segment>
     </unit>
+    <unit id="command-error.ollama">
+      <segment state="translated">
+        <source>Ollama could not read the text. Try again in a moment.</source>
+        <target>Ollama non è riuscito a leggere il testo. Riprova tra poco.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.ollama-model-missing">
+      <segment state="translated">
+        <source>Ollama does not have the model of the search by meaning. Download it as the page of the search by meaning says.</source>
+        <target>In Ollama manca il modello della ricerca per significato. Scaricalo come indica la pagina della ricerca per significato.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.ollama-not-running">
+      <segment state="translated">
+        <source>Ollama does not answer on this computer. Start it and try again.</source>
+        <target>Ollama non risponde su questo computer. Avvialo e riprova.</target>
+      </segment>
+    </unit>
     <unit id="command-error.rate-limited">
       <segment state="translated">
         <source>Gmail asked to slow down. The sync goes on by itself in a few minutes.</source>
@@ -208,6 +226,12 @@
       <segment state="translated">
         <source> The last message is not yours and is more than 2 days old. Newsletters and automatic mail are left out. </source>
         <target>L’ultimo messaggio non è tuo e ha più di 2 giorni. Newsletter e posta automatica sono escluse.</target>
+      </segment>
+    </unit>
+    <unit id="5301180526721312048">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {1 minute} other {<ph id="0" equiv="INTERPOLATION"/> minutes}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 minuto} other {<ph id="0" equiv="INTERPOLATION"/> minuti}}</target>
       </segment>
     </unit>
     <unit id="account-filter.all">
@@ -630,6 +654,12 @@
         <target>(nessun oggetto)</target>
       </segment>
     </unit>
+    <unit id="messages.all-links">
+      <segment state="translated">
+        <source>All links</source>
+        <target>Tutti i legami</target>
+      </segment>
+    </unit>
     <unit id="messages.back">
       <segment state="translated">
         <source> Back to the list </source>
@@ -660,6 +690,12 @@
         <target>Questo messaggio non è più qui.</target>
       </segment>
     </unit>
+    <unit id="messages.graph">
+      <segment state="translated">
+        <source>Graph</source>
+        <target>Grafo</target>
+      </segment>
+    </unit>
     <unit id="messages.grouping">
       <segment state="translated">
         <source>Group by</source>
@@ -672,6 +708,12 @@
         <target>Disposizione</target>
       </segment>
     </unit>
+    <unit id="messages.links">
+      <segment state="translated">
+        <source>Links</source>
+        <target>Legami</target>
+      </segment>
+    </unit>
     <unit id="messages.no-account">
       <segment state="translated">
         <source>Connect an account to see its mail here.</source>
@@ -682,6 +724,12 @@
       <segment state="translated">
         <source>No message matches this search.</source>
         <target>Nessun messaggio corrisponde alla ricerca.</target>
+      </segment>
+    </unit>
+    <unit id="messages.ollama-not-ready">
+      <segment state="translated">
+        <source>Ollama is not ready on this computer.</source>
+        <target>Ollama non è pronto su questo computer.</target>
       </segment>
     </unit>
     <unit id="messages.panes">
@@ -702,10 +750,34 @@
         <target>Righe estese</target>
       </segment>
     </unit>
+    <unit id="messages.semantic-help">
+      <segment state="translated">
+        <source>See what to do</source>
+        <target>Vedi cosa fare</target>
+      </segment>
+    </unit>
+    <unit id="messages.semantic-off">
+      <segment state="translated">
+        <source>The graph shows the conversations of a topic by what they mean. The search by meaning is off.</source>
+        <target>Il grafo mostra le conversazioni di un tema in base al loro significato. La ricerca per significato è spenta.</target>
+      </segment>
+    </unit>
+    <unit id="messages.semantic-on">
+      <segment state="translated">
+        <source>Turn it on</source>
+        <target>Attivala</target>
+      </segment>
+    </unit>
     <unit id="messages.single">
       <segment state="translated">
         <source>Single messages</source>
         <target>Messaggi singoli</target>
+      </segment>
+    </unit>
+    <unit id="messages.strong-links">
+      <segment state="translated">
+        <source>Strong links</source>
+        <target>Legami forti</target>
       </segment>
     </unit>
     <unit id="messages.threads">
@@ -724,6 +796,30 @@
       <segment state="translated">
         <source>Go to the accounts</source>
         <target>Vai agli account</target>
+      </segment>
+    </unit>
+    <unit id="messages.topic-hint">
+      <segment state="translated">
+        <source> Write a topic, for example “invoice of November”, to see its conversations. </source>
+        <target>Scrivi un tema, per esempio «fattura di novembre», per vederne le conversazioni.</target>
+      </segment>
+    </unit>
+    <unit id="messages.topic-none">
+      <segment state="translated">
+        <source>No conversation is close to this topic.</source>
+        <target>Nessuna conversazione è vicina a questo tema.</target>
+      </segment>
+    </unit>
+    <unit id="messages.topic-reading">
+      <segment state="translated">
+        <source>The model has read <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ status.total | number }}"/> messages so far.</source>
+        <target>Il modello ha letto <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> di <ph id="1" equiv="INTERPOLATION_1" disp="{{ status.total | number }}"/> messaggi finora.</target>
+      </segment>
+    </unit>
+    <unit id="messages.topic-total">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {1 conversation close to the topic} other {<ph id="0" equiv="INTERPOLATION"/> conversations close to the topic}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 conversazione vicina al tema} other {<ph id="0" equiv="INTERPOLATION"/> conversazioni vicine al tema}}</target>
       </segment>
     </unit>
     <unit id="messages.total">
@@ -754,6 +850,144 @@
       <segment state="translated">
         <source>Sent</source>
         <target>Inviati</target>
+      </segment>
+    </unit>
+    <unit id="semantic.enable">
+      <segment state="translated">
+        <source>Turn on the search by meaning</source>
+        <target>Attiva la ricerca per significato</target>
+      </segment>
+    </unit>
+    <unit id="semantic.failed">
+      <segment state="translated">
+        <source>The reading stopped. It starts again with the next sync.</source>
+        <target>La lettura si è fermata. Riparte con la prossima sincronizzazione.</target>
+      </segment>
+    </unit>
+    <unit id="semantic.intro">
+      <segment state="translated">
+        <source> Finds the mail of a topic even when it uses other words, and shows it as a graph in Messages. A model reads the texts on this computer, with Ollama: nothing goes to the internet. </source>
+        <target>Trova la posta di un tema anche quando usa altre parole, e la mostra come grafo in Messaggi. Un modello legge i testi su questo computer, con Ollama: niente va su internet.</target>
+      </segment>
+    </unit>
+    <unit id="semantic.left">
+      <segment state="translated">
+        <source>About <ph id="0" equiv="ICU" disp="{minutes, plural, =1 {1 minute} other {{{ minutes }} minutes}}"/> left.</source>
+        <target>Ancora circa <ph id="0" equiv="ICU" disp="{minutes, plural, =1 {1 minute} other {{{ minutes }} minutes}}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="semantic.meanwhile">
+      <segment state="translated">
+        <source>You can use the app meanwhile; if you close it, the reading goes on from here.</source>
+        <target>Intanto puoi usare l’app; se la chiudi, la lettura riprende da qui.</target>
+      </segment>
+    </unit>
+    <unit id="semantic.missing-model">
+      <segment state="translated">
+        <source>Ollama does not have the model <ph id="0" equiv="INTERPOLATION" disp="{{ status.model }}"/></source>
+        <target>In Ollama manca il modello <ph id="0" equiv="INTERPOLATION" disp="{{ status.model }}"/></target>
+      </segment>
+    </unit>
+    <unit id="semantic.missing-model-help">
+      <segment state="translated">
+        <source> Download it once with this command in the Terminal, then try again: </source>
+        <target>Scaricalo una volta con questo comando nel Terminale, poi riprova:</target>
+      </segment>
+    </unit>
+    <unit id="semantic.model">
+      <segment state="translated">
+        <source>Model</source>
+        <target>Modello</target>
+      </segment>
+    </unit>
+    <unit id="semantic.model-default">
+      <segment state="translated">
+        <source>bge-m3 (recommended)</source>
+        <target>bge-m3 (consigliato)</target>
+      </segment>
+    </unit>
+    <unit id="semantic.model-help">
+      <segment state="translated">
+        <source> Another model reads all the mail again, the first time; what each model read stays, so going back is immediate. Tags and notes do not change. </source>
+        <target>Con un altro modello tutta la posta va riletta, la prima volta; quello che ogni modello ha letto resta, quindi tornare indietro è immediato. Tag e note non cambiano.</target>
+      </segment>
+    </unit>
+    <unit id="semantic.model-large">
+      <segment state="translated">
+        <source>qwen3-embedding:4b (slower, maybe more precise)</source>
+        <target>qwen3-embedding:4b (più lento, forse più preciso)</target>
+      </segment>
+    </unit>
+    <unit id="semantic.model-small">
+      <segment state="translated">
+        <source>qwen3-embedding:0.6b (faster)</source>
+        <target>qwen3-embedding:0.6b (più veloce)</target>
+      </segment>
+    </unit>
+    <unit id="semantic.not-running">
+      <segment state="translated">
+        <source>Ollama does not answer</source>
+        <target>Ollama non risponde</target>
+      </segment>
+    </unit>
+    <unit id="semantic.not-running-help">
+      <segment state="translated">
+        <source> Start Ollama, the app or <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">ollama serve</pc> in the Terminal, then try again. If you do not have it, it can be downloaded from ollama.com. </source>
+        <target>Avvia Ollama, l’app oppure <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">ollama serve</pc> nel Terminale, poi riprova. Se non ce l’hai, si scarica da ollama.com.</target>
+      </segment>
+    </unit>
+    <unit id="semantic.pause">
+      <segment state="translated">
+        <source> Pause </source>
+        <target>Metti in pausa</target>
+      </segment>
+    </unit>
+    <unit id="semantic.paused">
+      <segment state="translated">
+        <source>Paused. The graph shows what is read so far.</source>
+        <target>In pausa. Il grafo mostra quello che è stato letto finora.</target>
+      </segment>
+    </unit>
+    <unit id="semantic.reading">
+      <segment state="translated">
+        <source>Read <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ status.total | number }}"/> messages</source>
+        <target>Letti <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> di <ph id="1" equiv="INTERPOLATION_1" disp="{{ status.total | number }}"/> messaggi</target>
+      </segment>
+    </unit>
+    <unit id="semantic.ready">
+      <segment state="translated">
+        <source>Ready: <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> messages read</source>
+        <target>Pronta: <ph id="0" equiv="INTERPOLATION" disp="{{ status.done | number }}"/> messaggi letti</target>
+      </segment>
+    </unit>
+    <unit id="semantic.ready-help">
+      <segment state="translated">
+        <source> The new mail is read after each sync. Newsletters, quoted mail and signatures are left out. </source>
+        <target>La posta nuova viene letta dopo ogni sincronizzazione. Newsletter, parti citate e firme restano fuori.</target>
+      </segment>
+    </unit>
+    <unit id="semantic.resume">
+      <segment state="translated">
+        <source> Go on </source>
+        <target>Continua</target>
+      </segment>
+    </unit>
+    <unit id="semantic.retry">
+      <segment state="translated">
+        <source> Try again </source>
+        <target>Riprova</target>
+      </segment>
+    </unit>
+    <unit id="semantic.title">
+      <segment state="translated">
+        <source>Search by meaning</source>
+        <target>Ricerca per significato</target>
+      </segment>
+    </unit>
+    <unit id="semantic.to-messages">
+      <segment state="translated">
+        <source>See a topic as a graph in Messages</source>
+        <target>Vedi un tema come grafo in Messaggi</target>
       </segment>
     </unit>
     <unit id="shell.accounts">
@@ -928,6 +1162,72 @@
       <segment state="translated">
         <source>Tags</source>
         <target>Tag</target>
+      </segment>
+    </unit>
+    <unit id="topic-graph.legend">
+      <segment state="translated">
+        <source> Each circle is a conversation: the more messages, the larger; the colour is its first tag. Lines join similar conversations, thicker when they are closer. Point at a circle to see its name. </source>
+        <target>Ogni cerchio è una conversazione: più messaggi ha, più è grande; il colore è il suo primo tag. Le linee uniscono conversazioni simili, più spesse quando lo sono di più. Passa su un cerchio per vederne il nome.</target>
+      </segment>
+    </unit>
+    <unit id="topic-graph.messages">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 messaggio} other {<ph id="0" equiv="INTERPOLATION"/> messaggi}}</target>
+      </segment>
+    </unit>
+    <unit id="topic-links.linked">
+      <segment state="translated">
+        <source>Linked to</source>
+        <target>Legata a</target>
+      </segment>
+    </unit>
+    <unit id="topic-links.more-people">
+      <segment state="translated">
+        <source>and <ph id="0" equiv="INTERPOLATION" disp="{{ node.people.length - 3 }}"/> more</source>
+        <target>e altri <ph id="0" equiv="INTERPOLATION" disp="{{ node.people.length - 3 }}"/></target>
+      </segment>
+    </unit>
+    <unit id="topic-links.none">
+      <segment state="translated">
+        <source>No similar conversation among these.</source>
+        <target>Nessuna conversazione simile tra queste.</target>
+      </segment>
+    </unit>
+    <unit id="topic-links.open">
+      <segment state="translated">
+        <source> Open the conversation </source>
+        <target>Apri la conversazione</target>
+      </segment>
+    </unit>
+    <unit id="topic-links.score">
+      <segment state="translated">
+        <source> Close to the topic: <ph id="0" equiv="INTERPOLATION" disp="{{ node.score * 100 | number: &apos;1.0-0&apos; }}"/>% </source>
+        <target>Vicina al tema: <ph id="0" equiv="INTERPOLATION" disp="{{ node.score * 100 | number: &apos;1.0-0&apos; }}"/>%</target>
+      </segment>
+    </unit>
+    <unit id="topic-links.shared">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {1 person in common} other {<ph id="0" equiv="INTERPOLATION"/> people in common}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 persona in comune} other {<ph id="0" equiv="INTERPOLATION"/> persone in comune}}</target>
+      </segment>
+    </unit>
+    <unit id="topic-links.similar">
+      <segment state="translated">
+        <source>Similar at <ph id="0" equiv="INTERPOLATION" disp="{{ link.similarity * 100 | number: &apos;1.0-0&apos; }}"/>%</source>
+        <target>Simile al <ph id="0" equiv="INTERPOLATION" disp="{{ link.similarity * 100 | number: &apos;1.0-0&apos; }}"/>%</target>
+      </segment>
+    </unit>
+    <unit id="topic-links.untitled">
+      <segment state="translated">
+        <source>(no subject)</source>
+        <target>(nessun oggetto)</target>
+      </segment>
+    </unit>
+    <unit id="topic-timeline.title">
+      <segment state="translated">
+        <source>The same conversations, by date</source>
+        <target>Le stesse conversazioni, in ordine di data</target>
       </segment>
     </unit>
     <unit id="waiting-list.days">

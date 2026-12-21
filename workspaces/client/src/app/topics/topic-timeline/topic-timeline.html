@@ -1,0 +1,25 @@
+<h2 i18n="@@topic-timeline.title">The same conversations, by date</h2>
+<ul>
+  @for (row of rows(); track row.node.messageId) {
+    <li>
+      <button
+        type="button"
+        [attr.aria-current]="row.index === selected() ? 'true' : null"
+        (click)="picked.emit(row.index)"
+      >
+        <time class="detail">{{ row.node.lastAt | date: 'd MMM y' }}</time>
+        <span class="subject">
+          @if (row.node.subject) {
+            {{ row.node.subject }}
+          } @else {
+            <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
+          }
+        </span>
+        <span class="detail people">{{ row.node.people.slice(0, 2).join(', ') }}</span>
+        @if (row.node.tag; as tag) {
+          <app-tag-label [tag]="tag" />
+        }
+      </button>
+    </li>
+  }
+</ul>

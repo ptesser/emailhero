@@ -1,0 +1,48 @@
+<div class="plot">
+  <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+    @for (line of lines(); track $index) {
+      <line
+        [attr.x1]="line.x1"
+        [attr.y1]="line.y1"
+        [attr.x2]="line.x2"
+        [attr.y2]="line.y2"
+        [attr.stroke-width]="line.width"
+        [class.near]="line.near"
+        vector-effect="non-scaling-stroke"
+      />
+    }
+  </svg>
+  @for (point of points(); track point.node.messageId) {
+    <button
+      type="button"
+      [style.left]="'clamp(5rem, ' + point.x + '%, calc(100% - 5rem))'"
+      [style.top]="'clamp(1.5rem, ' + point.y + '%, calc(100% - 2.5rem))'"
+      [class.faded]="point.faded"
+      [class.unnamed]="!point.named"
+      [attr.aria-pressed]="$index === selected()"
+      (click)="picked.emit($index)"
+    >
+      <span
+        class="dot"
+        [style.inline-size.px]="point.size"
+        [style.block-size.px]="point.size"
+        [style.background]="point.color"
+      ></span>
+      <span class="name">
+        @if (point.node.subject) {
+          {{ point.node.subject }}
+        } @else {
+          <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
+        }
+      </span>
+      <span class="hidden" i18n="@@topic-graph.messages">{point.node.messages, plural,
+        =1 {1 message}
+        other {{{ point.node.messages | number }} messages}
+      }</span>
+    </button>
+  }
+</div>
+<p i18n="@@topic-graph.legend">
+  Each circle is a conversation: the more messages, the larger; the colour is its first tag. Lines
+  join similar conversations, thicker when they are closer. Point at a circle to see its name.
+</p>

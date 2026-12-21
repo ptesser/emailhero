@@ -1,0 +1,63 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--tui-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button:hover,
+[aria-current='true'] {
+  background: var(--tui-background-neutral-1);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+}
+
+time {
+  inline-size: 6.5rem;
+}
+
+.subject {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.people {
+  flex: 0 1 14rem;
+}
+
+.detail {
+  color: var(--tui-text-secondary);
+  font-size: 0.8125rem;
+}

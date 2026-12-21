@@ -13,7 +13,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TuiButton, TuiLink, TuiLoader } from '@taiga-ui/core';
 import { debounceTime } from 'rxjs';
-import { Desktop, errorCode, FoundThreads } from '../../core/desktop';
+import { Desktop, errorCode, FoundThreads, Topic } from '../../core/desktop';
 import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
 import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
 import { CommandError } from '../../shared/command-error/command-error';
@@ -21,6 +21,9 @@ import { AccountFilter } from '../account-filter/account-filter';
 import { MessageList } from '../message-list/message-list';
 import { MessageSearch } from '../message-search/message-search';
 import { MessageView } from '../message-view/message-view';
+import { TopicGraph } from '../../topics/topic-graph/topic-graph';
+import { TopicLinks } from '../../topics/topic-links/topic-links';
+import { TopicTimeline } from '../../topics/topic-timeline/topic-timeline';
 import { TagFilter } from '../tag-filter/tag-filter';
 
 const pageSize = 50;
@@ -52,6 +55,9 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
     MessageView,
     RouterLink,
     TagFilter,
+    TopicGraph,
+    TopicLinks,
+    TopicTimeline,
     TuiButton,
     TuiLink,
     TuiLoader,
@@ -67,6 +73,11 @@ export class MessagesPage {
   protected readonly layouts: readonly Choice<Layout>[] = [
     { value: 'panes', name: $localize`:@@messages.panes:Panes` },
     { value: 'rows', name: $localize`:@@messages.rows:Extended rows` },
+    { value: 'graph', name: $localize`:@@messages.graph:Graph` },
+  ];
+  protected readonly linkChoices: readonly Choice<boolean>[] = [
+    { value: true, name: $localize`:@@messages.strong-links:Strong links` },
+    { value: false, name: $localize`:@@messages.all-links:All links` },
   ];
   protected readonly groupings: readonly Choice<Grouping>[] = [
     { value: 'messages', name: $localize`:@@messages.single:Single messages` },
@@ -109,14 +120,19 @@ export class MessagesPage {
     computation: (stamp, previous) => stamp ?? previous?.value ?? '',
   });
 
+  protected readonly graphShown = computed(() => this.view.layout() === 'graph');
+
   protected readonly search = resource({
-    params: () => ({
-      query: this.settledQuery(),
-      accountId: this.accountId(),
-      limit: this.limit(),
-      grouping: this.view.grouping(),
-      stamp: this.mailStamp(),
-    }),
+    params: () =>
+      this.graphShown()
+        ? undefined
+        : {
+            query: this.settledQuery(),
+            accountId: this.accountId(),
+            limit: this.limit(),
+            grouping: this.view.grouping(),
+            stamp: this.mailStamp(),
+          },
     loader: ({ params }) => this.find(params),
   });
   /** The last result stays until the next one is here, so that the list does not flash. */
@@ -124,6 +140,39 @@ export class MessagesPage {
     source: () => (this.search.hasValue() ? this.search.value() : undefined),
     computation: (found, previous) => found ?? previous?.value,
   });
+  protected readonly semantic = resource({
+    params: () => (this.graphShown() ? {} : undefined),
+    loader: () => this.desktop.semanticStatus(),
+  });
+  /** Changes as the model reads more mail. */
+  private readonly readStamp = linkedSignal<number | undefined, number>({
+    source: () => (this.semantic.hasValue() ? this.semantic.value().done : undefined),
+    computation: (done, previous) => done ?? previous?.value ?? 0,
+  });
+  protected readonly topic = resource({
+    params: () =>
+      this.graphShown() &&
+      this.semantic.hasValue() &&
+      this.semantic.value().enabled &&
+      this.settledQuery().trim()
+        ? { query: this.settledQuery(), accountId: this.accountId(), stamp: this.readStamp() }
+        : undefined,
+    loader: ({ params }) => this.desktop.findTopic(params.query, params.accountId),
+  });
+  protected readonly foundTopic = linkedSignal<Topic | undefined, Topic | undefined>({
+    source: () => (this.topic.hasValue() ? this.topic.value() : undefined),
+    computation: (topic, previous) => topic ?? previous?.value,
+  });
+  protected readonly strongOnly = signal(true);
+  protected readonly topicEdges = computed(() =>
+    (this.foundTopic()?.edges ?? []).filter((edge) => edge.strong || !this.strongOnly()),
+  );
+  /** By position in the graph; the closest to the topic at first. */
+  protected readonly conversation = linkedSignal({
+    source: () => this.foundTopic(),
+    computation: () => 0,
+  });
+
   protected readonly message = resource({
     params: () => this.selected() ?? undefined,
     loader: ({ params }) => this.desktop.readMessage(params),
@@ -140,7 +189,10 @@ export class MessagesPage {
   );
 
   constructor() {
-    const timer = setInterval(() => this.syncs.reload(), refreshEvery);
+    const timer = setInterval(() => {
+      this.syncs.reload();
+      if (this.graphShown()) this.semantic.reload();
+    }, refreshEvery);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 

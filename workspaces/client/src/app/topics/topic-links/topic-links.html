@@ -1,0 +1,65 @@
+@if (node(); as node) {
+  <h2>
+    @if (node.subject) {
+      {{ node.subject }}
+    } @else {
+      <ng-container i18n="@@message.no-subject">(no subject)</ng-container>
+    }
+  </h2>
+  <p class="detail">
+    {{ node.people.slice(0, 3).join(', ') }}
+    @if (node.people.length > 3) {
+      <ng-container i18n="@@topic-links.more-people"
+        >and {{ node.people.length - 3 }} more</ng-container
+      >
+    }
+    ·
+    <ng-container i18n="@@topic-graph.messages">{node.messages, plural,
+      =1 {1 message}
+      other {{{ node.messages | number }} messages}
+    }</ng-container>
+    · {{ node.firstAt | date: 'd MMM' }} – {{ node.lastAt | date: 'd MMM y' }}
+  </p>
+  <p class="detail" i18n="@@topic-links.score">
+    Close to the topic: {{ node.score * 100 | number: '1.0-0' }}%
+  </p>
+  <button
+    tuiButton
+    type="button"
+    size="s"
+    (click)="opened.emit(node.messageId)"
+    i18n="@@topic-links.open"
+  >
+    Open the conversation
+  </button>
+  <h3 i18n="@@topic-links.linked">Linked to</h3>
+  <ul>
+    @for (link of links(); track link.other) {
+      <li>
+        <button type="button" class="link" (click)="picked.emit(link.other)">
+          <span>
+            @if (link.node.subject) {
+              {{ link.node.subject }}
+            } @else {
+              <ng-container i18n="@@topic-links.untitled">(no subject)</ng-container>
+            }
+          </span>
+          <span class="detail">
+            <ng-container i18n="@@topic-links.similar"
+              >Similar at {{ link.similarity * 100 | number: '1.0-0' }}%</ng-container
+            >
+            @if (link.sharedPeople) {
+              ·
+              <ng-container i18n="@@topic-links.shared">{link.sharedPeople, plural,
+                =1 {1 person in common}
+                other {{{ link.sharedPeople }} people in common}
+              }</ng-container>
+            }
+          </span>
+        </button>
+      </li>
+    } @empty {
+      <li class="detail" i18n="@@topic-links.none">No similar conversation among these.</li>
+    }
+  </ul>
+}

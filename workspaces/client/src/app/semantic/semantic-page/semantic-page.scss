@@ -1,0 +1,58 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-inline-size: 40rem;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-background-neutral-1);
+}
+
+.warning {
+  background: var(--tui-status-warning-pale);
+}
+
+.ready {
+  background: var(--tui-status-positive-pale);
+}
+
+progress {
+  inline-size: 100%;
+  accent-color: var(--tui-background-accent-1);
+}
+
+.command {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-s);
+  background: var(--tui-background-base);
+  user-select: all;
+}
+
+.retry {
+  align-self: flex-start;
+}
+
+.detail {
+  color: var(--tui-text-secondary);
+  font-size: 0.8125rem;
+}

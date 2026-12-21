@@ -150,6 +150,48 @@ export interface Dashboard {
   tags: { tag: TagLabel; messages: number }[];
 }
 
+/** A conversation about a topic. */
+export interface TopicNode {
+  /** The last message. */
+  messageId: number;
+  subject: string;
+  /** Who wrote or got its messages, the user left out. */
+  people: string[];
+  messages: number;
+  firstAt: number;
+  lastAt: number;
+  /** How close it is to the topic, from 0 to 1. */
+  score: number;
+  tag: TagLabel | null;
+}
+
+/** Two similar conversations, by their position among the nodes. */
+export interface TopicEdge {
+  from: number;
+  to: number;
+  similarity: number;
+  strong: boolean;
+  sharedPeople: number;
+}
+
+/** The conversations closest to a topic first. */
+export interface Topic {
+  nodes: TopicNode[];
+  edges: TopicEdge[];
+}
+
+export type SemanticState =
+  'off' | 'not-running' | 'missing-model' | 'waiting' | 'working' | 'paused' | 'ready' | 'failed';
+
+export interface SemanticStatus {
+  enabled: boolean;
+  model: string;
+  state: SemanticState;
+  /** Messages the model has read, of those it has to. */
+  done: number;
+  total: number;
+}
+
 /** The commands of src-tauri. */
 @Injectable({ providedIn: 'root' })
 export class Desktop {
@@ -187,6 +229,23 @@ export class Desktop {
 
   removeAccount(id: number, erase: boolean): Promise<void> {
     return invoke('remove_account', { id, erase });
+  }
+
+  semanticStatus(): Promise<SemanticStatus> {
+    return invoke('semantic_status');
+  }
+
+  setSemantic(enabled: boolean, model: string): Promise<void> {
+    return invoke('set_semantic', { enabled, model });
+  }
+
+  pauseIndex(paused: boolean): Promise<void> {
+    return invoke('pause_index', { paused });
+  }
+
+  /** The conversations about a topic, by what they mean. */
+  findTopic(query: string, accountId: number | null): Promise<Topic> {
+    return invoke('find_topic', { query, accountId });
   }
 
   syncStatus(): Promise<AccountSync[]> {

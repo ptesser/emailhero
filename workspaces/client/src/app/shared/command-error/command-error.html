@@ -52,6 +52,22 @@
         access.</ng-container
       >
     }
+    @case ('ollama-not-running') {
+      <ng-container i18n="@@command-error.ollama-not-running"
+        >Ollama does not answer on this computer. Start it and try again.</ng-container
+      >
+    }
+    @case ('ollama-model-missing') {
+      <ng-container i18n="@@command-error.ollama-model-missing"
+        >Ollama does not have the model of the search by meaning. Download it as the page of the
+        search by meaning says.</ng-container
+      >
+    }
+    @case ('ollama') {
+      <ng-container i18n="@@command-error.ollama"
+        >Ollama could not read the text. Try again in a moment.</ng-container
+      >
+    }
     @case ('storage') {
       <ng-container i18n="@@command-error.storage"
         >The local data could not be read or written.</ng-container
