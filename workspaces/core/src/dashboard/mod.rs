@@ -1,7 +1,5 @@
 //! Figures on the downloaded mail.
 
-mod question;
-
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, params};
@@ -9,10 +7,10 @@ use serde::Serialize;
 
 use crate::{
     annotations::TagLabel,
+    mail_text::{AUTOMATIC_LABELS, asks, is_machine},
     messages::{SOURCE, THREAD},
     storage::Database,
 };
-use question::asks;
 
 const DAY: i64 = 24 * 60 * 60 * 1000;
 /// A reply is not late before this.
@@ -272,10 +270,10 @@ fn waiting(
         Some(label) => labelled_threads(connection, label)?,
         None => HashSet::new(),
     };
-    let mut automatic = connection.prepare(
-        "SELECT EXISTS (SELECT 1 FROM cache.message_labels WHERE message_id = ?1 AND remote_label_id
-             IN ('CATEGORY_PROMOTIONS', 'CATEGORY_SOCIAL', 'CATEGORY_UPDATES', 'CATEGORY_FORUMS'))",
-    )?;
+    let mut automatic = connection.prepare(&format!(
+        "SELECT EXISTS (SELECT 1 FROM cache.message_labels
+                        WHERE message_id = ?1 AND remote_label_id IN ({AUTOMATIC_LABELS}))"
+    ))?;
     let mut text = connection.prepare("SELECT body_text FROM cache.messages WHERE id = ?1")?;
 
     let mut last: Vec<&Message> = messages
@@ -328,15 +326,6 @@ fn labelled_threads(
         ))?
         .query_map([label], |row| Ok((row.get(0)?, row.get(1)?)))?
         .collect()
-}
-
-/// Addresses that nobody reads.
-fn is_machine(address: &str) -> bool {
-    let name = address.split('@').next().unwrap_or_default();
-    let name = name.replace(['-', '_', '.'], "");
-    ["noreply", "donotreply", "mailerdaemon"]
-        .iter()
-        .any(|machine| name.contains(machine))
 }
 
 fn waiting_thread(

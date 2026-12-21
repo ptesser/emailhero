@@ -47,7 +47,7 @@ content, metadata, attachments, or tokens leave the machine without explicit use
 
 ## Local Persistence
 
-Data lives in the OS application data directory (never inside the repository), split into two
+Data lives in the OS application data directory (never inside the repository), split into three
 SQLite databases:
 
 1. **`workspace.db`** (small, durable user state — source of truth):
@@ -58,25 +58,30 @@ SQLite databases:
 2. **`cache.db`** (large, rebuildable from providers):
    - Synced messages, headers, threads, bodies, attachment references
    - Sync cursors (`historyId`, IMAP `UIDVALIDITY`)
-   - `FTS5` full-text index and `sqlite-vec` local embeddings
+   - `FTS5` full-text index
+3. **`embeddings.db`** (large, rebuildable by the local model): what each message means to a model,
+   by the stable key of the message, so that it outlives a rebuilt `cache.db`. It can hold the vectors
+   of several models, about 140 MB each for 30,000 messages with bge-m3.
 
-`cache.db` can be deleted and rebuilt from scratch (or after switching embedding models) without
-losing anything in `workspace.db`. Queries that combine cached mail and local annotations use
+`cache.db` and `embeddings.db` can be deleted and rebuilt from scratch without losing anything in
+`workspace.db`. Queries that combine cached mail and local annotations use
 SQLite `ATTACH DATABASE`.
 
-`Database::open` in `workspaces/core/src/storage` creates or migrates both files and attaches
-`cache.db` as `cache`:
+`Database::open` in `workspaces/core/src/storage` creates or migrates the files and attaches
+`cache.db` as `cache` and `embeddings.db` as `vectors`:
 
-- **Migrations** are the numbered SQL files in `storage/workspace` and `storage/cache`, listed in
+- **Migrations** are the numbered SQL files in `storage/workspace`, `storage/cache` and
+  `storage/embeddings`, listed in
   `storage/migrations.rs` and applied by `rusqlite_migration`. A released migration never changes;
   a new one is added. Tables arrive with the feature that uses them.
-- **A cache that is damaged or written by a newer app** is deleted and created again, empty.
+- **A cache or an index that is damaged or written by a newer app** is deleted and created again,
+  empty.
 - **A workspace in the same state** is never touched: the app reports the error.
-- **Removing an account** deletes its credentials and its cached mail. Tags and notes stay, with the
+- **Removing an account** deletes its credentials, its cached mail and its vectors. Tags and notes stay, with the
   account marked as disconnected, and return when it is connected again; the user can erase them
   instead. The database itself refuses to delete an account that still has them.
-- The two files share no row ids: they join on provider, account fingerprint and remote message id.
-- With WAL, a transaction is atomic within each file, not across both.
+- The files share no row ids: they join on provider, account fingerprint and remote message id.
+- With WAL, a transaction is atomic within each file, not across them.
 
 ## Gmail Sync
 
@@ -142,7 +147,18 @@ they survive a rebuilt cache. They never leave the computer.
 - **Conversations**: the same search can return whole conversations, those with at least a message that
   matches, each with all its replies. The index `messages_by_conversation` holds the expression that
   tells them apart, so `messages.rs` has to use the same one.
-- **Semantic search (planned)**: `sqlite-vec` with local embeddings, beside the one above.
+- **Search by meaning**: `workspaces/core/src/semantic`, off until the user turns it on.
+  - **Index**: the local Ollama turns each message into a unit vector, the latest first, a batch at a
+    time, so that the work can stop and go on later; only new messages are read after that. The text
+    is the subject and what the writer wrote, without quoted mail and signature, cut at 2,000
+    characters. Drafts are left out; newsletters and mail from no-reply addresses are marked as read
+    with an empty vector, so they are never sent.
+  - **Topic**: the query is turned into a vector too. A conversation is the mean of its messages; the
+    50 closest to the query (cosine at least 0.45) are shown, each linked to its 4 closest among them
+    (at least 0.6, strong from 0.75), with the people they share. Nothing is stored: 30,000 vectors
+    are read and compared in about 50 ms. The thresholds suit bge-m3, the default model.
+  - **Ollama**: only `127.0.0.1:11434`, without proxy. The app checks that it runs and has the model,
+    and tells the user how to start it or download the model; it never installs anything.
 - **Dashboard**: `workspaces/core/src/dashboard` reads the downloaded mail of the last 3, 6 or 12
   calendar months, in the local time and without drafts. DuckDB can be added later as a read-only OLAP
   layer if message volumes warrant it.
@@ -163,6 +179,7 @@ they survive a rebuilt cache. They never leave the computer.
 
 - All AI calls go through an `AiProvider` trait.
 - **Default**: local Ollama on `127.0.0.1:11434` (chat + embeddings), keeping all data on device.
+  Embeddings use bge-m3 unless the user picks another model.
 - **Opt-in cloud providers**: external AI providers may be enabled explicitly by the user per
   provider/action, with API keys stored in the OS keychain and clear indication before sending
   content off-device.

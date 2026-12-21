@@ -2,11 +2,13 @@ use std::path::{Path, PathBuf};
 
 pub const WORKSPACE_DB_FILE: &str = "workspace.db";
 pub const CACHE_DB_FILE: &str = "cache.db";
+pub const EMBEDDINGS_DB_FILE: &str = "embeddings.db";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StorageLayout {
     pub workspace_db: PathBuf,
     pub cache_db: PathBuf,
+    pub embeddings_db: PathBuf,
 }
 
 impl StorageLayout {
@@ -15,6 +17,7 @@ impl StorageLayout {
         Self {
             workspace_db: base.join(WORKSPACE_DB_FILE),
             cache_db: base.join(CACHE_DB_FILE),
+            embeddings_db: base.join(EMBEDDINGS_DB_FILE),
         }
     }
 }
@@ -24,7 +27,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn separates_workspace_and_cache_databases() {
+    fn separates_the_databases() {
         let layout = StorageLayout::from_app_data_dir("/tmp/email-enhancer");
         assert_eq!(
             layout.workspace_db,
@@ -33,6 +36,10 @@ mod tests {
         assert_eq!(
             layout.cache_db,
             PathBuf::from("/tmp/email-enhancer/cache.db")
+        );
+        assert_eq!(
+            layout.embeddings_db,
+            PathBuf::from("/tmp/email-enhancer/embeddings.db")
         );
         assert_ne!(layout.workspace_db, layout.cache_db);
     }

@@ -1,10 +1,29 @@
-/// Whether the writer of a message asks something, leaving out the mail they reply to.
-pub fn asks(text: &str) -> bool {
+//! What a person wrote in a message, apart from what it quotes and what machines send.
+
+/// The Gmail categories of mail that nobody waits for: newsletters, notifications and the like.
+pub(crate) const AUTOMATIC_LABELS: &str =
+    "'CATEGORY_PROMOTIONS', 'CATEGORY_SOCIAL', 'CATEGORY_UPDATES', 'CATEGORY_FORUMS'";
+
+/// The lines of the writer, trimmed: without the mail they reply to and without their signature.
+pub(crate) fn own_lines(text: &str) -> impl Iterator<Item = &str> {
     text.lines()
         .map(str::trim)
         .take_while(|line| !starts_quoted_mail(line) && *line != "--")
         .filter(|line| !line.starts_with('>'))
-        .any(has_question_mark)
+}
+
+/// Whether the writer of a message asks something.
+pub(crate) fn asks(text: &str) -> bool {
+    own_lines(text).any(has_question_mark)
+}
+
+/// Addresses that nobody reads.
+pub(crate) fn is_machine(address: &str) -> bool {
+    let name = address.split('@').next().unwrap_or_default();
+    let name = name.replace(['-', '_', '.'], "");
+    ["noreply", "donotreply", "mailerdaemon"]
+        .iter()
+        .any(|machine| name.contains(machine))
 }
 
 /// The line that mail programs write above the message they quote, in English and in Italian.
@@ -27,7 +46,7 @@ fn has_question_mark(line: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::asks;
+    use super::*;
 
     #[test]
     fn finds_a_question_of_the_writer() {
@@ -55,5 +74,26 @@ mod tests {
         ] {
             assert!(!asks(text), "{text}");
         }
+    }
+
+    #[test]
+    fn keeps_the_lines_of_the_writer() {
+        let text = "Ciao Bob,\n> quoted\n  see you  \n-- \nAda\nPhone 123";
+        assert_eq!(
+            own_lines(text).collect::<Vec<_>>(),
+            ["Ciao Bob,", "see you"]
+        );
+    }
+
+    #[test]
+    fn knows_the_addresses_of_machines() {
+        for address in [
+            "no-reply@example.com",
+            "do_not_reply@x.example",
+            "MAILER-DAEMON@x",
+        ] {
+            assert!(is_machine(&address.to_lowercase()), "{address}");
+        }
+        assert!(!is_machine("noreen@example.com"));
     }
 }

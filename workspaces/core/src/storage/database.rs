@@ -5,7 +5,7 @@ use rusqlite_migration::{Error as MigrationError, MigrationDefinitionError, Migr
 use thiserror::Error;
 
 use super::StorageLayout;
-use super::migrations::{CACHE_MIGRATIONS, WORKSPACE_MIGRATIONS};
+use super::migrations::{CACHE_MIGRATIONS, EMBEDDINGS_MIGRATIONS, WORKSPACE_MIGRATIONS};
 
 #[derive(Debug, Error)]
 pub enum StorageError {
@@ -23,22 +23,28 @@ pub enum StorageError {
     Migration(MigrationError),
 }
 
-/// `workspace.db` as `main`, with `cache.db` attached as `cache`.
+/// `workspace.db` as `main`, with `cache.db` attached as `cache` and `embeddings.db` as `vectors`.
 #[derive(Debug)]
 pub struct Database {
     connection: Connection,
 }
 
 impl Database {
-    /// Creates or migrates both files. A cache that cannot be used is rebuilt empty; the workspace
-    /// holds the only copy of the user's data, so there the error is returned and the file kept.
+    /// Creates or migrates the files. A cache or an index that cannot be used is rebuilt empty; the
+    /// workspace holds the only copy of the user's data, so there the error is returned and the file
+    /// kept.
     pub fn open(layout: &StorageLayout) -> Result<Self, StorageError> {
-        for file in [&layout.workspace_db, &layout.cache_db] {
+        for file in [
+            &layout.workspace_db,
+            &layout.cache_db,
+            &layout.embeddings_db,
+        ] {
             if let Some(folder) = file.parent() {
                 create_private_dir(folder)?;
             }
         }
-        migrate_cache(&layout.cache_db)?;
+        migrate_rebuildable(&layout.cache_db, &CACHE_MIGRATIONS)?;
+        migrate_rebuildable(&layout.embeddings_db, &EMBEDDINGS_MIGRATIONS)?;
         open_migrated(&layout.workspace_db, &WORKSPACE_MIGRATIONS)?;
         Self::connect(layout)
     }
@@ -46,11 +52,15 @@ impl Database {
     /// Another connection to files that `open` prepared, for work on another thread.
     pub fn connect(layout: &StorageLayout) -> Result<Self, StorageError> {
         let connection = connect(&layout.workspace_db)?;
-        let cache = layout
-            .cache_db
-            .to_str()
-            .ok_or_else(|| StorageError::InvalidPath(layout.cache_db.clone()))?;
-        connection.execute("ATTACH DATABASE ?1 AS cache", [cache])?;
+        for (file, name) in [
+            (&layout.cache_db, "cache"),
+            (&layout.embeddings_db, "vectors"),
+        ] {
+            let path = file
+                .to_str()
+                .ok_or_else(|| StorageError::InvalidPath(file.clone()))?;
+            connection.execute(&format!("ATTACH DATABASE ?1 AS {name}"), [path])?;
+        }
         Ok(Self { connection })
     }
 
@@ -70,11 +80,11 @@ impl Database {
     }
 }
 
-fn migrate_cache(path: &Path) -> Result<(), StorageError> {
-    match open_migrated(path, &CACHE_MIGRATIONS) {
+fn migrate_rebuildable(path: &Path, migrations: &Migrations) -> Result<(), StorageError> {
+    match open_migrated(path, migrations) {
         Err(StorageError::NewerVersion(_) | StorageError::Damaged(_)) => {
             remove_database(path)?;
-            open_migrated(path, &CACHE_MIGRATIONS).map(drop)
+            open_migrated(path, migrations).map(drop)
         }
         result => result.map(drop),
     }
@@ -173,6 +183,17 @@ mod tests {
             .unwrap();
     }
 
+    fn add_vector(database: &Database) {
+        database
+            .connection()
+            .execute(
+                "INSERT INTO vectors.vectors (provider, fingerprint, remote_message_id, model, vector)
+                 VALUES ('gmail', 'acct-1', 'msg-1', 'bge-m3', x'0000803f')",
+                [],
+            )
+            .unwrap();
+    }
+
     fn search(database: &Database, words: &str) -> i64 {
         database
             .connection()
@@ -261,13 +282,31 @@ mod tests {
             let database = Database::open(&layout).unwrap();
             add_account_with_note(&database);
             add_cached_message(&database);
+            add_vector(&database);
             drop(database);
             spoil(&layout.cache_db);
 
             let database = Database::open(&layout).unwrap();
             assert_eq!(count(&database, "SELECT count(*) FROM cache.messages"), 0);
             assert_eq!(count(&database, "SELECT count(*) FROM notes"), 1);
+            assert_eq!(count(&database, "SELECT count(*) FROM vectors.vectors"), 1);
         }
+    }
+
+    #[test]
+    fn rebuilds_a_damaged_index_and_keeps_the_rest() {
+        let (_dir, layout) = layout();
+        let database = Database::open(&layout).unwrap();
+        add_account_with_note(&database);
+        add_cached_message(&database);
+        add_vector(&database);
+        drop(database);
+        fs::write(&layout.embeddings_db, "not a database".repeat(100)).unwrap();
+
+        let database = Database::open(&layout).unwrap();
+        assert_eq!(count(&database, "SELECT count(*) FROM vectors.vectors"), 0);
+        assert_eq!(count(&database, "SELECT count(*) FROM cache.messages"), 1);
+        assert_eq!(count(&database, "SELECT count(*) FROM notes"), 1);
     }
 
     #[test]

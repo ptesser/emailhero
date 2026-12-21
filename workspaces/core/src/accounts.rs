@@ -117,10 +117,12 @@ pub fn remove(
     secrets.delete(&credentials_name(&fingerprint))?;
 
     let transaction = database.write()?;
-    transaction.execute(
-        "DELETE FROM cache.accounts WHERE provider = ?1 AND fingerprint = ?2",
-        [&provider, &fingerprint],
-    )?;
+    for table in ["cache.accounts", "vectors.vectors"] {
+        transaction.execute(
+            &format!("DELETE FROM {table} WHERE provider = ?1 AND fingerprint = ?2"),
+            [&provider, &fingerprint],
+        )?;
+    }
     if local_data == LocalData::Erase {
         for table in ["notes", "message_tags"] {
             transaction.execute(
@@ -231,6 +233,15 @@ mod tests {
                     [account.id],
                 )
                 .unwrap();
+            self.database
+                .connection()
+                .execute(
+                    "INSERT INTO vectors.vectors
+                         (provider, fingerprint, remote_message_id, model, vector)
+                     SELECT provider, fingerprint, 'm1', 'bge-m3', x'' FROM accounts WHERE id = ?1",
+                    [account.id],
+                )
+                .unwrap();
         }
 
         fn remove(&mut self, account: &Account, local_data: LocalData) {
@@ -276,6 +287,7 @@ mod tests {
         assert!(!removed.connected);
         assert_eq!(fixture.count("notes"), 1);
         assert_eq!(fixture.count("cache.accounts"), 0);
+        assert_eq!(fixture.count("vectors.vectors"), 0);
         assert!(fixture.secrets.0.borrow().is_empty());
 
         let again = fixture.connect("ada@example.com");
