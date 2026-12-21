@@ -4,6 +4,7 @@ mod app_info;
 mod dashboard;
 mod data;
 mod error;
+mod export;
 mod links;
 mod messages;
 mod semantic;
@@ -19,6 +20,7 @@ use tauri::{App, Manager, WebviewWindowBuilder, webview::NewWindowResponse};
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             app.manage(Data::open(&app.path().app_data_dir()?));
             app.manage(Keychain(SystemKeychain::new(
@@ -57,6 +59,10 @@ pub fn run() {
             annotations::update_note,
             annotations::delete_note,
             dashboard::read_dashboard,
+            export::export_estimate,
+            export::export_data,
+            export::choose_import,
+            export::import_data,
             semantic::semantic_status,
             semantic::set_semantic,
             semantic::pause_index,

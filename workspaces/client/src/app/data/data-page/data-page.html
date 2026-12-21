@@ -1,0 +1,86 @@
+<h1 i18n="@@data.title">Data</h1>
+<app-choice-group
+  label="Action"
+  i18n-label="@@data.action"
+  [choices]="tabs"
+  [selected]="tab()"
+  (chosen)="show($event)"
+/>
+@if (error(); as code) {
+  <app-command-error [code]="code" />
+}
+@if (tab() === 'export') {
+  <section aria-label="Export" i18n-aria-label="@@data.export">
+    <app-export-form
+      [estimate]="estimate.hasValue() ? estimate.value() : null"
+      [busy]="busy()"
+      (exported)="exportData($event)"
+    />
+    @if (exportedTo(); as path) {
+      <p class="done" role="status" i18n="@@data.exported">Exported to {{ path }}.</p>
+    }
+  </section>
+} @else {
+  <section aria-label="Import" i18n-aria-label="@@data.import">
+    @if (file(); as chosen) {
+      <app-import-preview
+        [file]="chosen"
+        [busy]="busy()"
+        (imported)="importData(chosen, $event)"
+        (cancelled)="cancel()"
+      />
+    } @else {
+      @if (outcome(); as done) {
+        <div class="done" role="status">
+          <p i18n="@@data.imported">
+            Imported: {{ done.counts.new | number }} new,
+            {{ done.counts.conflicting | number }} already here,
+            {{ done.counts.orphaned | number }} waiting for their mail.
+          </p>
+          <p class="note" i18n="@@data.backup">The data as they were before: {{ done.backup }}</p>
+          @if (done.newAccounts.length) {
+            <p>
+              <ng-container i18n="@@data.connect-again"
+                >Connect these accounts again: {{ done.newAccounts.join(', ') }}.</ng-container
+              >
+              <a routerLink="/accounts" i18n="@@data.to-accounts">Go to the accounts</a>
+            </p>
+          }
+          @if (done.clientSettings) {
+            <p>
+              <ng-container i18n="@@data.settings-later"
+                >The settings of the file are in use once the app opens again.</ng-container
+              >
+              <button
+                tuiButton
+                type="button"
+                size="s"
+                appearance="secondary"
+                (click)="reopen()"
+                i18n="@@data.reopen"
+              >
+                Open again
+              </button>
+            </p>
+          }
+        </div>
+      }
+      <div class="choose">
+        <p i18n="@@data.choose-intro">
+          Choose a file exported by Email Enhancer. Before changing anything, the app shows what it
+          would do.
+        </p>
+        <button
+          tuiButton
+          type="button"
+          size="m"
+          [disabled]="busy()"
+          (click)="chooseFile()"
+          i18n="@@data.choose"
+        >
+          Choose the file…
+        </button>
+      </div>
+    }
+  </section>
+}

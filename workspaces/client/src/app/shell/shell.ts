@@ -57,6 +57,7 @@ export class Shell {
     { path: '/topics', icon: '@tui.waypoints', name: $localize`:@@shell.topics:Topics` },
     { path: '/tags', icon: '@tui.tag', name: $localize`:@@shell.tags:Tags` },
     { path: '/accounts', icon: '@tui.user', name: $localize`:@@shell.accounts:Accounts` },
+    { path: '/data', icon: '@tui.archive', name: $localize`:@@shell.data:Data` },
     { path: '/status', icon: '@tui.info', name: $localize`:@@shell.status:Status` },
   ];
 

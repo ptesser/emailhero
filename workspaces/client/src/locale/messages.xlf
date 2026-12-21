@@ -11,6 +11,11 @@
         <source>Your browser could not be opened.</source>
       </segment>
     </unit>
+    <unit id="command-error.damaged-export">
+      <segment>
+        <source>This file is damaged: it does not match what was exported. Nothing was imported.</source>
+      </segment>
+    </unit>
     <unit id="command-error.denied">
       <segment>
         <source>You refused the access on the Google page. No account was connected.</source>
@@ -19,6 +24,11 @@
     <unit id="command-error.expired">
       <segment>
         <source>Google ended the access to this account. Connect it again with the same address.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.file">
+      <segment>
+        <source>The file could not be read or written. Check where it is and try again.</source>
       </segment>
     </unit>
     <unit id="command-error.gone">
@@ -39,6 +49,16 @@
     <unit id="command-error.network">
       <segment>
         <source>Google could not be reached. Check your connection and try again.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.newer-export">
+      <segment>
+        <source>This file was exported by a newer version of Email Enhancer. Update the app and try again.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.not-an-export">
+      <segment>
+        <source>This file is not an export of Email Enhancer.</source>
       </segment>
     </unit>
     <unit id="command-error.ollama">
@@ -206,6 +226,81 @@
         <source> The last message is not yours and is more than 2 days old. Newsletters and automatic mail are left out. </source>
       </segment>
     </unit>
+    <unit id="data.action">
+      <segment>
+        <source>Action</source>
+      </segment>
+    </unit>
+    <unit id="data.backup">
+      <segment>
+        <source>The data as they were before: <ph id="0" equiv="INTERPOLATION" disp="{{ done.backup }}"/></source>
+      </segment>
+    </unit>
+    <unit id="data.choose">
+      <segment>
+        <source> Choose the file… </source>
+      </segment>
+    </unit>
+    <unit id="data.choose-intro">
+      <segment>
+        <source> Choose a file exported by Email Enhancer. Before changing anything, the app shows what it would do. </source>
+      </segment>
+    </unit>
+    <unit id="data.connect-again">
+      <segment>
+        <source>Connect these accounts again: <ph id="0" equiv="INTERPOLATION" disp="{{ done.newAccounts.join(&apos;, &apos;) }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="data.export">
+      <segment>
+        <source>Export</source>
+      </segment>
+    </unit>
+    <unit id="data.export-title">
+      <segment>
+        <source>Export the data of Email Enhancer</source>
+      </segment>
+    </unit>
+    <unit id="data.exported">
+      <segment>
+        <source>Exported to <ph id="0" equiv="INTERPOLATION" disp="{{ path }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="data.import">
+      <segment>
+        <source>Import</source>
+      </segment>
+    </unit>
+    <unit id="data.import-title">
+      <segment>
+        <source>Choose an export of Email Enhancer</source>
+      </segment>
+    </unit>
+    <unit id="data.imported">
+      <segment>
+        <source> Imported: <ph id="0" equiv="INTERPOLATION" disp="{{ done.counts.new | number }}"/> new, <ph id="1" equiv="INTERPOLATION_1" disp="{{ done.counts.conflicting | number }}"/> already here, <ph id="2" equiv="INTERPOLATION_2" disp="{{ done.counts.orphaned | number }}"/> waiting for their mail. </source>
+      </segment>
+    </unit>
+    <unit id="data.reopen">
+      <segment>
+        <source> Open again </source>
+      </segment>
+    </unit>
+    <unit id="data.settings-later">
+      <segment>
+        <source>The settings of the file are in use once the app opens again.</source>
+      </segment>
+    </unit>
+    <unit id="data.title">
+      <segment>
+        <source>Data</source>
+      </segment>
+    </unit>
+    <unit id="data.to-accounts">
+      <segment>
+        <source>Go to the accounts</source>
+      </segment>
+    </unit>
     <unit id="5301180526721312048">
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 minute} other {<ph id="0" equiv="INTERPOLATION"/> minutes}}</source>
@@ -356,6 +451,71 @@
         <source>More</source>
       </segment>
     </unit>
+    <unit id="export.accounts">
+      <segment>
+        <source>List of the accounts</source>
+      </segment>
+    </unit>
+    <unit id="export.accounts-note">
+      <segment>
+        <source>Only the addresses, to connect them again: not the access.</source>
+      </segment>
+    </unit>
+    <unit id="export.annotations">
+      <segment>
+        <source>Tags and notes</source>
+      </segment>
+    </unit>
+    <unit id="export.annotations-note">
+      <segment>
+        <source>With the messages they are on, found again on another computer too.</source>
+      </segment>
+    </unit>
+    <unit id="export.export">
+      <segment>
+        <source> Export… </source>
+      </segment>
+    </unit>
+    <unit id="export.intro">
+      <segment>
+        <source> A <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">.zip</pc> file with what you made in the app, to keep as a copy or to bring to another computer. </source>
+      </segment>
+    </unit>
+    <unit id="export.mail">
+      <segment>
+        <source>Copy of the downloaded mail</source>
+      </segment>
+    </unit>
+    <unit id="export.mail-note">
+      <segment>
+        <source>To keep as an archive: the file gets large. An import leaves it in the file.</source>
+      </segment>
+    </unit>
+    <unit id="export.never">
+      <segment>
+        <source> Never in the file: the access to Google, the OAuth client, and what the model of the search by meaning read, which it reads again by itself. </source>
+      </segment>
+    </unit>
+    <unit id="export.parts">
+      <segment>
+        <source>What goes in the file</source>
+      </segment>
+    </unit>
+    <unit id="export.settings">
+      <segment>
+        <source>Settings</source>
+      </segment>
+    </unit>
+    <unit id="export.settings-note">
+      <segment>
+        <source>Filters, views, the waiting label, the search by meaning, the language.</source>
+      </segment>
+    </unit>
+    <unit id="export.size">
+      <segment>
+        <source>Up to about <ph id="0" equiv="INTERPOLATION" disp="{{ size }}"/></source>
+      </segment>
+    </unit>
     <unit id="filters.all-mail">
       <segment>
         <source>All mail</source>
@@ -444,6 +604,106 @@
     <unit id="google-client.title">
       <segment>
         <source>Set up Google once</source>
+      </segment>
+    </unit>
+    <unit id="import.backup">
+      <segment>
+        <source> Before importing, the app copies the data as they are now, to go back. </source>
+      </segment>
+    </unit>
+    <unit id="import.cancel">
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="import.conflicting">
+      <segment>
+        <source>Already here</source>
+      </segment>
+    </unit>
+    <unit id="import.conflicting-note">
+      <segment>
+        <source>different from the ones here</source>
+      </segment>
+    </unit>
+    <unit id="import.exported-on">
+      <segment>
+        <source>· exported on <ph id="0" equiv="INTERPOLATION" disp="{{ preview.createdAt | date: &apos;longDate&apos; }}"/>, by version <ph id="1" equiv="INTERPOLATION_1" disp="{{ preview.appVersion }}"/> of the app.</source>
+      </segment>
+    </unit>
+    <unit id="import.import">
+      <segment>
+        <source> Import </source>
+      </segment>
+    </unit>
+    <unit id="import.keep-newest">
+      <segment>
+        <source>Keep the newest</source>
+      </segment>
+    </unit>
+    <unit id="import.keep-newest-note">
+      <segment>
+        <source>(recommended) between the one in the file and the one here.</source>
+      </segment>
+    </unit>
+    <unit id="import.mail-stays">
+      <segment>
+        <source>The copy of the mail stays in the file.</source>
+      </segment>
+    </unit>
+    <unit id="import.new">
+      <segment>
+        <source>New</source>
+      </segment>
+    </unit>
+    <unit id="import.new-accounts">
+      <segment>
+        <source> Accounts to connect again afterwards: <ph id="0" equiv="INTERPOLATION" disp="{{ preview.newAccounts.join(&apos;, &apos;) }}"/>. </source>
+      </segment>
+    </unit>
+    <unit id="import.new-note">
+      <segment>
+        <source>tags and notes that are not here</source>
+      </segment>
+    </unit>
+    <unit id="import.nothing">
+      <segment>
+        <source>Everything in the file is already here.</source>
+      </segment>
+    </unit>
+    <unit id="import.orphaned">
+      <segment>
+        <source>Without a message</source>
+      </segment>
+    </unit>
+    <unit id="import.orphaned-note">
+      <segment>
+        <source>on mail not downloaded yet: they show once it arrives</source>
+      </segment>
+    </unit>
+    <unit id="import.overwrite">
+      <segment>
+        <source>Use the one in the file</source>
+      </segment>
+    </unit>
+    <unit id="import.overwrite-note">
+      <segment>
+        <source>instead of the one here, settings included.</source>
+      </segment>
+    </unit>
+    <unit id="import.skip">
+      <segment>
+        <source>Keep the one here</source>
+      </segment>
+    </unit>
+    <unit id="import.skip-note">
+      <segment>
+        <source>and leave out the one in the file.</source>
+      </segment>
+    </unit>
+    <unit id="import.when-here">
+      <segment>
+        <source>When a tag or a note is already here</source>
       </segment>
     </unit>
     <unit id="label-nav.title">
@@ -979,6 +1239,11 @@
     <unit id="shell.dashboard">
       <segment>
         <source>Dashboard</source>
+      </segment>
+    </unit>
+    <unit id="shell.data">
+      <segment>
+        <source>Data</source>
       </segment>
     </unit>
     <unit id="shell.messages">

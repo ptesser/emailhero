@@ -1,0 +1,78 @@
+<p i18n="@@export.intro">
+  A <code>.zip</code> file with what you made in the app, to keep as a copy or to bring to another
+  computer.
+</p>
+@let chosen = choice();
+<fieldset>
+  <legend i18n="@@export.parts">What goes in the file</legend>
+  <label>
+    <input tuiCheckbox type="checkbox" [ngModel]="true" disabled />
+    <span>
+      <strong i18n="@@export.annotations">Tags and notes</strong>
+      <span class="note" i18n="@@export.annotations-note"
+        >With the messages they are on, found again on another computer too.</span
+      >
+    </span>
+  </label>
+  <label>
+    <input
+      tuiCheckbox
+      type="checkbox"
+      [ngModel]="chosen.settings"
+      (ngModelChange)="toggle('settings', $event)"
+    />
+    <span>
+      <strong i18n="@@export.settings">Settings</strong>
+      <span class="note" i18n="@@export.settings-note"
+        >Filters, views, the waiting label, the search by meaning, the language.</span
+      >
+    </span>
+  </label>
+  <label>
+    <input
+      tuiCheckbox
+      type="checkbox"
+      [ngModel]="chosen.accounts"
+      (ngModelChange)="toggle('accounts', $event)"
+    />
+    <span>
+      <strong i18n="@@export.accounts">List of the accounts</strong>
+      <span class="note" i18n="@@export.accounts-note"
+        >Only the addresses, to connect them again: not the access.</span
+      >
+    </span>
+  </label>
+  <label>
+    <input
+      tuiCheckbox
+      type="checkbox"
+      [ngModel]="chosen.mail"
+      (ngModelChange)="toggle('mail', $event)"
+    />
+    <span>
+      <strong i18n="@@export.mail">Copy of the downloaded mail</strong>
+      <span class="note" i18n="@@export.mail-note"
+        >To keep as an archive: the file gets large. An import leaves it in the file.</span
+      >
+    </span>
+  </label>
+</fieldset>
+<p class="never" i18n="@@export.never">
+  Never in the file: the access to Google, the OAuth client, and what the model of the search by
+  meaning read, which it reads again by itself.
+</p>
+<div class="actions">
+  <button
+    tuiButton
+    type="button"
+    size="m"
+    [disabled]="busy()"
+    (click)="exported.emit(chosen)"
+    i18n="@@export.export"
+  >
+    Export…
+  </button>
+  @if (size(); as size) {
+    <span class="note" i18n="@@export.size">Up to about {{ size }}</span>
+  }
+</div>

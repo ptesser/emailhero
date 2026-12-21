@@ -232,6 +232,12 @@ Two complementary mechanisms protect local user data (`workspaces/core/src/expor
      import leaves it in the file.
    - **Never** includes OAuth tokens, secrets, or rebuildable embeddings.
 
+The **Data** page (sidebar, after Accounts) exports and imports. The shell opens the system's file
+dialogs itself (`tauri-plugin-dialog`, from Rust), so the window holds no file-system permission, and
+uses a connection of its own so that a long export does not hold the one the window uses. The
+settings of the window travel as an opaque value; after an import that uses them, they apply once
+the app opens again.
+
 ### Reconciliation and Import Safety
 
 - Local records reference messages via stable keys: `(provider, account_fingerprint,

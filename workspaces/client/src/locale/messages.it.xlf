@@ -12,6 +12,12 @@
         <target>Impossibile aprire il browser.</target>
       </segment>
     </unit>
+    <unit id="command-error.damaged-export">
+      <segment state="translated">
+        <source>This file is damaged: it does not match what was exported. Nothing was imported.</source>
+        <target>Questo file è danneggiato: non corrisponde a quanto esportato. Non è stato importato nulla.</target>
+      </segment>
+    </unit>
     <unit id="command-error.denied">
       <segment state="translated">
         <source>You refused the access on the Google page. No account was connected.</source>
@@ -22,6 +28,12 @@
       <segment state="translated">
         <source>Google ended the access to this account. Connect it again with the same address.</source>
         <target>Google ha chiuso l&apos;accesso a questo account. Ricollegalo con lo stesso indirizzo.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.file">
+      <segment state="translated">
+        <source>The file could not be read or written. Check where it is and try again.</source>
+        <target>Il file non si può leggere o scrivere. Controlla dove si trova e riprova.</target>
       </segment>
     </unit>
     <unit id="command-error.gone">
@@ -46,6 +58,18 @@
       <segment state="translated">
         <source>Google could not be reached. Check your connection and try again.</source>
         <target>Impossibile raggiungere Google. Controlla la connessione e riprova.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.newer-export">
+      <segment state="translated">
+        <source>This file was exported by a newer version of Email Enhancer. Update the app and try again.</source>
+        <target>Questo file è stato esportato da una versione più recente di Email Enhancer. Aggiorna l’app e riprova.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.not-an-export">
+      <segment state="translated">
+        <source>This file is not an export of Email Enhancer.</source>
+        <target>Questo file non è un’esportazione di Email Enhancer.</target>
       </segment>
     </unit>
     <unit id="command-error.ollama">
@@ -246,6 +270,96 @@
         <target>L’ultimo messaggio non è tuo e ha più di 2 giorni. Newsletter e posta automatica sono escluse.</target>
       </segment>
     </unit>
+    <unit id="data.action">
+      <segment state="translated">
+        <source>Action</source>
+        <target>Azione</target>
+      </segment>
+    </unit>
+    <unit id="data.backup">
+      <segment state="translated">
+        <source>The data as they were before: <ph id="0" equiv="INTERPOLATION" disp="{{ done.backup }}"/></source>
+        <target>I dati com’erano prima: <ph id="0" equiv="INTERPOLATION" disp="{{ done.backup }}"/></target>
+      </segment>
+    </unit>
+    <unit id="data.choose">
+      <segment state="translated">
+        <source> Choose the file… </source>
+        <target>Scegli il file…</target>
+      </segment>
+    </unit>
+    <unit id="data.choose-intro">
+      <segment state="translated">
+        <source> Choose a file exported by Email Enhancer. Before changing anything, the app shows what it would do. </source>
+        <target>Scegli un file esportato da Email Enhancer. Prima di cambiare qualcosa, l’app ti mostra cosa farebbe.</target>
+      </segment>
+    </unit>
+    <unit id="data.connect-again">
+      <segment state="translated">
+        <source>Connect these accounts again: <ph id="0" equiv="INTERPOLATION" disp="{{ done.newAccounts.join(&apos;, &apos;) }}"/>.</source>
+        <target>Ricollega questi account: <ph id="0" equiv="INTERPOLATION" disp="{{ done.newAccounts.join(&apos;, &apos;) }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.export">
+      <segment state="translated">
+        <source>Export</source>
+        <target>Esporta</target>
+      </segment>
+    </unit>
+    <unit id="data.export-title">
+      <segment state="translated">
+        <source>Export the data of Email Enhancer</source>
+        <target>Esporta i dati di Email Enhancer</target>
+      </segment>
+    </unit>
+    <unit id="data.exported">
+      <segment state="translated">
+        <source>Exported to <ph id="0" equiv="INTERPOLATION" disp="{{ path }}"/>.</source>
+        <target>Esportato in <ph id="0" equiv="INTERPOLATION" disp="{{ path }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.import">
+      <segment state="translated">
+        <source>Import</source>
+        <target>Importa</target>
+      </segment>
+    </unit>
+    <unit id="data.import-title">
+      <segment state="translated">
+        <source>Choose an export of Email Enhancer</source>
+        <target>Scegli un’esportazione di Email Enhancer</target>
+      </segment>
+    </unit>
+    <unit id="data.imported">
+      <segment state="translated">
+        <source> Imported: <ph id="0" equiv="INTERPOLATION" disp="{{ done.counts.new | number }}"/> new, <ph id="1" equiv="INTERPOLATION_1" disp="{{ done.counts.conflicting | number }}"/> already here, <ph id="2" equiv="INTERPOLATION_2" disp="{{ done.counts.orphaned | number }}"/> waiting for their mail. </source>
+        <target>Importati: <ph id="0" equiv="INTERPOLATION" disp="{{ done.counts.new | number }}"/> nuovi, <ph id="1" equiv="INTERPOLATION_1" disp="{{ done.counts.conflicting | number }}"/> già presenti, <ph id="2" equiv="INTERPOLATION_2" disp="{{ done.counts.orphaned | number }}"/> in attesa della loro posta.</target>
+      </segment>
+    </unit>
+    <unit id="data.reopen">
+      <segment state="translated">
+        <source> Open again </source>
+        <target>Riapri</target>
+      </segment>
+    </unit>
+    <unit id="data.settings-later">
+      <segment state="translated">
+        <source>The settings of the file are in use once the app opens again.</source>
+        <target>Le impostazioni del file si usano quando l’app si riapre.</target>
+      </segment>
+    </unit>
+    <unit id="data.title">
+      <segment state="translated">
+        <source>Data</source>
+        <target>Dati</target>
+      </segment>
+    </unit>
+    <unit id="data.to-accounts">
+      <segment state="translated">
+        <source>Go to the accounts</source>
+        <target>Vai agli account</target>
+      </segment>
+    </unit>
     <unit id="5301180526721312048">
       <segment state="translated">
         <source>{VAR_PLURAL, plural, =1 {1 minute} other {<ph id="0" equiv="INTERPOLATION"/> minutes}}</source>
@@ -426,6 +540,84 @@
         <target>Più</target>
       </segment>
     </unit>
+    <unit id="export.accounts">
+      <segment state="translated">
+        <source>List of the accounts</source>
+        <target>Elenco degli account</target>
+      </segment>
+    </unit>
+    <unit id="export.accounts-note">
+      <segment state="translated">
+        <source>Only the addresses, to connect them again: not the access.</source>
+        <target>Solo gli indirizzi, per ricollegarli: non gli accessi.</target>
+      </segment>
+    </unit>
+    <unit id="export.annotations">
+      <segment state="translated">
+        <source>Tags and notes</source>
+        <target>Tag e note</target>
+      </segment>
+    </unit>
+    <unit id="export.annotations-note">
+      <segment state="translated">
+        <source>With the messages they are on, found again on another computer too.</source>
+        <target>Con i messaggi a cui sono legati, riconosciuti anche su un altro computer.</target>
+      </segment>
+    </unit>
+    <unit id="export.export">
+      <segment state="translated">
+        <source> Export… </source>
+        <target>Esporta…</target>
+      </segment>
+    </unit>
+    <unit id="export.intro">
+      <segment state="translated">
+        <source> A <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">.zip</pc> file with what you made in the app, to keep as a copy or to bring to another computer. </source>
+        <target>Un file <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">.zip</pc> con quello che hai creato nell’app, da tenere come copia o da portare su un altro computer.</target>
+      </segment>
+    </unit>
+    <unit id="export.mail">
+      <segment state="translated">
+        <source>Copy of the downloaded mail</source>
+        <target>Copia dei messaggi scaricati</target>
+      </segment>
+    </unit>
+    <unit id="export.mail-note">
+      <segment state="translated">
+        <source>To keep as an archive: the file gets large. An import leaves it in the file.</source>
+        <target>Da tenere come archivio: il file diventa grande. Un’importazione la lascia nel file.</target>
+      </segment>
+    </unit>
+    <unit id="export.never">
+      <segment state="translated">
+        <source> Never in the file: the access to Google, the OAuth client, and what the model of the search by meaning read, which it reads again by itself. </source>
+        <target>Non entrano mai nel file: gli accessi a Google, il client OAuth e quello che il modello della ricerca per significato ha letto, che rilegge da solo.</target>
+      </segment>
+    </unit>
+    <unit id="export.parts">
+      <segment state="translated">
+        <source>What goes in the file</source>
+        <target>Cosa mettere nel file</target>
+      </segment>
+    </unit>
+    <unit id="export.settings">
+      <segment state="translated">
+        <source>Settings</source>
+        <target>Impostazioni</target>
+      </segment>
+    </unit>
+    <unit id="export.settings-note">
+      <segment state="translated">
+        <source>Filters, views, the waiting label, the search by meaning, the language.</source>
+        <target>Filtri, viste, etichetta «in attesa», ricerca per significato, lingua.</target>
+      </segment>
+    </unit>
+    <unit id="export.size">
+      <segment state="translated">
+        <source>Up to about <ph id="0" equiv="INTERPOLATION" disp="{{ size }}"/></source>
+        <target>Fino a circa <ph id="0" equiv="INTERPOLATION" disp="{{ size }}"/></target>
+      </segment>
+    </unit>
     <unit id="filters.all-mail">
       <segment state="translated">
         <source>All mail</source>
@@ -532,6 +724,126 @@
       <segment state="translated">
         <source>Set up Google once</source>
         <target>Configura Google una volta sola</target>
+      </segment>
+    </unit>
+    <unit id="import.backup">
+      <segment state="translated">
+        <source> Before importing, the app copies the data as they are now, to go back. </source>
+        <target>Prima di importare, l’app copia i dati come sono adesso, per tornare indietro.</target>
+      </segment>
+    </unit>
+    <unit id="import.cancel">
+      <segment state="translated">
+        <source> Cancel </source>
+        <target>Annulla</target>
+      </segment>
+    </unit>
+    <unit id="import.conflicting">
+      <segment state="translated">
+        <source>Already here</source>
+        <target>Già presenti</target>
+      </segment>
+    </unit>
+    <unit id="import.conflicting-note">
+      <segment state="translated">
+        <source>different from the ones here</source>
+        <target>diversi da quelli di qui</target>
+      </segment>
+    </unit>
+    <unit id="import.exported-on">
+      <segment state="translated">
+        <source>· exported on <ph id="0" equiv="INTERPOLATION" disp="{{ preview.createdAt | date: &apos;longDate&apos; }}"/>, by version <ph id="1" equiv="INTERPOLATION_1" disp="{{ preview.appVersion }}"/> of the app.</source>
+        <target>· esportato il <ph id="0" equiv="INTERPOLATION" disp="{{ preview.createdAt | date: &apos;longDate&apos; }}"/>, dalla versione <ph id="1" equiv="INTERPOLATION_1" disp="{{ preview.appVersion }}"/> dell’app.</target>
+      </segment>
+    </unit>
+    <unit id="import.import">
+      <segment state="translated">
+        <source> Import </source>
+        <target>Importa</target>
+      </segment>
+    </unit>
+    <unit id="import.keep-newest">
+      <segment state="translated">
+        <source>Keep the newest</source>
+        <target>Tieni il più recente</target>
+      </segment>
+    </unit>
+    <unit id="import.keep-newest-note">
+      <segment state="translated">
+        <source>(recommended) between the one in the file and the one here.</source>
+        <target>(consigliato) tra quello del file e quello di qui.</target>
+      </segment>
+    </unit>
+    <unit id="import.mail-stays">
+      <segment state="translated">
+        <source>The copy of the mail stays in the file.</source>
+        <target>La copia della posta resta nel file.</target>
+      </segment>
+    </unit>
+    <unit id="import.new">
+      <segment state="translated">
+        <source>New</source>
+        <target>Nuovi</target>
+      </segment>
+    </unit>
+    <unit id="import.new-accounts">
+      <segment state="translated">
+        <source> Accounts to connect again afterwards: <ph id="0" equiv="INTERPOLATION" disp="{{ preview.newAccounts.join(&apos;, &apos;) }}"/>. </source>
+        <target>Account da ricollegare dopo: <ph id="0" equiv="INTERPOLATION" disp="{{ preview.newAccounts.join(&apos;, &apos;) }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="import.new-note">
+      <segment state="translated">
+        <source>tags and notes that are not here</source>
+        <target>tag e note che qui non ci sono</target>
+      </segment>
+    </unit>
+    <unit id="import.nothing">
+      <segment state="translated">
+        <source>Everything in the file is already here.</source>
+        <target>Tutto quello che c’è nel file è già qui.</target>
+      </segment>
+    </unit>
+    <unit id="import.orphaned">
+      <segment state="translated">
+        <source>Without a message</source>
+        <target>Senza messaggio</target>
+      </segment>
+    </unit>
+    <unit id="import.orphaned-note">
+      <segment state="translated">
+        <source>on mail not downloaded yet: they show once it arrives</source>
+        <target>su posta non ancora scaricata: si vedono quando arriva</target>
+      </segment>
+    </unit>
+    <unit id="import.overwrite">
+      <segment state="translated">
+        <source>Use the one in the file</source>
+        <target>Usa quello del file</target>
+      </segment>
+    </unit>
+    <unit id="import.overwrite-note">
+      <segment state="translated">
+        <source>instead of the one here, settings included.</source>
+        <target>al posto di quello di qui, impostazioni comprese.</target>
+      </segment>
+    </unit>
+    <unit id="import.skip">
+      <segment state="translated">
+        <source>Keep the one here</source>
+        <target>Tieni quello di qui</target>
+      </segment>
+    </unit>
+    <unit id="import.skip-note">
+      <segment state="translated">
+        <source>and leave out the one in the file.</source>
+        <target>e lascia fuori quello del file.</target>
+      </segment>
+    </unit>
+    <unit id="import.when-here">
+      <segment state="translated">
+        <source>When a tag or a note is already here</source>
+        <target>Quando un tag o una nota c’è già</target>
       </segment>
     </unit>
     <unit id="label-nav.title">
@@ -1174,6 +1486,12 @@
       <segment state="translated">
         <source>Dashboard</source>
         <target>Dashboard</target>
+      </segment>
+    </unit>
+    <unit id="shell.data">
+      <segment state="translated">
+        <source>Data</source>
+        <target>Dati</target>
       </segment>
     </unit>
     <unit id="shell.messages">

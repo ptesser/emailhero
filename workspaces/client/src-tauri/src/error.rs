@@ -1,6 +1,6 @@
 use email_enhancer_core::{
-    accounts::AccountError, annotations::AnnotationError, auth::AuthError, gmail::SyncError,
-    rusqlite, semantic::SemanticError,
+    accounts::AccountError, annotations::AnnotationError, auth::AuthError, export::ExportError,
+    gmail::SyncError, rusqlite, semantic::SemanticError,
 };
 use serde::Serialize;
 
@@ -86,6 +86,19 @@ impl From<AnnotationError> for CommandError {
             AnnotationError::Gone => "gone",
             AnnotationError::Empty => "unknown",
             AnnotationError::Database(_) => "storage",
+        };
+        Self::new(code, error)
+    }
+}
+
+impl From<ExportError> for CommandError {
+    fn from(error: ExportError) -> Self {
+        let code = match error {
+            ExportError::NotAnExport => "not-an-export",
+            ExportError::NewerVersion => "newer-export",
+            ExportError::Damaged(_) | ExportError::Json(_) => "damaged-export",
+            ExportError::Io(_) | ExportError::Zip(_) => "file",
+            ExportError::Database(_) => "storage",
         };
         Self::new(code, error)
     }

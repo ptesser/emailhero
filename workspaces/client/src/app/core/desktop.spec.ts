@@ -31,6 +31,24 @@ it('calls the account commands with the arguments they expect', async () => {
   ]);
 });
 
+it('calls the export commands with the arguments they expect', async () => {
+  const calls: [string, unknown][] = [];
+  mockIPC((command, args) => void calls.push([command, args]));
+  const desktop = TestBed.inject(Desktop);
+  const dialog = { title: 'Export', fileName: 'export.zip' };
+  const choice = { settings: true, accounts: false, mail: false };
+
+  await desktop.exportData(dialog, choice, { language: 'it' });
+  await desktop.chooseImport({ title: 'Import' });
+  await desktop.importData('/tmp/export.zip', 'skip');
+
+  expect(calls).toEqual([
+    ['export_data', { dialog, choice, clientSettings: { language: 'it' } }],
+    ['choose_import', { dialog: { title: 'Import' } }],
+    ['import_data', { path: '/tmp/export.zip', strategy: 'skip' }],
+  ]);
+});
+
 it('is not available in a plain browser', () => {
   expect(TestBed.inject(Desktop).available).toBe(false);
 });

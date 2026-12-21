@@ -374,6 +374,80 @@ export class Desktop {
   deleteNote(id: number): Promise<void> {
     return invoke('delete_note', { id });
   }
+
+  exportEstimate(): Promise<ExportEstimate> {
+    return invoke('export_estimate');
+  }
+
+  /** The path written, or null when the user closed the dialog. */
+  exportData(
+    dialog: FileDialog,
+    choice: ExportChoice,
+    clientSettings: Record<string, string> | null,
+  ): Promise<string | null> {
+    return invoke('export_data', { dialog, choice, clientSettings });
+  }
+
+  /** The file chosen and what importing it would do, or null when the user closed the dialog. */
+  chooseImport(dialog: FileDialog): Promise<ImportFile | null> {
+    return invoke('choose_import', { dialog });
+  }
+
+  importData(path: string, strategy: MergeStrategy): Promise<ImportOutcome> {
+    return invoke('import_data', { path, strategy });
+  }
+}
+
+/** What goes in the export besides tags and notes, which always do. */
+export interface ExportChoice {
+  settings: boolean;
+  accounts: boolean;
+  mail: boolean;
+}
+
+/** About how many bytes each part of an export takes before compression. */
+export interface ExportEstimate {
+  annotations: number;
+  mail: number;
+}
+
+/** The texts of a file dialog of the system. */
+export interface FileDialog {
+  title: string;
+  fileName?: string;
+}
+
+export type ExportSection = 'annotations' | 'settings' | 'accounts' | 'mail';
+
+export interface ImportCounts {
+  new: number;
+  conflicting: number;
+  /** On mail not downloaded here: they show once it is. */
+  orphaned: number;
+}
+
+export interface ImportPreview {
+  appVersion: string;
+  createdAt: number;
+  sections: ExportSection[];
+  counts: ImportCounts;
+  newAccounts: string[];
+}
+
+export interface ImportFile {
+  path: string;
+  name: string;
+  preview: ImportPreview;
+}
+
+/** What happens to a tag or a note both here and in the file, but different. */
+export type MergeStrategy = 'keep_newest' | 'skip' | 'overwrite';
+
+export interface ImportOutcome {
+  counts: ImportCounts;
+  newAccounts: string[];
+  backup: string;
+  clientSettings: Record<string, string> | null;
 }
 
 /** The code of a failed command, as src-tauri names it. */

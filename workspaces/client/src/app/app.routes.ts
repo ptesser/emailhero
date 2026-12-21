@@ -35,6 +35,10 @@ export const routes: Routes = [
           import('./accounts/accounts-page/accounts-page').then((m) => m.AccountsPage),
       },
       {
+        path: 'data',
+        loadComponent: () => import('./data/data-page/data-page').then((m) => m.DataPage),
+      },
+      {
         path: 'status',
         loadComponent: () => import('./status/status-page/status-page').then((m) => m.StatusPage),
       },

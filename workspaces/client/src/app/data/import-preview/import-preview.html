@@ -1,0 +1,81 @@
+@let preview = file().preview;
+<p>
+  <strong>{{ file().name }}</strong>
+  <ng-container i18n="@@import.exported-on"
+    >· exported on {{ preview.createdAt | date: 'longDate' }}, by version
+    {{ preview.appVersion }} of the app.</ng-container
+  >
+</p>
+<div class="counts">
+  <div>
+    <span i18n="@@import.new">New</span>
+    <strong>{{ preview.counts.new | number }}</strong>
+    <span i18n="@@import.new-note">tags and notes that are not here</span>
+  </div>
+  <div>
+    <span i18n="@@import.conflicting">Already here</span>
+    <strong>{{ preview.counts.conflicting | number }}</strong>
+    <span i18n="@@import.conflicting-note">different from the ones here</span>
+  </div>
+  <div>
+    <span i18n="@@import.orphaned">Without a message</span>
+    <strong>{{ preview.counts.orphaned | number }}</strong>
+    <span i18n="@@import.orphaned-note">on mail not downloaded yet: they show once it arrives</span>
+  </div>
+</div>
+@if (preview.newAccounts.length) {
+  <p class="note" i18n="@@import.new-accounts">
+    Accounts to connect again afterwards: {{ preview.newAccounts.join(', ') }}.
+  </p>
+}
+@if (hasMail()) {
+  <p class="note" i18n="@@import.mail-stays">The copy of the mail stays in the file.</p>
+}
+@if (nothingToDo()) {
+  <p i18n="@@import.nothing">Everything in the file is already here.</p>
+}
+<fieldset>
+  <legend i18n="@@import.when-here">When a tag or a note is already here</legend>
+  @for (choice of strategies; track choice.value) {
+    <label>
+      <input
+        tuiRadio
+        type="radio"
+        name="strategy"
+        [value]="choice.value"
+        [ngModel]="strategy()"
+        (ngModelChange)="strategy.set($event)"
+      />
+      <span
+        ><strong>{{ choice.name }}</strong> <span class="note">{{ choice.note }}</span></span
+      >
+    </label>
+  }
+</fieldset>
+<p class="note" i18n="@@import.backup">
+  Before importing, the app copies the data as they are now, to go back.
+</p>
+<div class="actions">
+  <button
+    tuiButton
+    type="button"
+    size="m"
+    class="import"
+    [disabled]="busy()"
+    (click)="imported.emit(strategy())"
+    i18n="@@import.import"
+  >
+    Import
+  </button>
+  <button
+    tuiButton
+    type="button"
+    size="m"
+    appearance="secondary"
+    [disabled]="busy()"
+    (click)="cancelled.emit()"
+    i18n="@@import.cancel"
+  >
+    Cancel
+  </button>
+</div>

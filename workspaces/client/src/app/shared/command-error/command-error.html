@@ -83,6 +83,28 @@
         >It was removed in the meantime. Open the page again.</ng-container
       >
     }
+    @case ('not-an-export') {
+      <ng-container i18n="@@command-error.not-an-export"
+        >This file is not an export of Email Enhancer.</ng-container
+      >
+    }
+    @case ('newer-export') {
+      <ng-container i18n="@@command-error.newer-export"
+        >This file was exported by a newer version of Email Enhancer. Update the app and try
+        again.</ng-container
+      >
+    }
+    @case ('damaged-export') {
+      <ng-container i18n="@@command-error.damaged-export"
+        >This file is damaged: it does not match what was exported. Nothing was
+        imported.</ng-container
+      >
+    }
+    @case ('file') {
+      <ng-container i18n="@@command-error.file"
+        >The file could not be read or written. Check where it is and try again.</ng-container
+      >
+    }
     @default {
       <ng-container i18n="@@command-error.unknown">Something went wrong. Try again.</ng-container>
     }
