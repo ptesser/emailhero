@@ -941,6 +941,11 @@
         <source> Sidebar </source>
       </segment>
     </unit>
+    <unit id="shell.sidebar-width">
+      <segment>
+        <source>Sidebar width</source>
+      </segment>
+    </unit>
     <unit id="shell.status">
       <segment>
         <source>Status</source>

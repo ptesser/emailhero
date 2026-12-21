@@ -90,3 +90,27 @@ it('stays on the dashboard when a label is picked there, as its figures follow t
 
   expect(TestBed.inject(Router).url).toBe('/dashboard');
 });
+
+it('remembers the width given to the sidebar, within its bounds', async () => {
+  const { fixture, shell } = await render(true);
+  const aside = shell.querySelector('aside')!;
+  const resizer = shell.querySelector<HTMLElement>('[role=separator]')!;
+  expect(aside.style.width).toBe('224px');
+
+  resizer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+  await fixture.whenStable();
+  expect(aside.style.width).toBe('240px');
+  expect(localStorage.getItem('sidebarWidth')).toBe('240');
+
+  resizer.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+  await fixture.whenStable();
+  expect(resizer.getAttribute('aria-valuenow')).toBe('448');
+
+  resizer.dispatchEvent(new MouseEvent('dblclick'));
+  await fixture.whenStable();
+  expect(aside.style.width).toBe('224px');
+
+  shell.querySelector<HTMLElement>('.toggle')!.click();
+  await fixture.whenStable();
+  expect(aside.style.width).toBe('');
+});

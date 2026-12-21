@@ -1,4 +1,8 @@
-<aside [class.closed]="!view.sidebarOpen()">
+<aside
+  tuiResizable
+  [class.closed]="!view.sidebarOpen()"
+  [style.width.px]="view.sidebarOpen() ? view.sidebarWidth() : null"
+>
   <header>
     @if (view.sidebarOpen()) {
       <strong>{{ title }}</strong>
@@ -45,6 +49,21 @@
       <app-sync-note [syncs]="syncs()" />
       <app-language-switch [current]="language.current" (languageChange)="language.use($event)" />
     </footer>
+    <div
+      class="resizer"
+      role="separator"
+      tabindex="0"
+      aria-orientation="vertical"
+      aria-label="Sidebar width"
+      i18n-aria-label="@@shell.sidebar-width"
+      [attr.aria-valuemin]="widths.least"
+      [attr.aria-valuemax]="widths.most"
+      [attr.aria-valuenow]="view.sidebarWidth()"
+      [tuiResizer]="[1, 0]"
+      (tuiSizeChange)="view.useSidebarWidth($event[0])"
+      (dblclick)="view.useSidebarWidth(widths.usual)"
+      (keydown)="resizeBy($event.key)"
+    ></div>
   }
 </aside>
 <main>

@@ -8,6 +8,9 @@ const options = {
   notes: ['open', 'closed'],
 } as const;
 
+/** The width of the open sidebar, in pixels. */
+export const sidebarWidths = { least: 192, usual: 224, most: 448 } as const;
+
 export type Layout = (typeof options.layout)[number];
 export type Grouping = (typeof options.grouping)[number];
 
@@ -20,6 +23,9 @@ export class ViewSettings {
   readonly grouping = signal<Grouping>(this.stored('grouping'));
   readonly sidebarOpen = signal(this.stored('sidebar') === 'open');
   readonly notesOpen = signal(this.stored('notes') === 'open');
+  readonly sidebarWidth = signal(
+    this.withinSidebar(Number(this.storage?.getItem('sidebarWidth') || sidebarWidths.usual)),
+  );
   /** The Gmail label of the conversations where the user waits for a reply. */
   readonly waitingLabel = signal(this.storage?.getItem('waitingLabel') || null);
   /** The last topic looked for, found again on the way back from a message. */
@@ -43,6 +49,12 @@ export class ViewSettings {
     this.toggle('notes', this.notesOpen);
   }
 
+  useSidebarWidth(width: number): void {
+    const within = this.withinSidebar(width);
+    this.storage?.setItem('sidebarWidth', String(within));
+    this.sidebarWidth.set(within);
+  }
+
   useWaitingLabel(label: string | null): void {
     this.storage?.setItem('waitingLabel', label ?? '');
     this.waitingLabel.set(label);
@@ -51,6 +63,11 @@ export class ViewSettings {
   useTopic(topic: string): void {
     this.storage?.setItem('topic', topic);
     this.topic.set(topic);
+  }
+
+  private withinSidebar(width: number): number {
+    const known = Number.isFinite(width) ? Math.round(width) : sidebarWidths.usual;
+    return Math.min(sidebarWidths.most, Math.max(sidebarWidths.least, known));
   }
 
   private toggle(name: 'sidebar' | 'notes', open: WritableSignal<boolean>): void {

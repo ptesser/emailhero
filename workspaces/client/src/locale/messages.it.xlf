@@ -1128,6 +1128,12 @@
         <target>Barra laterale</target>
       </segment>
     </unit>
+    <unit id="shell.sidebar-width">
+      <segment state="translated">
+        <source>Sidebar width</source>
+        <target>Larghezza della barra laterale</target>
+      </segment>
+    </unit>
     <unit id="shell.status">
       <segment state="translated">
         <source>Status</source>

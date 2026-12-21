@@ -7,11 +7,12 @@ import {
   resource,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TuiResizable, TuiResizer } from '@taiga-ui/cdk';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 import { Desktop } from '../core/desktop';
 import { LanguageSettings } from '../core/language';
 import { MailFilters } from '../core/mail-filters';
-import { ViewSettings } from '../core/view-settings';
+import { sidebarWidths, ViewSettings } from '../core/view-settings';
 import { LabelNav } from './label-nav/label-nav';
 import { LanguageSwitch } from './language-switch/language-switch';
 import { SyncNote } from './sync-note/sync-note';
@@ -29,6 +30,8 @@ const refreshEvery = 30_000;
     SyncNote,
     TuiButton,
     TuiIcon,
+    TuiResizable,
+    TuiResizer,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -41,6 +44,8 @@ export class Shell {
   protected readonly filters = inject(MailFilters);
   private readonly router = inject(Router);
   protected readonly title = 'Email Enhancer';
+  protected readonly widths = sidebarWidths;
+  private readonly widthStep = 16;
 
   protected readonly sections = [
     {
@@ -75,6 +80,14 @@ export class Shell {
       this.labelList.reload();
     }, refreshEvery);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  protected resizeBy(key: string): void {
+    const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+    if (key in steps)
+      this.view.useSidebarWidth(this.view.sidebarWidth() + steps[key] * this.widthStep);
+    if (key === 'Home') this.view.useSidebarWidth(sidebarWidths.least);
+    if (key === 'End') this.view.useSidebarWidth(sidebarWidths.most);
   }
 
   protected filterByLabel(name: string): void {
