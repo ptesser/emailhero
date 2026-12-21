@@ -148,7 +148,7 @@ they survive a rebuilt cache. They never leave the computer.
   | `-term` | Excludes any of the above |
 
   What is not a known filter is searched as text.
-- **Filters**: one bar, the same in Messages, Dashboard and the topic graph, remembered on this
+- **Filters**: one bar, the same in Messages, Dashboard and Topics, remembered on this
   computer (`core/mail-filters.ts`); `search::Filters` adds their conditions to those of the words.
   Place and label are about the conversation, as in Gmail: a message belongs to the inbox when any
   message of its conversation has the label `INBOX`, and is archived otherwise, as when a filter of
@@ -167,6 +167,8 @@ they survive a rebuilt cache. They never leave the computer.
     50 closest to the query (cosine at least 0.5) are shown, each linked to its 4 closest among them
     (at least 0.6, strong from 0.75), with the people they share. Nothing is stored: 30,000 vectors
     are read and compared in about 50 ms. The thresholds suit bge-m3, the default model.
+  - **Topics**: the graph has its own section, `/topics`, with the settings at `/topics/settings`.
+    The last topic is remembered, so that it is there again after opening one of its messages.
   - **Ollama**: only `127.0.0.1:11434`, without proxy. The app checks that it runs and has the model,
     and tells the user how to start it or download the model; it never installs anything.
 - **Dashboard**: `workspaces/core/src/dashboard` reads the downloaded mail that passes the filters, in
@@ -183,8 +185,8 @@ they survive a rebuilt cache. They never leave the computer.
 
   The index `messages_by_conversation` also holds the sender, so that the figures never open the texts
   except the last message of a conversation.
-- **Links between pages**: `/messages` takes `query`, `account` and `message` in its address, so a figure
-  opens the messages behind it.
+- **Links between pages**: `/messages` takes `query` and `message` in its address, so a figure or a
+  topic opens the messages behind it; the filters are shared.
 
 ## AI Support
 

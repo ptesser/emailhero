@@ -7,8 +7,6 @@ import {
   MessageDetail,
   MessageFilters,
   MessageSummary,
-  SemanticStatus,
-  Topic,
 } from '../../core/desktop';
 import { MailFilters } from '../../core/mail-filters';
 import { MessagesPage } from './messages-page';
@@ -237,82 +235,4 @@ it('opens on the search and on the message a link asks for', async () => {
   expect(findMessages).toHaveBeenLastCalledWith('from:bob', inbox, 50);
   expect(page.querySelector('input')!.value).toBe('from:bob');
   expect(page.querySelector('app-message-view')?.textContent).toContain('Text 7');
-});
-
-describe('as a graph of a topic', () => {
-  const ready: SemanticStatus = {
-    enabled: true,
-    model: 'bge-m3',
-    state: 'ready',
-    done: 10,
-    total: 10,
-  };
-  const node = (messageId: number) => ({
-    messageId,
-    subject: `Conversation ${messageId}`,
-    people: ['Bob'],
-    messages: 2,
-    firstAt: 0,
-    lastAt: messageId,
-    score: 0.8,
-    tag: null,
-  });
-  const topic: Topic = {
-    nodes: [node(7), node(8), node(9)],
-    edges: [
-      { from: 0, to: 1, similarity: 0.9, strong: true, sharedPeople: 1 },
-      { from: 0, to: 2, similarity: 0.65, strong: false, sharedPeople: 0 },
-    ],
-  };
-
-  async function graph(status: SemanticStatus, queryParams: Params = { query: 'invoice' }) {
-    localStorage.setItem('layout', 'graph');
-    const findTopic = vi.fn(async () => topic);
-    const rendered = await render({ semanticStatus: async () => status, findTopic }, queryParams);
-    return { ...rendered, findTopic };
-  }
-
-  it('sends to the page that turns the search by meaning on', async () => {
-    const { page, findTopic, findMessages } = await graph({
-      ...ready,
-      enabled: false,
-      state: 'off',
-    });
-
-    expect(page.querySelector('a[href="/semantic"]')?.textContent).toContain('Turn it on');
-    expect(findTopic).not.toHaveBeenCalled();
-    expect(findMessages).not.toHaveBeenCalled();
-  });
-
-  it('asks for a topic first', async () => {
-    const { page, findTopic } = await graph(ready, {});
-
-    expect(page.querySelector('.hint')?.textContent).toContain('Write a topic');
-    expect(findTopic).not.toHaveBeenCalled();
-  });
-
-  it('shows the conversations of the topic, the strong links first, and opens one', async () => {
-    const { page, click, findTopic } = await graph({ ...ready, done: 4 });
-
-    expect(findTopic).toHaveBeenCalledWith('invoice', inbox);
-    expect(page.querySelector('[role=status]')?.textContent).toContain(
-      '3 conversations close to the topic',
-    );
-    expect(page.querySelector('[role=status]')?.textContent).toContain('read 4 of 10');
-    expect(page.querySelectorAll('app-topic-graph line')).toHaveLength(1);
-    await click('.views app-choice-group:last-of-type button:last-of-type');
-    expect(page.querySelectorAll('app-topic-graph line')).toHaveLength(2);
-
-    await click('app-topic-timeline button');
-    expect(page.querySelector('app-topic-links h2')?.textContent).toContain('Conversation 9');
-    await click('app-topic-links [tuiButton]');
-    expect(page.querySelector<HTMLElement>('.results')!.hidden).toBe(true);
-    expect(page.querySelector('app-message-view')?.textContent).toContain('Text 9');
-  });
-
-  it('tells when Ollama is not ready', async () => {
-    const { page } = await graph({ ...ready, state: 'not-running' });
-
-    expect(page.textContent).toContain('Ollama is not ready on this computer.');
-  });
 });

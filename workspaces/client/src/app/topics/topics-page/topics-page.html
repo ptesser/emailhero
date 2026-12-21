@@ -1,0 +1,107 @@
+<header>
+  <h1 i18n="@@topics.title">Topics</h1>
+  @if (accounts(); as accounts) {
+    <app-filter-bar
+      [filters]="chosen()"
+      [accounts]="accounts"
+      [labels]="labels()"
+      [changed]="filters.changed()"
+      (placeChange)="filters.place.set($event)"
+      (accountChange)="filters.accountId.set($event)"
+      (labelChange)="filters.label.set($event)"
+      (monthsChange)="filters.months.set($event)"
+      (cleared)="filters.reset()"
+    />
+  }
+</header>
+<div class="ask">
+  <tui-textfield iconStart="@tui.search">
+    <label tuiLabel i18n="@@topics.query">Topic to look for</label>
+    <input tuiInput type="search" autocomplete="off" [(ngModel)]="query" />
+  </tui-textfield>
+  <a tuiLink routerLink="/topics/settings" i18n="@@topics.settings"
+    >Settings of the search by meaning</a
+  >
+</div>
+@if (semantic.error(); as failure) {
+  <app-command-error [code]="codeOf(failure)" />
+} @else if (!semantic.hasValue()) {
+  <tui-loader />
+} @else if (semantic.value(); as status) {
+  @if (!status.enabled) {
+    <p>
+      <ng-container i18n="@@topics.off"
+        >The graph shows the conversations of a topic by what they mean. The search by meaning is
+        off.</ng-container
+      >
+      <a tuiLink routerLink="/topics/settings" i18n="@@messages.semantic-on">Turn it on</a>
+    </p>
+  } @else if (status.state === 'not-running' || status.state === 'missing-model') {
+    <p>
+      <ng-container i18n="@@messages.ollama-not-ready"
+        >Ollama is not ready on this computer.</ng-container
+      >
+      <a tuiLink routerLink="/topics/settings" i18n="@@messages.semantic-help">See what to do</a>
+    </p>
+  } @else if (!settledQuery().trim()) {
+    <p i18n="@@messages.topic-hint">
+      Write a topic, for example “invoice of November”, to see its conversations.
+    </p>
+  } @else if (topic.error(); as failure) {
+    <app-command-error [code]="codeOf(failure)" />
+  } @else if (found(); as found) {
+    <div class="summary">
+      <p role="status">
+        @if (found.nodes.length) {
+          <ng-container i18n="@@messages.topic-total">{found.nodes.length, plural,
+            =1 {1 conversation close to the topic}
+            other {{{ found.nodes.length }} conversations close to the topic}
+          }</ng-container>
+        } @else {
+          <ng-container i18n="@@messages.topic-none"
+            >No conversation is close to this topic.</ng-container
+          >
+        }
+        @if (status.done < status.total) {
+          <ng-container i18n="@@messages.topic-reading"
+            >The model has read {{ status.done | number }} of {{ status.total | number }} messages
+            so far.</ng-container
+          >
+        }
+      </p>
+      @if (found.nodes.length) {
+        <app-choice-group
+          label="Links"
+          i18n-label="@@messages.links"
+          [choices]="linkChoices"
+          [selected]="strongOnly()"
+          (chosen)="strongOnly.set($event)"
+        />
+      }
+    </div>
+    @if (found.nodes.length) {
+      <div class="topic">
+        <app-topic-graph
+          [nodes]="found.nodes"
+          [edges]="edges()"
+          [selected]="conversation()"
+          (picked)="conversation.set($event)"
+        />
+        <app-topic-links
+          [nodes]="found.nodes"
+          [edges]="edges()"
+          [selected]="conversation()"
+          (picked)="conversation.set($event)"
+          (opened)="open($event)"
+        />
+      </div>
+      <app-topic-timeline
+        [nodes]="found.nodes"
+        [selected]="conversation()"
+        (picked)="conversation.set($event)"
+      />
+    }
+  } @else {
+    <tui-loader />
+  }
+}

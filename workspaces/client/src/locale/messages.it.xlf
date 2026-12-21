@@ -406,63 +406,54 @@
       <segment state="translated">
         <source>All mail</source>
         <target>Tutta</target>
-        
       </segment>
     </unit>
     <unit id="filters.any-label">
       <segment state="translated">
         <source>Any label</source>
         <target>Tutte le etichette</target>
-        
       </segment>
     </unit>
     <unit id="filters.archived">
       <segment state="translated">
         <source>Archived</source>
         <target>Archiviati</target>
-        
       </segment>
     </unit>
     <unit id="filters.inbox">
       <segment state="translated">
         <source>Inbox</source>
         <target>Posta in arrivo</target>
-        
       </segment>
     </unit>
     <unit id="filters.label">
       <segment state="translated">
         <source>Gmail label</source>
         <target>Etichetta di Gmail</target>
-        
       </segment>
     </unit>
     <unit id="filters.months-1">
       <segment state="translated">
         <source>This month</source>
         <target>Questo mese</target>
-        
       </segment>
     </unit>
     <unit id="filters.months-all">
       <segment state="translated">
         <source>All time</source>
         <target>Da sempre</target>
-        
       </segment>
     </unit>
     <unit id="filters.reset">
       <segment state="translated">
         <source> Clear the filters </source>
         <target>Togli i filtri</target>
-        
       </segment>
     </unit>
     <unit id="filters.where">
       <segment state="translated">
         <source>Where</source>
         <target>Dove</target>
-        
       </segment>
     </unit>
     <unit id="google-client.console">
@@ -771,12 +762,6 @@
         <target>Questo messaggio non è più qui.</target>
       </segment>
     </unit>
-    <unit id="messages.graph">
-      <segment state="translated">
-        <source>Graph</source>
-        <target>Grafo</target>
-      </segment>
-    </unit>
     <unit id="messages.grouping">
       <segment state="translated">
         <source>Group by</source>
@@ -837,10 +822,28 @@
         <target>Vedi cosa fare</target>
       </segment>
     </unit>
-    <unit id="messages.semantic-off">
+    <unit id="topics.off">
       <segment state="translated">
         <source>The graph shows the conversations of a topic by what they mean. The search by meaning is off.</source>
         <target>Il grafo mostra le conversazioni di un tema in base al loro significato. La ricerca per significato è spenta.</target>
+      </segment>
+    </unit>
+    <unit id="topics.query">
+      <segment state="translated">
+        <source>Topic to look for</source>
+        <target>Tema da cercare</target>
+      </segment>
+    </unit>
+    <unit id="topics.settings">
+      <segment state="translated">
+        <source>Settings of the search by meaning</source>
+        <target>Impostazioni della ricerca per significato</target>
+      </segment>
+    </unit>
+    <unit id="topics.title">
+      <segment state="translated">
+        <source>Topics</source>
+        <target>Temi</target>
       </segment>
     </unit>
     <unit id="messages.semantic-on">
@@ -947,8 +950,8 @@
     </unit>
     <unit id="semantic.intro">
       <segment state="translated">
-        <source> Finds the mail of a topic even when it uses other words, and shows it as a graph in Messages. A model reads the texts on this computer, with Ollama: nothing goes to the internet. </source>
-        <target>Trova la posta di un tema anche quando usa altre parole, e la mostra come grafo in Messaggi. Un modello legge i testi su questo computer, con Ollama: niente va su internet.</target>
+        <source> Finds the mail of a topic even when it uses other words, and shows it as a graph in Topics. A model reads the texts on this computer, with Ollama: nothing goes to the internet. </source>
+        <target>Trova la posta di un tema anche quando usa altre parole, e la mostra come grafo in Temi. Un modello legge i testi su questo computer, con Ollama: niente va su internet.</target>
       </segment>
     </unit>
     <unit id="semantic.left">
@@ -1065,10 +1068,10 @@
         <target>Ricerca per significato</target>
       </segment>
     </unit>
-    <unit id="semantic.to-messages">
+    <unit id="semantic.to-topics">
       <segment state="translated">
-        <source>See a topic as a graph in Messages</source>
-        <target>Vedi un tema come grafo in Messaggi</target>
+        <source>See a topic as a graph</source>
+        <target>Vedi un tema come grafo</target>
       </segment>
     </unit>
     <unit id="shell.accounts">
@@ -1101,12 +1104,6 @@
         <target>Sezioni</target>
       </segment>
     </unit>
-    <unit id="shell.semantic">
-      <segment state="translated">
-        <source>Search by meaning</source>
-        <target>Ricerca per significato</target>
-      </segment>
-    </unit>
     <unit id="shell.sidebar">
       <segment state="translated">
         <source> Sidebar </source>
@@ -1123,6 +1120,12 @@
       <segment state="translated">
         <source>Tags</source>
         <target>Tag</target>
+      </segment>
+    </unit>
+    <unit id="shell.topics">
+      <segment state="translated">
+        <source>Topics</source>
+        <target>Temi</target>
       </segment>
     </unit>
     <unit id="status.error">

@@ -49,12 +49,8 @@ export class Shell {
       name: $localize`:@@shell.dashboard:Dashboard`,
     },
     { path: '/messages', icon: '@tui.mail', name: $localize`:@@shell.messages:Messages` },
+    { path: '/topics', icon: '@tui.waypoints', name: $localize`:@@shell.topics:Topics` },
     { path: '/tags', icon: '@tui.tag', name: $localize`:@@shell.tags:Tags` },
-    {
-      path: '/semantic',
-      icon: '@tui.sparkles',
-      name: $localize`:@@shell.semantic:Search by meaning`,
-    },
     { path: '/accounts', icon: '@tui.user', name: $localize`:@@shell.accounts:Accounts` },
     { path: '/status', icon: '@tui.info', name: $localize`:@@shell.status:Status` },
   ];
@@ -83,7 +79,9 @@ export class Shell {
 
   protected filterByLabel(name: string): void {
     this.filters.toggleLabel(name);
-    const showsMail = ['/messages', '/dashboard'].some((page) => this.router.url.startsWith(page));
+    const showsMail = ['/messages', '/dashboard', '/topics'].some((page) =>
+      this.router.url.startsWith(page),
+    );
     if (!showsMail) void this.router.navigate(['/messages']);
   }
 }

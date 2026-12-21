@@ -636,11 +636,6 @@
         <source>This message is no longer here.</source>
       </segment>
     </unit>
-    <unit id="messages.graph">
-      <segment>
-        <source>Graph</source>
-      </segment>
-    </unit>
     <unit id="messages.grouping">
       <segment>
         <source>Group by</source>
@@ -691,9 +686,24 @@
         <source>See what to do</source>
       </segment>
     </unit>
-    <unit id="messages.semantic-off">
+    <unit id="topics.off">
       <segment>
         <source>The graph shows the conversations of a topic by what they mean. The search by meaning is off.</source>
+      </segment>
+    </unit>
+    <unit id="topics.query">
+      <segment>
+        <source>Topic to look for</source>
+      </segment>
+    </unit>
+    <unit id="topics.settings">
+      <segment>
+        <source>Settings of the search by meaning</source>
+      </segment>
+    </unit>
+    <unit id="topics.title">
+      <segment>
+        <source>Topics</source>
       </segment>
     </unit>
     <unit id="messages.semantic-on">
@@ -783,7 +793,7 @@
     </unit>
     <unit id="semantic.intro">
       <segment>
-        <source> Finds the mail of a topic even when it uses other words, and shows it as a graph in Messages. A model reads the texts on this computer, with Ollama: nothing goes to the internet. </source>
+        <source> Finds the mail of a topic even when it uses other words, and shows it as a graph in Topics. A model reads the texts on this computer, with Ollama: nothing goes to the internet. </source>
       </segment>
     </unit>
     <unit id="semantic.left">
@@ -881,9 +891,9 @@
         <source>Search by meaning</source>
       </segment>
     </unit>
-    <unit id="semantic.to-messages">
+    <unit id="semantic.to-topics">
       <segment>
-        <source>See a topic as a graph in Messages</source>
+        <source>See a topic as a graph</source>
       </segment>
     </unit>
     <unit id="shell.accounts">
@@ -911,11 +921,6 @@
         <source>Sections</source>
       </segment>
     </unit>
-    <unit id="shell.semantic">
-      <segment>
-        <source>Search by meaning</source>
-      </segment>
-    </unit>
     <unit id="shell.sidebar">
       <segment>
         <source> Sidebar </source>
@@ -929,6 +934,11 @@
     <unit id="shell.tags">
       <segment>
         <source>Tags</source>
+      </segment>
+    </unit>
+    <unit id="shell.topics">
+      <segment>
+        <source>Topics</source>
       </segment>
     </unit>
     <unit id="status.error">

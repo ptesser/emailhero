@@ -1,0 +1,57 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+h1 {
+  flex: 1;
+  margin: 0;
+}
+
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+tui-textfield {
+  flex: 1 1 26rem;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+p {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.topic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+app-topic-graph {
+  flex: 999 1 32rem;
+  min-inline-size: 0;
+}
+
+app-topic-links {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}

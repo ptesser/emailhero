@@ -1,6 +1,6 @@
 <h1 i18n="@@semantic.title">Search by meaning</h1>
 <p i18n="@@semantic.intro">
-  Finds the mail of a topic even when it uses other words, and shows it as a graph in Messages. A
+  Finds the mail of a topic even when it uses other words, and shows it as a graph in Topics. A
   model reads the texts on this computer, with Ollama: nothing goes to the internet.
 </p>
 @if (error(); as code) {
@@ -46,9 +46,7 @@
           The new mail is read after each sync. Newsletters, quoted mail and signatures are left
           out.
         </p>
-        <a tuiLink routerLink="/messages" i18n="@@semantic.to-messages"
-          >See a topic as a graph in Messages</a
-        >
+        <a tuiLink routerLink="/topics" i18n="@@semantic.to-topics">See a topic as a graph</a>
       </div>
     }
     @case ('off') {}

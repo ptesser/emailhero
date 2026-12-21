@@ -1,8 +1,8 @@
 import { DOCUMENT, inject, Injectable, signal, WritableSignal } from '@angular/core';
 
 const options = {
-  /** The list beside the message, alone with a line for each message, or a graph of a topic. */
-  layout: ['panes', 'rows', 'graph'],
+  /** The list beside the message, or alone with a line for each message. */
+  layout: ['panes', 'rows'],
   grouping: ['messages', 'threads'],
   sidebar: ['open', 'closed'],
   notes: ['open', 'closed'],
@@ -22,6 +22,8 @@ export class ViewSettings {
   readonly notesOpen = signal(this.stored('notes') === 'open');
   /** The Gmail label of the conversations where the user waits for a reply. */
   readonly waitingLabel = signal(this.storage?.getItem('waitingLabel') || null);
+  /** The last topic looked for, found again on the way back from a message. */
+  readonly topic = signal(this.storage?.getItem('topic') ?? '');
 
   useLayout(layout: Layout): void {
     this.storage?.setItem('layout', layout);
@@ -44,6 +46,11 @@ export class ViewSettings {
   useWaitingLabel(label: string | null): void {
     this.storage?.setItem('waitingLabel', label ?? '');
     this.waitingLabel.set(label);
+  }
+
+  useTopic(topic: string): void {
+    this.storage?.setItem('topic', topic);
+    this.topic.set(topic);
   }
 
   private toggle(name: 'sidebar' | 'notes', open: WritableSignal<boolean>): void {
