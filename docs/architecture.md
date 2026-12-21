@@ -154,7 +154,7 @@ they survive a rebuilt cache. They never leave the computer.
     characters. Drafts are left out; newsletters and mail from no-reply addresses are marked as read
     with an empty vector, so they are never sent.
   - **Topic**: the query is turned into a vector too. A conversation is the mean of its messages; the
-    50 closest to the query (cosine at least 0.45) are shown, each linked to its 4 closest among them
+    50 closest to the query (cosine at least 0.5) are shown, each linked to its 4 closest among them
     (at least 0.6, strong from 0.75), with the people they share. Nothing is stored: 30,000 vectors
     are read and compared in about 50 ms. The thresholds suit bge-m3, the default model.
   - **Ollama**: only `127.0.0.1:11434`, without proxy. The app checks that it runs and has the model,

@@ -12,8 +12,8 @@ use crate::{
 
 /// The conversations closest to the topic that a graph can still show.
 const SHOWN: usize = 50;
-/// Below it, for bge-m3, a conversation is about something else.
-const RELATED: f32 = 0.45;
+/// Below it, for bge-m3, a conversation is about something else: unrelated topics reach 0.47.
+const RELATED: f32 = 0.5;
 /// Two conversations closer than this are linked, each to at most `LINKS_EACH` others.
 const LINKED: f32 = 0.6;
 const STRONG: f32 = 0.75;
