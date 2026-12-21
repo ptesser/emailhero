@@ -44,6 +44,7 @@ pub fn run() {
             messages::find_threads,
             messages::read_message,
             messages::gmail_labels,
+            messages::mark_read,
             annotations::list_tags,
             annotations::create_tag,
             annotations::update_tag,

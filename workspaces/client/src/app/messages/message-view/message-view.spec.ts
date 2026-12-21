@@ -36,6 +36,8 @@ const message: MessageDetail = {
     { fileName: 'logo.png', mimeType: 'image/png', sizeBytes: 10, isInline: true, url: gmail },
   ],
   url: gmail,
+  canChangeMail: true,
+  changePending: false,
 };
 
 it('shows the message with its labels and the attachments to open in Gmail', async () => {

@@ -136,6 +136,10 @@ export interface MessageDetail extends MessageSummary {
   attachments: Attachment[];
   notes: Note[];
   url: string;
+  /** False when the account was connected to read only. */
+  canChangeMail: boolean;
+  /** Read or unread was changed here and Gmail does not have it yet. */
+  changePending: boolean;
 }
 
 export interface WaitingThread {
@@ -168,7 +172,7 @@ export interface Dashboard {
   days: number;
   received: number;
   sent: number;
-  /** Received messages that Gmail had as unread at the last sync. */
+  /** Received messages still unread, here or on Gmail. */
   unread: number;
   /** The median time to reply; null when the user never did. */
   replyMinutes: number | null;
@@ -307,6 +311,11 @@ export class Desktop {
   /** Null when the message is no longer here. */
   readMessage(id: number): Promise<MessageDetail | null> {
     return invoke('read_message', { id });
+  }
+
+  /** Here at once, then on Gmail. */
+  markRead(id: number, unread: boolean): Promise<void> {
+    return invoke('mark_read', { id, unread });
   }
 
   /** The figures of the mail that passes the filters. */

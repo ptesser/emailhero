@@ -117,7 +117,11 @@ The HTML of a message is written by strangers, so `message-body` treats it as ho
 - Links can only ask for a new window. The shell refuses to open any, and hands `http`, `https` and
   `mailto` addresses to the system (`src-tauri/src/links.rs`). The links of the app go the same way.
 
-Reading a message here does not mark it as read in Gmail, as the access is read-only.
+Opening an unread message marks it read, once: marked unread again, it stays so while it is open.
+The change is made in `cache.db` at once and kept in `cache.label_changes`; the sync sends it to
+Gmail with `messages.batchModify` before and during each run, and puts it back over the labels it
+copies until Gmail has it. A sync starts as soon as a message is marked. For an account connected
+to read only, the changes wait for it to be connected again.
 
 ## Tags and Notes
 
@@ -179,7 +183,7 @@ they survive a rebuilt cache. They never leave the computer.
   | Figure | Definition |
   |---|---|
   | Sent | Has the Gmail label `SENT`, or comes from the address of the account; the rest is received |
-  | Unread | Received with the Gmail label `UNREAD` at the last sync |
+  | Unread | Received with the Gmail label `UNREAD`, as marked here or on Gmail |
   | Reply time | Median time from a received message to the next one of the user in the conversation |
   | Waiting for the user | The last message is not theirs and is more than 2 days old; mail in the Gmail categories (promotions, social, updates, forums) or from a no-reply address is left out |
   | Waiting for others | The last message is the user's, and asks something (`?` outside quoted mail) or is in a conversation with the Gmail label the user chose |

@@ -7,6 +7,7 @@ import { FileSizePipe } from '../file-size/file-size';
 import { MessageBody } from '../message-body/message-body';
 import { MessageNotes } from '../message-notes/message-notes';
 import { MessageTags } from '../message-tags/message-tags';
+import { ReadState } from '../read-state/read-state';
 
 @Component({
   selector: 'app-message-view',
@@ -17,6 +18,7 @@ import { MessageTags } from '../message-tags/message-tags';
     MessageBody,
     MessageNotes,
     MessageTags,
+    ReadState,
     TuiButton,
     TuiIcon,
     TuiLink,
@@ -35,6 +37,8 @@ export class MessageView {
   readonly noteAdded = output<string>();
   readonly noteUpdated = output<{ id: number; body: string }>();
   readonly noteDeleted = output<number>();
+  /** Whether it becomes unread. */
+  readonly readChanged = output<boolean>();
 
   protected readonly to = computed(() => this.recipients('to'));
   protected readonly cc = computed(() => this.recipients('cc'));

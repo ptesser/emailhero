@@ -44,6 +44,8 @@ const detail = (id: number): MessageDetail => ({
   attachments: [],
   notes: [],
   url: 'https://mail.google.com/',
+  canChangeMail: true,
+  changePending: false,
 });
 
 const inbox = { accountId: null, place: 'inbox', label: null, months: 12 };
@@ -247,4 +249,27 @@ it('asks to connect again the accounts that can only read the mail', async () =>
   const { page } = await render({ accounts: async () => [ada, { ...work, canChangeMail: false }] });
 
   expect(page.querySelector('app-reconnect-note strong')?.textContent).toBe('work@example.com');
+});
+
+it('marks an unread message read once on opening, and lets it be unread again', async () => {
+  const unread = new Set([0]);
+  const markRead = vi.fn(async (id: number, isUnread: boolean) => {
+    if (isUnread) unread.add(id);
+    else unread.delete(id);
+  });
+  const { page, click, fixture } = await render({
+    readMessage: async (id: number) => ({ ...detail(id), unread: unread.has(id) }),
+    markRead,
+  });
+
+  await click('app-message-row button');
+  await fixture.whenStable();
+  expect(markRead).toHaveBeenCalledExactlyOnceWith(0, false);
+  expect(page.querySelector('app-read-state p')?.textContent).toContain('Read.');
+
+  await click('app-read-state button');
+  await fixture.whenStable();
+  expect(markRead).toHaveBeenLastCalledWith(0, true);
+  expect(markRead).toHaveBeenCalledTimes(2);
+  expect(page.querySelector('app-read-state p')?.textContent).toContain('Unread.');
 });

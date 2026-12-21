@@ -77,6 +77,10 @@ pub struct MessageDetail {
     pub notes: Vec<Note>,
     /// The message in Gmail.
     pub url: String,
+    /// False when the account was connected to read only.
+    pub can_change_mail: bool,
+    /// Read or unread was changed here and Gmail does not have it yet.
+    pub change_pending: bool,
 }
 
 const SUMMARY: &str = "m.id, a.email, m.sender_name, m.sender_address, m.subject, m.snippet,
@@ -190,17 +194,26 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
     let found = connection
         .query_row(
             &format!(
-                "SELECT {SUMMARY}, m.body_text, m.body_html, m.remote_message_id
+                "SELECT {SUMMARY}, m.body_text, m.body_html, m.remote_message_id, a.can_change_mail,
+                     EXISTS (SELECT 1 FROM cache.label_changes c WHERE c.account_id = m.account_id
+                             AND c.remote_message_id = m.remote_message_id)
                  FROM {SOURCE} WHERE m.id = ?1"
             ),
             [id],
             |row| {
                 let remote_id: String = row.get(16)?;
-                Ok((read_summary(row)?, row.get(14)?, row.get(15)?, remote_id))
+                let state = (row.get(17)?, row.get(18)?);
+                Ok((
+                    read_summary(row)?,
+                    row.get(14)?,
+                    row.get(15)?,
+                    remote_id,
+                    state,
+                ))
             },
         )
         .optional()?;
-    let Some((summary, text, html, remote_id)) = found else {
+    let Some((summary, text, html, remote_id, (can_change_mail, change_pending))) = found else {
         return Ok(None);
     };
     let recipients = connection
@@ -223,6 +236,8 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
         attachments: gmail::attachments(database, id)?,
         notes: annotations::notes(database, id)?,
         url: gmail::message_url(&summary.account, &remote_id),
+        can_change_mail,
+        change_pending,
         summary,
     }))
 }

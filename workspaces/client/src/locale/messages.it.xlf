@@ -206,8 +206,8 @@
     </unit>
     <unit id="dashboard.unread-note">
       <segment state="translated">
-        <source>as on Gmail at the last sync</source>
-        <target>come su Gmail all’ultima sincronizzazione</target>
+        <source>received and still to read</source>
+        <target>ricevuti e ancora da leggere</target>
       </segment>
     </unit>
     <unit id="dashboard.waiting-count">
@@ -958,6 +958,48 @@
       <segment state="translated">
         <source>Sent</source>
         <target>Inviati</target>
+      </segment>
+    </unit>
+    <unit id="read-state.mark-read">
+      <segment state="translated">
+        <source>Mark as read</source>
+        <target>Segna come letto</target>
+      </segment>
+    </unit>
+    <unit id="read-state.mark-unread">
+      <segment state="translated">
+        <source>Mark as unread</source>
+        <target>Segna come non letto</target>
+      </segment>
+    </unit>
+    <unit id="read-state.on-gmail">
+      <segment state="translated">
+        <source>The same on Gmail.</source>
+        <target>Lo stesso su Gmail.</target>
+      </segment>
+    </unit>
+    <unit id="read-state.pending">
+      <segment state="translated">
+        <source>Gmail learns it at the next sync.</source>
+        <target>Gmail lo saprà alla prossima sincronizzazione.</target>
+      </segment>
+    </unit>
+    <unit id="read-state.read">
+      <segment state="translated">
+        <source>Read.</source>
+        <target>Letto.</target>
+      </segment>
+    </unit>
+    <unit id="read-state.reconnect">
+      <segment state="translated">
+        <source>Gmail learns it once you connect the account again.</source>
+        <target>Gmail lo saprà quando ricollegherai l’account.</target>
+      </segment>
+    </unit>
+    <unit id="read-state.unread">
+      <segment state="translated">
+        <source>Unread.</source>
+        <target>Non letto.</target>
       </segment>
     </unit>
     <unit id="reconnect-note.text">

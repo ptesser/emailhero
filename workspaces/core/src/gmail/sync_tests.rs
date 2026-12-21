@@ -8,7 +8,7 @@ use super::*;
 use crate::{
     accounts::connect_google,
     auth::google::{Authorization, GoogleClient, GoogleCredentials},
-    gmail::{SyncStatus, attachments, status},
+    gmail::{SyncStatus, attachments, mark, status},
     secrets::testing::MemorySecrets,
 };
 
@@ -394,4 +394,112 @@ fn stops_when_cancelled() {
         fixture.sync(),
         Err(SyncError::Auth(AuthError::Cancelled))
     ));
+}
+
+impl Fixture {
+    fn id_of(&self, remote_id: &str) -> i64 {
+        self.database
+            .connection()
+            .query_row(
+                "SELECT id FROM cache.messages WHERE remote_message_id = ?1",
+                [remote_id],
+                |row| row.get(0),
+            )
+            .unwrap()
+    }
+
+    fn changes_left(&self) -> Vec<String> {
+        self.column("SELECT remote_message_id || ' ' || unread FROM cache.label_changes")
+    }
+
+    fn change_labels(&mut self, status: usize, body: &Value, response: Value) -> Mock {
+        self.gmail
+            .mock("POST", "/gmail/v1/users/me/messages/batchModify")
+            .match_body(Matcher::Json(body.clone()))
+            .with_status(status)
+            .with_body(response.to_string())
+            .create()
+    }
+}
+
+#[test]
+fn marks_the_mail_read_here_at_once_and_on_gmail_at_the_sync() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1", "m2"]);
+    fixture.message("m1", &["INBOX", "UNREAD"]);
+    fixture.history("10", "10", json!([]));
+    fixture.sync().unwrap();
+    let (m1, m2) = (fixture.id_of("m1"), fixture.id_of("m2"));
+
+    let account = fixture.account;
+    assert_eq!(
+        mark(&mut fixture.database, m1, false).unwrap(),
+        Some(account)
+    );
+    mark(&mut fixture.database, m2, true).unwrap();
+    assert_eq!(fixture.labels_of("m1"), ["INBOX"]);
+    assert_eq!(fixture.labels_of("m2"), ["INBOX", "UNREAD"]);
+    assert_eq!(mark(&mut fixture.database, 999, false).unwrap(), None);
+
+    let read = json!({ "ids": ["m1"], "addLabelIds": [], "removeLabelIds": ["UNREAD"] });
+    let unread = json!({ "ids": ["m2"], "addLabelIds": ["UNREAD"], "removeLabelIds": [] });
+    let sent = [
+        fixture.change_labels(204, &read, json!("")),
+        fixture.change_labels(204, &unread, json!("")),
+    ];
+    fixture.sync().unwrap();
+
+    sent.iter().for_each(Mock::assert);
+    assert!(fixture.changes_left().is_empty());
+}
+
+#[test]
+fn keeps_the_changes_for_later_when_the_access_reads_only() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1"]);
+    fixture.history("10", "10", json!([]));
+    fixture.sync().unwrap();
+    let m1 = fixture.id_of("m1");
+    mark(&mut fixture.database, m1, true).unwrap();
+    let refused = json!({ "error": { "status": "PERMISSION_DENIED",
+        "details": [{ "reason": "ACCESS_TOKEN_SCOPE_INSUFFICIENT" }] } });
+    let body = json!({ "ids": ["m1"], "addLabelIds": ["UNREAD"], "removeLabelIds": [] });
+    let refusal = fixture.change_labels(403, &body, refused);
+
+    fixture.sync().unwrap();
+
+    refusal.assert();
+    assert_eq!(fixture.changes_left(), ["m1 1"]);
+    assert_eq!(
+        fixture.labels_of("m1"),
+        ["INBOX", "UNREAD"],
+        "Gmail's labels do not win"
+    );
+    let can: bool = fixture
+        .database
+        .connection()
+        .query_row("SELECT can_change_mail FROM main.accounts", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert!(!can);
+    fixture.sync().unwrap();
+    refusal.assert();
+}
+
+#[test]
+fn tells_the_reader_whether_gmail_has_the_change_yet() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1"]);
+    fixture.history("10", "10", json!([]));
+    fixture.sync().unwrap();
+    let m1 = fixture.id_of("m1");
+    let read = |database: &Database| crate::messages::read(database, m1).unwrap().unwrap();
+    let before = read(&fixture.database);
+    assert!(before.can_change_mail && !before.change_pending);
+
+    mark(&mut fixture.database, m1, false).unwrap();
+
+    let after = read(&fixture.database);
+    assert!(after.change_pending && !after.summary.unread);
 }

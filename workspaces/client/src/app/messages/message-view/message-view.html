@@ -48,6 +48,12 @@
           }
         </ul>
       }
+      <app-read-state
+        [unread]="mail.unread"
+        [canChangeMail]="mail.canChangeMail"
+        [pending]="mail.changePending"
+        (changed)="readChanged.emit($event)"
+      />
       @if (attachments().length) {
         <ul
           class="attachments"

@@ -38,7 +38,7 @@ pub struct Dashboard {
     pub days: i64,
     pub received: i64,
     pub sent: i64,
-    /// Received messages that Gmail had as unread at the last sync.
+    /// Received messages still unread, here or on Gmail.
     pub unread: i64,
     /// The median time the user takes to reply; None when they never did.
     pub reply_minutes: Option<i64>,

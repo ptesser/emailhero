@@ -2,9 +2,11 @@
 
 mod api;
 mod message;
+mod read_state;
 mod store;
 mod sync;
 
+pub use read_state::mark;
 pub use store::{Attachment, SyncStatus, attachments, message_url, status};
 pub use sync::{Extension, extend, sync_account};
 

@@ -6,6 +6,7 @@ use super::{
     SyncError,
     api::{GmailClient, HistoryRecord, Pace},
     message::Message,
+    read_state,
     store::{self, Listing},
 };
 use crate::{
@@ -18,6 +19,8 @@ use crate::{
 const YEAR: i64 = 365 * 24 * 60 * 60 * 1000;
 // Between a batch and the next, a long first sync looks for new mail.
 const BATCH: usize = 100;
+/// The most messages Gmail changes in one call.
+const CHANGES_AT_ONCE: usize = 1000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Extension {
@@ -63,7 +66,7 @@ fn sync_at_pace(
     cancelled: &AtomicBool,
     pace: Pace,
 ) -> Result<(), SyncError> {
-    let (fingerprint, since) = open_account(database, account_id)?;
+    let (fingerprint, since, can_change_mail) = open_account(database, account_id)?;
     let credentials =
         accounts::google_credentials(secrets, &fingerprint)?.ok_or(AuthError::Expired)?;
     let account = cache_account(database, &fingerprint)?;
@@ -71,12 +74,18 @@ fn sync_at_pace(
         client: GmailClient::new(endpoints, credentials, pace, cancelled)?,
         database,
         account,
+        account_id,
         since,
+        can_change_mail,
     };
     mailbox.update_labels()?;
+    mailbox.send_changes()?;
     loop {
         mailbox.update_listing()?;
-        if mailbox.download(BATCH)? {
+        let done = mailbox.download(BATCH)?;
+        read_state::keep_changes(mailbox.database.connection(), account)?;
+        mailbox.send_changes()?;
+        if done {
             break;
         }
     }
@@ -84,15 +93,15 @@ fn sync_at_pace(
     Ok(())
 }
 
-fn open_account(database: &Database, account_id: i64) -> Result<(String, i64), SyncError> {
+fn open_account(database: &Database, account_id: i64) -> Result<(String, i64, bool), SyncError> {
     let account = database
         .connection()
         .query_row(
             "UPDATE main.accounts SET sync_since = coalesce(sync_since, ?2)
              WHERE id = ?1 AND disconnected_at IS NULL
-             RETURNING fingerprint, sync_since",
+             RETURNING fingerprint, sync_since, can_change_mail",
             [account_id, accounts::now() - YEAR],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
     Ok(account.ok_or(AccountError::Unknown)?)
@@ -111,8 +120,12 @@ fn cache_account(database: &Database, fingerprint: &str) -> Result<i64, SyncErro
 struct Mailbox<'a> {
     client: GmailClient<'a>,
     database: &'a mut Database,
+    /// In `cache.db`.
     account: i64,
+    /// In `workspace.db`.
+    account_id: i64,
     since: i64,
+    can_change_mail: bool,
 }
 
 impl Mailbox<'_> {
@@ -121,6 +134,39 @@ impl Mailbox<'_> {
         let transaction = self.database.write()?;
         store::replace_labels(&transaction, self.account, &labels)?;
         Ok(transaction.commit()?)
+    }
+
+    /// Sends to Gmail what the user marked read or unread here.
+    fn send_changes(&mut self) -> Result<(), SyncError> {
+        if !self.can_change_mail {
+            return Ok(());
+        }
+        let changes = read_state::changes(self.database.connection(), self.account)?;
+        for (unread, ids) in [false, true].into_iter().zip(changes) {
+            let (add, remove): (&[&str], &[&str]) = if unread {
+                (&["UNREAD"], &[])
+            } else {
+                (&[], &["UNREAD"])
+            };
+            for chunk in ids.chunks(CHANGES_AT_ONCE) {
+                match self.client.change_labels(chunk, add, remove) {
+                    Ok(()) => {
+                        read_state::sent(self.database.connection(), self.account, chunk, unread)?
+                    }
+                    // the access was given to read only: the changes wait for a new one
+                    Err(SyncError::Auth(AuthError::MissingPermission)) => {
+                        self.database.connection().execute(
+                            "UPDATE main.accounts SET can_change_mail = 0 WHERE id = ?1",
+                            [self.account_id],
+                        )?;
+                        self.can_change_mail = false;
+                        return Ok(());
+                    }
+                    Err(error) => return Err(error),
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Finds what to download, without downloading it.

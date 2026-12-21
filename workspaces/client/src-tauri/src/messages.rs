@@ -1,11 +1,12 @@
 use email_enhancer_core::{
     accounts::now,
+    gmail,
     messages::{self, Found, FoundThreads, LabelCount, MessageDetail},
     search::Filters,
 };
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
-use crate::{data::Data, error::CommandError};
+use crate::{data::Data, error::CommandError, sync};
 
 #[tauri::command(async)]
 pub fn find_messages(
@@ -43,4 +44,16 @@ pub fn read_message(data: State<'_, Data>, id: i64) -> Result<Option<MessageDeta
 #[tauri::command(async)]
 pub fn gmail_labels(data: State<'_, Data>) -> Result<Vec<LabelCount>, CommandError> {
     data.with(|database| Ok(messages::labels(database)?))
+}
+
+/// Marks a message read or unread here at once, then on Gmail with a sync of its account.
+#[tauri::command(async)]
+pub fn mark_read(app: AppHandle, id: i64, unread: bool) -> Result<(), CommandError> {
+    let account = app
+        .state::<Data>()
+        .with(|database| Ok(gmail::mark(database, id, unread)?))?;
+    if let Some(account) = account {
+        sync::start(&app, account);
+    }
+    Ok(())
 }

@@ -173,7 +173,7 @@
     </unit>
     <unit id="dashboard.unread-note">
       <segment>
-        <source>as on Gmail at the last sync</source>
+        <source>received and still to read</source>
       </segment>
     </unit>
     <unit id="dashboard.waiting-count">
@@ -799,6 +799,41 @@
     <unit id="month-chart.sent">
       <segment>
         <source>Sent</source>
+      </segment>
+    </unit>
+    <unit id="read-state.mark-read">
+      <segment>
+        <source>Mark as read</source>
+      </segment>
+    </unit>
+    <unit id="read-state.mark-unread">
+      <segment>
+        <source>Mark as unread</source>
+      </segment>
+    </unit>
+    <unit id="read-state.on-gmail">
+      <segment>
+        <source>The same on Gmail.</source>
+      </segment>
+    </unit>
+    <unit id="read-state.pending">
+      <segment>
+        <source>Gmail learns it at the next sync.</source>
+      </segment>
+    </unit>
+    <unit id="read-state.read">
+      <segment>
+        <source>Read.</source>
+      </segment>
+    </unit>
+    <unit id="read-state.reconnect">
+      <segment>
+        <source>Gmail learns it once you connect the account again.</source>
+      </segment>
+    </unit>
+    <unit id="read-state.unread">
+      <segment>
+        <source>Unread.</source>
       </segment>
     </unit>
     <unit id="reconnect-note.text">

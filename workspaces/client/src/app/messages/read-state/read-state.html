@@ -1,0 +1,21 @@
+<p role="status">
+  @if (unread()) {
+    <span i18n="@@read-state.unread">Unread.</span>
+  } @else {
+    <span i18n="@@read-state.read">Read.</span>
+  }
+  @if (!canChangeMail()) {
+    <span i18n="@@read-state.reconnect">Gmail learns it once you connect the account again.</span>
+  } @else if (pending()) {
+    <span i18n="@@read-state.pending">Gmail learns it at the next sync.</span>
+  } @else {
+    <span i18n="@@read-state.on-gmail">The same on Gmail.</span>
+  }
+</p>
+<button tuiButton type="button" size="s" appearance="flat" (click)="changed.emit(!unread())">
+  @if (unread()) {
+    <ng-container i18n="@@read-state.mark-read">Mark as read</ng-container>
+  } @else {
+    <ng-container i18n="@@read-state.mark-unread">Mark as unread</ng-container>
+  }
+</button>

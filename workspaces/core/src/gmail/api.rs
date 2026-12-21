@@ -4,8 +4,9 @@ use std::{
     time::{Duration, Instant},
 };
 
-use oauth2::reqwest::{StatusCode, blocking::Client};
+use oauth2::reqwest::{Method, StatusCode, blocking::Client};
 use serde::{Deserialize, de::DeserializeOwned};
+use serde_json::{Value, json};
 
 use super::{SyncError, message::ApiMessage};
 use crate::auth::{
@@ -199,12 +200,37 @@ impl<'a> GmailClient<'a> {
         }
     }
 
+    /// Adds and removes labels on up to 1,000 messages at once.
+    pub fn change_labels(
+        &mut self,
+        ids: &[String],
+        add: &[&str],
+        remove: &[&str],
+    ) -> Result<(), SyncError> {
+        let body = json!({ "ids": ids, "addLabelIds": add, "removeLabelIds": remove });
+        self.call(Method::POST, "messages/batchModify", &[], Some(&body), 50)?;
+        Ok(())
+    }
+
     fn get<T: DeserializeOwned>(
         &mut self,
         path: &str,
         query: &[(&str, &str)],
         units: u32,
     ) -> Result<T, SyncError> {
+        let body = self.call(Method::GET, path, query, None, units)?;
+        serde_json::from_str(&body).map_err(|error| google::network(error).into())
+    }
+
+    /// The body of the answer.
+    fn call(
+        &mut self,
+        method: Method,
+        path: &str,
+        query: &[(&str, &str)],
+        body: Option<&Value>,
+        units: u32,
+    ) -> Result<String, SyncError> {
         let query: Vec<_> = query
             .iter()
             .filter(|(_, value)| !value.is_empty())
@@ -215,19 +241,25 @@ impl<'a> GmailClient<'a> {
             let token = self.access_token()?;
             self.wait_until(self.next_call)?;
             self.next_call = Instant::now() + self.pace.per_unit * units;
-            let answer = self
+            let mut request = self
                 .http
-                .get(format!("{}/gmail/v1/users/me/{path}", self.endpoints.gmail))
+                .request(
+                    method.clone(),
+                    format!("{}/gmail/v1/users/me/{path}", self.endpoints.gmail),
+                )
                 .query(&query)
-                .bearer_auth(token)
+                .bearer_auth(token);
+            if let Some(body) = body {
+                request = request
+                    .header("content-type", "application/json")
+                    .body(body.to_string());
+            }
+            let answer = request
                 .send()
                 .and_then(|response| Ok((response.status(), response.text()?)));
             attempt += 1;
             let error = match answer {
-                Ok((status, body)) if status.is_success() => {
-                    return serde_json::from_str(&body)
-                        .map_err(|error| google::network(error).into());
-                }
+                Ok((status, body)) if status.is_success() => return Ok(body),
                 Ok((StatusCode::NOT_FOUND, _)) => return Err(SyncError::NotFound),
                 Ok((StatusCode::UNAUTHORIZED, _)) if !renewed => {
                     renewed = true;
@@ -237,6 +269,9 @@ impl<'a> GmailClient<'a> {
                 Ok((StatusCode::UNAUTHORIZED, _)) => return Err(AuthError::Expired.into()),
                 Ok((status, body)) if google::is_api_disabled(status, &body) => {
                     return Err(AuthError::ApiDisabled.into());
+                }
+                Ok((StatusCode::FORBIDDEN, body)) if lacks_permission(&body) => {
+                    return Err(AuthError::MissingPermission.into());
                 }
                 Ok((status, body)) if is_rate_limit(status, &body) => SyncError::RateLimited,
                 Ok((status, _)) if status.is_server_error() => {
@@ -278,6 +313,13 @@ impl<'a> GmailClient<'a> {
             thread::sleep(left.min(CANCEL_POLL));
         }
     }
+}
+
+/// The access was given for less than what was asked, such as reading only.
+fn lacks_permission(body: &str) -> bool {
+    ["insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"]
+        .iter()
+        .any(|reason| body.contains(reason))
 }
 
 fn is_rate_limit(status: StatusCode, body: &str) -> bool {

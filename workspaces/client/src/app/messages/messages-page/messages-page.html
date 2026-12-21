@@ -119,6 +119,7 @@
             (noteAdded)="addNote(open.id, $event)"
             (noteUpdated)="updateNote($event)"
             (noteDeleted)="deleteNote($event)"
+            (readChanged)="markRead(open.id, $event)"
           />
         } @else {
           <p i18n="@@messages.gone">This message is no longer here.</p>

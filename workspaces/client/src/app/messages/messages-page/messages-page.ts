@@ -13,7 +13,13 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TuiButton, TuiLink, TuiLoader } from '@taiga-ui/core';
 import { debounceTime } from 'rxjs';
-import { Desktop, errorCode, FoundThreads, MessageFilters } from '../../core/desktop';
+import {
+  Desktop,
+  errorCode,
+  FoundThreads,
+  MessageDetail,
+  MessageFilters,
+} from '../../core/desktop';
 import { MailFilters } from '../../core/mail-filters';
 import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
 import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
@@ -138,9 +144,11 @@ export class MessagesPage {
     source: () => (this.search.hasValue() ? this.search.value() : undefined),
     computation: (found, previous) => found ?? previous?.value,
   });
+  /** Opening marks a message read once: marked unread again, it stays so while it is open. */
+  private markedOnOpening: number | null = null;
   protected readonly message = resource({
     params: () => this.selected() ?? undefined,
-    loader: ({ params }) => this.desktop.readMessage(params),
+    loader: ({ params }) => this.readOnOpening(params),
   });
   private readonly tagList = resource({ loader: () => this.desktop.tags() });
   protected readonly tags = computed(() => (this.tagList.hasValue() ? this.tagList.value() : []));
@@ -182,6 +190,10 @@ export class MessagesPage {
     return this.run(() => this.desktop.deleteNote(note));
   }
 
+  protected markRead(message: number, unread: boolean): Promise<void> {
+    return this.run(() => this.desktop.markRead(message, unread));
+  }
+
   protected open(message: number | null): void {
     this.error.set(null);
     this.selected.set(message);
@@ -189,6 +201,22 @@ export class MessagesPage {
 
   protected codeOf(error: Error): string {
     return errorCode(error.cause ?? error);
+  }
+
+  private async readOnOpening(id: number): Promise<MessageDetail | null> {
+    const message = await this.desktop.readMessage(id);
+    if (!message?.unread || this.markedOnOpening === id) {
+      return message;
+    }
+    this.markedOnOpening = id;
+    try {
+      await this.desktop.markRead(id, false);
+    } catch (error) {
+      this.error.set(errorCode(error));
+      return message;
+    }
+    this.search.reload();
+    return this.desktop.readMessage(id);
   }
 
   private async find({ query, filters, limit, grouping }: Search): Promise<Results> {
