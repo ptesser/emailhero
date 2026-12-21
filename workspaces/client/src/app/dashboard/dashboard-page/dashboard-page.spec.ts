@@ -5,7 +5,13 @@ import { Account, Dashboard, Desktop } from '../../core/desktop';
 import { MailFilters } from '../../core/mail-filters';
 import { DashboardPage } from './dashboard-page';
 
-const ada: Account = { id: 1, provider: 'gmail', email: 'ada@example.com', connected: true };
+const ada: Account = {
+  id: 1,
+  provider: 'gmail',
+  email: 'ada@example.com',
+  connected: true,
+  canChangeMail: true,
+};
 const work: Account = { ...ada, id: 2, email: 'work@example.com' };
 const figures: Dashboard = {
   since: '2026-01-01',

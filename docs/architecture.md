@@ -34,12 +34,11 @@ content, metadata, attachments, or tokens leave the machine without explicit use
   (macOS Keychain, Windows Credential Manager, Linux Secret Service). They are never written to
   SQLite or export archives. One entry holds the Google client, and one per account its refresh token
   with the client that obtained it. The client secret is never sent back to the window.
-- **v1 Gmail scope**: `gmail.readonly` with incremental sync via Gmail `historyId`. Write actions
-  (archive, labels, drafts, send) are deferred past v1.
-- **Writing Gmail labels (planned, after v1)**: applying a label needs the broader `gmail.modify`
-  scope. It will be opt-in per account, through a new sign-in, because Google has no incremental
-  authorization for desktop apps; accounts that do not opt in stay read-only. Until then the sync
-  keeps the Gmail id of each label beside its name, as writing needs the id.
+- **Gmail scope**: `gmail.modify`, with incremental sync via Gmail `historyId`. The app uses it to read
+  the mail and to change its labels, such as `UNREAD`; Google describes it as able to send too, and
+  the app says so where it asks. It cannot delete for good. Google has no incremental authorization
+  for desktop apps, so an account connected when the app asked for `gmail.readonly` keeps reading
+  and is asked to connect again (`accounts.can_change_mail`). Archive, drafts and send stay out.
 - **Gmail labels in the app**: each message carries the labels the user made, with the colours chosen
   in Gmail, and whether it is starred or important. System labels and categories (Promotions,
   Social…) are not shown. The labels of all accounts are listed together by name, with their

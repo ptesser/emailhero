@@ -7,6 +7,7 @@ const WORKSPACE: &[M] = &[
     M::up(include_str!("workspace/003_sync_since.sql")),
     M::up(include_str!("workspace/004_tag_colors.sql")),
     M::up(include_str!("workspace/005_settings.sql")),
+    M::up(include_str!("workspace/006_mail_changes.sql")),
 ];
 const CACHE: &[M] = &[
     M::up(include_str!("cache/001_messages.sql")),

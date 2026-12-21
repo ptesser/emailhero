@@ -12,6 +12,8 @@ export interface Account {
   email: string;
   /** False when it was removed and its tags and notes were kept. */
   connected: boolean;
+  /** False when it was connected while the app only asked to read the mail. */
+  canChangeMail: boolean;
 }
 
 export interface GoogleClientInfo {

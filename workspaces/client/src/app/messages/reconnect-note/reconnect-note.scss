@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-status-warning-pale);
+}
+
+p {
+  flex: 1 1 26rem;
+  margin: 0;
+}

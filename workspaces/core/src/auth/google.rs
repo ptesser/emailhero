@@ -10,7 +10,8 @@ use serde::{Deserialize, Serialize};
 
 use super::{AuthError, loopback::Loopback};
 
-pub const READ_MAIL_SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
+/// Reads the mail and changes its labels, such as `UNREAD`; Google says it could also send.
+pub const MAIL_SCOPE: &str = "https://www.googleapis.com/auth/gmail.modify";
 
 /// The OAuth client the user created in their own Google Cloud project, shared by all accounts.
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -78,7 +79,7 @@ pub fn sign_in(
     let (challenge, verifier) = PkceCodeChallenge::new_random_sha256();
     let (url, state) = oauth
         .authorize_url(CsrfToken::new_random)
-        .add_scope(Scope::new(READ_MAIL_SCOPE.into()))
+        .add_scope(Scope::new(MAIL_SCOPE.into()))
         .set_pkce_challenge(challenge)
         .add_extra_param("access_type", "offline")
         // consent: without it Google gives no refresh token to an account connected before
@@ -101,7 +102,7 @@ pub fn sign_in(
     // the consent page lets the user leave the permission unchecked
     let granted = tokens
         .scopes()
-        .is_none_or(|scopes| scopes.iter().any(|scope| scope.as_str() == READ_MAIL_SCOPE));
+        .is_none_or(|scopes| scopes.iter().any(|scope| scope.as_str() == MAIL_SCOPE));
     if !granted {
         return Err(AuthError::MissingPermission);
     }
@@ -202,7 +203,7 @@ mod tests {
     use url::Url;
 
     const TOKENS: &str = r#"{"access_token":"at","token_type":"Bearer","expires_in":3599,
-        "refresh_token":"rt","scope":"https://www.googleapis.com/auth/gmail.readonly"}"#;
+        "refresh_token":"rt","scope":"https://www.googleapis.com/auth/gmail.modify"}"#;
     const PROFILE: &str = r#"{"emailAddress":"ada@example.com","historyId":"1"}"#;
 
     /// Signs in with a user who consents at once, on a Google that gives these answers.
@@ -265,13 +266,13 @@ mod tests {
     }
 
     #[test]
-    fn asks_for_read_access_and_returns_the_account() {
+    fn asks_for_access_to_the_mail_and_returns_the_account() {
         let (result, asked) = sign_in_with(&google(TOKENS, 200, PROFILE), None);
 
         let authorization = result.unwrap();
         assert_eq!(authorization.email, "ada@example.com");
         assert_eq!(authorization.credentials.refresh_token, "rt");
-        assert_eq!(asked["scope"], READ_MAIL_SCOPE);
+        assert_eq!(asked["scope"], MAIL_SCOPE);
         assert_eq!(asked["access_type"], "offline");
         assert_eq!(asked["prompt"], "select_account consent");
         assert_eq!(asked["code_challenge_method"], "S256");
@@ -299,8 +300,8 @@ mod tests {
     }
 
     #[test]
-    fn refuses_an_account_without_the_permission_to_read() {
-        let tokens = TOKENS.replace(READ_MAIL_SCOPE, "openid");
+    fn refuses_an_account_without_the_permission() {
+        let tokens = TOKENS.replace(MAIL_SCOPE, "openid");
         let (result, _) = sign_in_with(&google(&tokens, 200, PROFILE), None);
         assert!(matches!(result, Err(AuthError::MissingPermission)));
     }

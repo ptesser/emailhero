@@ -11,7 +11,13 @@ import {
 import { MailFilters } from '../../core/mail-filters';
 import { MessagesPage } from './messages-page';
 
-const ada: Account = { id: 1, provider: 'gmail', email: 'ada@example.com', connected: true };
+const ada: Account = {
+  id: 1,
+  provider: 'gmail',
+  email: 'ada@example.com',
+  connected: true,
+  canChangeMail: true,
+};
 const work: Account = { ...ada, id: 2, email: 'work@example.com' };
 
 const summary = (id: number): MessageSummary => ({
@@ -235,4 +241,10 @@ it('opens on the search and on the message a link asks for', async () => {
   expect(findMessages).toHaveBeenLastCalledWith('from:bob', inbox, 50);
   expect(page.querySelector('input')!.value).toBe('from:bob');
   expect(page.querySelector('app-message-view')?.textContent).toContain('Text 7');
+});
+
+it('asks to connect again the accounts that can only read the mail', async () => {
+  const { page } = await render({ accounts: async () => [ada, { ...work, canChangeMail: false }] });
+
+  expect(page.querySelector('app-reconnect-note strong')?.textContent).toBe('work@example.com');
 });

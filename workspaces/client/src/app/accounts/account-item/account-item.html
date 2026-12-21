@@ -3,10 +3,14 @@
     <strong>{{ account().email }}</strong>
     @if (!account().connected) {
       <span i18n="@@account.disconnected">Removed: its tags and notes are kept</span>
+    } @else if (!account().canChangeMail) {
+      <span class="read-only" i18n="@@account.read-only"
+        >Connected to read only: connect it again to mark the mail read on Gmail too</span
+      >
     }
   </div>
   @if (!confirming()) {
-    @if (!account().connected) {
+    @if (!account().connected || !account().canChangeMail) {
       <button
         tuiButton
         type="button"

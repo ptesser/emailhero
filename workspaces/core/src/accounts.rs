@@ -33,6 +33,8 @@ pub struct Account {
     pub email: String,
     /// False for an account that was removed while its tags and notes were kept.
     pub connected: bool,
+    /// False for an account connected when the app only asked to read the mail.
+    pub can_change_mail: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,7 +69,7 @@ pub(crate) fn google_credentials(
 
 pub fn list(database: &Database) -> Result<Vec<Account>, AccountError> {
     let mut query = database.connection().prepare(
-        "SELECT id, provider, email, disconnected_at IS NULL FROM accounts
+        "SELECT id, provider, email, disconnected_at IS NULL, can_change_mail FROM accounts
          ORDER BY email COLLATE NOCASE, provider",
     )?;
     let accounts = query
@@ -89,10 +91,11 @@ pub fn connect_google(
         &serde_json::to_string(&authorization.credentials)?,
     )?;
     Ok(database.connection().query_row(
-        "INSERT INTO accounts (provider, fingerprint, email, created_at) VALUES (?1, ?2, ?3, ?4)
+        "INSERT INTO accounts (provider, fingerprint, email, created_at, can_change_mail)
+         VALUES (?1, ?2, ?3, ?4, 1)
          ON CONFLICT (provider, fingerprint)
-         DO UPDATE SET email = excluded.email, disconnected_at = NULL
-         RETURNING id, provider, email, disconnected_at IS NULL",
+         DO UPDATE SET email = excluded.email, disconnected_at = NULL, can_change_mail = 1
+         RETURNING id, provider, email, disconnected_at IS NULL, can_change_mail",
         params![provider.as_str(), fingerprint, authorization.email, now()],
         read_account,
     )?)
@@ -158,6 +161,7 @@ fn read_account(row: &Row) -> rusqlite::Result<Account> {
         provider: row.get(1)?,
         email: row.get(2)?,
         connected: row.get(3)?,
+        can_change_mail: row.get(4)?,
     })
 }
 
@@ -272,6 +276,21 @@ mod tests {
             .collect();
         assert_eq!(emails, ["Ada@example.com", "bob@example.com"]);
         assert_eq!(fixture.secrets.0.borrow().len(), 2);
+    }
+
+    #[test]
+    fn lets_an_account_connected_to_read_only_change_the_mail_once_connected_again() {
+        let fixture = Fixture::new();
+        let ada = fixture.connect("ada@example.com");
+        assert!(ada.can_change_mail);
+        fixture
+            .database
+            .connection()
+            .execute("UPDATE accounts SET can_change_mail = 0", [])
+            .unwrap();
+        assert!(!list(&fixture.database).unwrap()[0].can_change_mail);
+
+        assert!(fixture.connect("ada@example.com").can_change_mail);
     }
 
     #[test]

@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { AccountItem } from './account-item';
 
-async function render(connected: boolean) {
+async function render(connected: boolean, canChangeMail = true) {
   const fixture = TestBed.createComponent(AccountItem);
   fixture.componentRef.setInput('account', {
     id: 1,
     provider: 'gmail',
     email: 'ada@example.com',
     connected,
+    canChangeMail,
   });
   const removed: { erase: boolean }[] = [];
   fixture.componentInstance.removed.subscribe((choice) => removed.push(choice));
@@ -40,4 +41,12 @@ it('only offers to delete what a removed account left', async () => {
 
   expect(item.querySelector('.keep')).toBeNull();
   expect(item.querySelector('.erase')).not.toBeNull();
+});
+
+it('offers to connect again an account that can only read the mail', async () => {
+  const { item } = await render(true, false);
+
+  expect(item.querySelector('.read-only')?.textContent).toContain('connect it again');
+  expect(item.querySelector('button')?.textContent).toContain('Connect again');
+  expect((await render(true)).item.querySelector('.read-only')).toBeNull();
 });

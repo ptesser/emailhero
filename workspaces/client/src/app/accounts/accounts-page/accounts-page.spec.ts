@@ -3,7 +3,13 @@ import { provideTaiga } from '@taiga-ui/core';
 import { Account, Desktop, GoogleClientInfo } from '../../core/desktop';
 import { AccountsPage } from './accounts-page';
 
-const ada: Account = { id: 1, provider: 'gmail', email: 'ada@example.com', connected: true };
+const ada: Account = {
+  id: 1,
+  provider: 'gmail',
+  email: 'ada@example.com',
+  connected: true,
+  canChangeMail: true,
+};
 
 async function render(desktop: Partial<Desktop>, client: GoogleClientInfo | null) {
   TestBed.configureTestingModule({

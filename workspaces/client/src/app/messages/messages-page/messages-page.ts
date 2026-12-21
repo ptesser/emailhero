@@ -22,6 +22,7 @@ import { FilterBar } from '../../shared/filter-bar/filter-bar';
 import { MessageList } from '../message-list/message-list';
 import { MessageSearch } from '../message-search/message-search';
 import { MessageView } from '../message-view/message-view';
+import { ReconnectNote } from '../reconnect-note/reconnect-note';
 import { TagFilter } from '../tag-filter/tag-filter';
 
 const pageSize = 50;
@@ -51,6 +52,7 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
     MessageList,
     MessageSearch,
     MessageView,
+    ReconnectNote,
     RouterLink,
     TagFilter,
     TuiButton,
@@ -89,6 +91,12 @@ export class MessagesPage {
     this.accountList.hasValue()
       ? this.accountList.value().filter((account) => account.connected)
       : undefined,
+  );
+  /** Connected when the app only asked to read the mail. */
+  protected readonly readOnly = computed(() =>
+    (this.accounts() ?? [])
+      .filter((account) => !account.canChangeMail)
+      .map((account) => account.email),
   );
   protected readonly chosen = computed<MessageFilters>(() => this.filters.among(this.accounts()));
   private readonly labelList = resource({ loader: () => this.desktop.gmailLabels() });

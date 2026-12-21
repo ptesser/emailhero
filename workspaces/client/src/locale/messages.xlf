@@ -33,7 +33,7 @@
     </unit>
     <unit id="command-error.missing-permission">
       <segment>
-        <source>The permission to read your mail was not granted. Try again and leave it checked on the Google page.</source>
+        <source>The permission to read and change your mail was not granted. Try again and allow it on the Google page.</source>
       </segment>
     </unit>
     <unit id="command-error.network">
@@ -269,6 +269,11 @@
     <unit id="account.erase-question">
       <segment>
         <source> The tags and notes of this account are deleted for good. </source>
+      </segment>
+    </unit>
+    <unit id="account.read-only">
+      <segment>
+        <source>Connected to read only: connect it again to mark the mail read on Gmail too</source>
       </segment>
     </unit>
     <unit id="account.reconnect">
@@ -794,6 +799,16 @@
     <unit id="month-chart.sent">
       <segment>
         <source>Sent</source>
+      </segment>
+    </unit>
+    <unit id="reconnect-note.text">
+      <segment>
+        <source> To mark the messages read on Gmail too, connect again <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ emails().join(&apos;, &apos;) }}"/></pc>. Google asks for the permission to read, write and send mail: the app only uses it to mark the mail read or unread. </source>
+      </segment>
+    </unit>
+    <unit id="reconnect-note.to-accounts">
+      <segment>
+        <source>Go to the accounts</source>
       </segment>
     </unit>
     <unit id="semantic.enable">

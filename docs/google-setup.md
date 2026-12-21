@@ -25,10 +25,14 @@ account again.
 1. Choose **Connect a Google account**. Your browser opens on the Google sign-in page.
 2. Choose the account. For an External project Google warns that it has not verified the app: the
    project is yours, so you can continue.
-3. Leave the permission to read your mail checked and confirm.
+3. Allow the app to read and change your mail, and confirm.
 4. Close the tab and go back to the app.
 
-The app never sees your password. It can read mail, and cannot send, change or delete it.
+The app never sees your password. Google calls the permission "read, compose and send", and it
+cannot delete mail for good. The app only reads the mail and marks it read or unread.
+
+An account connected before the app marked the mail read stays read only: connect it again from
+**Accounts** to let the app mark it on Gmail too.
 
 ## Removing an account
 
@@ -45,4 +49,4 @@ To withdraw the permission on Google too, remove the app from
 | The Gmail API is not enabled | Repeat step 2, then wait a few minutes |
 | Google refused the request | Check the client ID and the secret, and that the type is Desktop app |
 | Google shows "Access blocked" or error 403 | Add the address to the test users (step 3) |
-| The permission was not granted | Connect again and leave the permission checked |
+| The permission was not granted | Connect again and allow the permission |

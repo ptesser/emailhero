@@ -5,7 +5,13 @@ import { Account, Desktop, SemanticStatus, Topic } from '../../core/desktop';
 import { ViewSettings } from '../../core/view-settings';
 import { TopicsPage } from './topics-page';
 
-const ada: Account = { id: 1, provider: 'gmail', email: 'ada@example.com', connected: true };
+const ada: Account = {
+  id: 1,
+  provider: 'gmail',
+  email: 'ada@example.com',
+  connected: true,
+  canChangeMail: true,
+};
 const inbox = { accountId: null, place: 'inbox', label: null, months: 12 };
 const ready: SemanticStatus = {
   enabled: true,

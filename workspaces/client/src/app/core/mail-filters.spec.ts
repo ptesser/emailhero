@@ -2,7 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { Account } from './desktop';
 import { MailFilters } from './mail-filters';
 
-const ada: Account = { id: 1, provider: 'gmail', email: 'ada@example.com', connected: true };
+const ada: Account = {
+  id: 1,
+  provider: 'gmail',
+  email: 'ada@example.com',
+  connected: true,
+  canChangeMail: true,
+};
 
 beforeEach(() => localStorage.clear());
 

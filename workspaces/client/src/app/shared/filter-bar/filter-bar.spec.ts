@@ -3,7 +3,13 @@ import { provideTaiga } from '@taiga-ui/core';
 import { Account, MessageFilters } from '../../core/desktop';
 import { FilterBar } from './filter-bar';
 
-const ada: Account = { id: 1, provider: 'gmail', email: 'ada@example.com', connected: true };
+const ada: Account = {
+  id: 1,
+  provider: 'gmail',
+  email: 'ada@example.com',
+  connected: true,
+  canChangeMail: true,
+};
 const work: Account = { ...ada, id: 2, email: 'work@example.com' };
 const chosen: MessageFilters = { accountId: null, place: 'inbox', label: null, months: 12 };
 

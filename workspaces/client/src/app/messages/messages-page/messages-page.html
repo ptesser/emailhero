@@ -7,6 +7,9 @@
     <a tuiLink routerLink="/accounts" i18n="@@messages.to-accounts">Go to the accounts</a>
   </p>
 } @else {
+  @if (readOnly().length) {
+    <app-reconnect-note [emails]="readOnly()" />
+  }
   @if (listShown() && accounts(); as accounts) {
     <app-filter-bar
       [filters]="chosen()"
