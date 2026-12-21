@@ -213,16 +213,23 @@ they survive a rebuilt cache. They never leave the computer.
 
 ## Export and Import
 
-Two complementary mechanisms protect local user data:
+Two complementary mechanisms protect local user data (`workspaces/core/src/export`):
 
-1. **Consistent snapshot backup**: atomic copy of `workspace.db` via SQLite `VACUUM INTO` / Backup
-   API (never copying a live WAL file directly), with optional passphrase encryption.
-2. **Portable versioned archive** (`email-enhancer-export-v1.zip`):
-   - `manifest.json` with `schema_version`, app version, timestamp, SHA-256 checksums, and included
-     sections.
-   - Human-readable JSON/JSONL files per domain (`tags.json`, `annotations.jsonl`, `rules.json`,
-     `dashboards.json`, `saved_searches.json`, `ai_artifacts.jsonl`).
-   - Optional checkbox to include message snapshots (`.eml` / JSONL) for offline archiving.
+1. **Consistent snapshot backup**: before every import, `VACUUM main INTO` copies `workspace.db` to
+   `backups/workspace-before-import-<unix ms>.db` beside it (never copying a live WAL file directly).
+   Backups are kept until the user deletes them.
+2. **Portable versioned archive** (`email-enhancer-export-v1.zip`, written to a `.part` file and
+   renamed when complete):
+   - `manifest.json`: `schema_version`, app version, `created_at` (Unix ms), the sections included,
+     and the SHA-256 of each file. An import refuses a file whose checksum does not match, or whose
+     `schema_version` is newer than the app's.
+   - `annotations.json` (always): tags with colour and dates, and per account (provider, fingerprint,
+     address) the messages that carry tags or notes, by stable key.
+   - `settings.json` (optional): the `settings` table of `workspace.db` and, as an opaque value, the
+     settings the window keeps in its own storage.
+   - `accounts.json` (optional): addresses and how far back to sync; never an access.
+   - `messages.jsonl` (optional, off by default): one downloaded message a line, as an archive; an
+     import leaves it in the file.
    - **Never** includes OAuth tokens, secrets, or rebuildable embeddings.
 
 ### Reconciliation and Import Safety
@@ -232,5 +239,12 @@ Two complementary mechanisms protect local user data:
   SQLite row IDs.
 - Tags and notes belong to one account: the same email received by two accounts is two messages.
   Only an import may link them by `Message-ID`, and the user confirms each proposal in the preview.
-- Import always supports a dry-run preview (new, conflicting, orphaned items), explicit merge modes
-  (`skip`, `overwrite`, `keep_newest`), and schema migrations keyed by `schema_version`.
+- Import always supports a dry-run preview: the same merge in a transaction that is rolled back,
+  counting new items, conflicting ones (here and in the file, but different), and orphaned ones (on
+  mail not downloaded here; they show once it is). An account the file names but this computer lacks
+  is added disconnected, to connect again.
+- Merge modes for a tag colour or a note present on both sides: `keep_newest` (default, by
+  `updated_at`), `skip` (keep the one here), `overwrite` (take the file's). A note is the same note
+  when it was written at the same time on the same message.
+- Settings carry no date: those here stay unless the mode is `overwrite` or this computer has none.
+- Future `schema_version`s will be migrated on import, keyed by the manifest's version.
