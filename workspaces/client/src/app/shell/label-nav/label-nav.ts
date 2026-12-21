@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TuiIcon } from '@taiga-ui/core';
 import { LabelCount } from '../../core/desktop';
-import { labelTree } from './label-tree';
+import { labelTree } from '../../shared/gmail-label/label-tree';
 
 @Component({
   selector: 'app-label-nav',

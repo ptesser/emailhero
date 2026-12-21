@@ -4,6 +4,7 @@ import { provideTaiga } from '@taiga-ui/core';
 import { Desktop } from '../core/desktop';
 import { LanguageSettings } from '../core/language';
 import { MailFilters } from '../core/mail-filters';
+import { choose, menu } from '../shared/choice-select/choice-select.testing';
 import { Shell } from './shell';
 
 beforeEach(() => localStorage.clear());
@@ -47,11 +48,9 @@ it('starts with the dashboard and keeps the names of the sections when it is clo
 });
 
 it('hands the chosen language to the settings', async () => {
-  const { shell, use } = await render(true);
+  const { fixture, use } = await render(true);
 
-  const select = shell.querySelector('select')!;
-  select.value = 'it';
-  select.dispatchEvent(new Event('change'));
+  choose(menu(fixture, 'Language'), 'Italiano');
 
   expect(use).toHaveBeenCalledWith('it');
 });

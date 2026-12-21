@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { Desktop, SemanticState, SemanticStatus } from '../../core/desktop';
+import { choose, menu } from '../../shared/choice-select/choice-select.testing';
 import { SemanticPage } from './semantic-page';
 
 const status = (state: SemanticState, changes: Partial<SemanticStatus> = {}): SemanticStatus => ({
@@ -72,9 +73,7 @@ it('says when everything is read, and changes the model', async () => {
   const { fixture, page, setSemantic } = await render(status('ready', { done: 1000 }));
   expect(text(page)).toContain('Ready: 1,000 messages read');
 
-  const select = page.querySelector('select')!;
-  select.selectedIndex = 2;
-  select.dispatchEvent(new Event('change'));
+  choose(menu(fixture, 'Model'), 'qwen3-embedding:4b (slower, maybe more precise)');
   await fixture.whenStable();
 
   expect(setSemantic).toHaveBeenCalledWith(true, 'qwen3-embedding:4b');

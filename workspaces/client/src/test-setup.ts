@@ -5,3 +5,12 @@ window.matchMedia ??= () =>
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }) as never;
+
+// nor editing commands, with which Taiga types the option picked into a combo box
+document.execCommand ??= (command: string, _ui?: boolean, text?: string) => {
+  const field = document.activeElement;
+  if (!(field instanceof HTMLInputElement)) return false;
+  field.value = command === 'insertText' ? (text ?? '') : '';
+  field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: command }));
+  return true;
+};

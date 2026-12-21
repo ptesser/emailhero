@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TuiButton } from '@taiga-ui/core';
-import { Account, MessageFilters, Place } from '../../core/desktop';
+import { Account, LabelCount, MessageFilters, Place } from '../../core/desktop';
 import { Choice, ChoiceGroup } from '../choice-group/choice-group';
 import { ChoiceSelect } from '../choice-select/choice-select';
+import { LabelSelect } from '../label-select/label-select';
 
 @Component({
   selector: 'app-filter-bar',
-  imports: [ChoiceGroup, ChoiceSelect, TuiButton],
+  imports: [ChoiceGroup, ChoiceSelect, LabelSelect, TuiButton],
   templateUrl: './filter-bar.html',
   styleUrl: './filter-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,8 +15,7 @@ import { ChoiceSelect } from '../choice-select/choice-select';
 export class FilterBar {
   readonly filters = input.required<MessageFilters>();
   readonly accounts = input.required<readonly Account[]>();
-  /** The names of the Gmail labels. */
-  readonly labels = input.required<readonly string[]>();
+  readonly labels = input.required<readonly LabelCount[]>();
   readonly changed = input(false);
   readonly placeChange = output<Place>();
   readonly accountChange = output<number | null>();
@@ -39,15 +39,4 @@ export class FilterBar {
     { value: null, name: $localize`:@@account-filter.all:All accounts` },
     ...this.accounts().map((account) => ({ value: account.id, name: account.email })),
   ]);
-  protected readonly labelChoices = computed<Choice<string | null>[]>(() => {
-    const chosen = this.filters().label;
-    const names =
-      chosen === null || this.labels().includes(chosen)
-        ? this.labels()
-        : [...this.labels(), chosen];
-    return [
-      { value: null, name: $localize`:@@filters.any-label:Any label` },
-      ...names.map((name) => ({ value: name, name })),
-    ];
-  });
 }

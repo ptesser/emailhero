@@ -1,10 +1,15 @@
-<label>
-  <ng-content />
-  <select [attr.aria-label]="label()" (change)="choose($event)">
+<tui-textfield
+  tuiChevron
+  tuiTextfieldSize="m"
+  [tuiTextfieldCleaner]="false"
+  [stringify]="stringify"
+  [identityMatcher]="same"
+>
+  <label tuiLabel>{{ label() }}</label>
+  <input tuiSelect [ngModel]="current()" (ngModelChange)="choose($event)" />
+  <tui-data-list *tuiDropdown>
     @for (choice of choices(); track choice.value) {
-      <option [value]="choice.value ?? ''" [selected]="choice.value === selected()">
-        {{ choice.name }}
-      </option>
+      <button tuiOption type="button" [value]="choice">{{ choice.name }}</button>
     }
-  </select>
-</label>
+  </tui-data-list>
+</tui-textfield>

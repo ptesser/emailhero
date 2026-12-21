@@ -107,7 +107,7 @@ export class MessagesPage {
   protected readonly chosen = computed<MessageFilters>(() => this.filters.among(this.accounts()));
   private readonly labelList = resource({ loader: () => this.desktop.gmailLabels() });
   protected readonly labels = computed(() =>
-    this.labelList.hasValue() ? this.labelList.value().map((label) => label.name) : [],
+    this.labelList.hasValue() ? this.labelList.value() : [],
   );
   private readonly limit = linkedSignal({
     source: () => [this.settledQuery(), this.chosen(), this.view.grouping()],

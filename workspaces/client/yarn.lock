@@ -936,6 +936,28 @@
   resolved "https://registry.yarnpkg.com/@lmdb/lmdb-win32-x64/-/lmdb-win32-x64-3.5.9.tgz#56718d2589de1051910eaab6569ff5b4a645ebd8"
   integrity sha512-UP0dMDLQ9z8V7VcasGsd9zvHdwwsYT2tQ7u37h5sGzoyLB+S3UHPEzj9lssH7JqF/U8kB3IwJGkYwLTOkoEzNw==
 
+"@maskito/angular@^5.6.1":
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/@maskito/angular/-/angular-5.7.0.tgz#7db5211dd2ec555e5eb846d329ad3ff01fe4c7af"
+  integrity sha512-16akxd1OnOmJmfZAjYoU4bLOpblDm2bAbujh365Tm4p8iTBwB9not2+rar1d3tKKEh8b3ac3JNgAVy44+KFGJQ==
+  dependencies:
+    tslib "2.9.1"
+
+"@maskito/core@^5.6.1":
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/@maskito/core/-/core-5.7.0.tgz#4b1eae16bf54bfe270a09b29c4b85964191d9d99"
+  integrity sha512-HXJ0n1HsqAgCtCX+/1mvQiFSdr9CH0KNAyQznUy0lEZ7X8HW0ebbqE/+dR+HYlxrq/Q75EZzCk05xOu1hvhVXA==
+
+"@maskito/kit@^5.6.1":
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/@maskito/kit/-/kit-5.7.0.tgz#53c8d2f9c9e9d079123c7eb790aad02ad7fcd109"
+  integrity sha512-knRLHjbFmum2L/LkxATE7HOZCGZh9kNRUDL5qKHEKYKZmJ41HucWN+pt+yzHRde4shpg5qxjVYkmH1RA0yRjTQ==
+
+"@maskito/phone@^5.6.1":
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/@maskito/phone/-/phone-5.7.0.tgz#fa64bd5bedd3dc18c009ceab1fd94b3c4804a2e0"
+  integrity sha512-AFJmR5raVYBpIju/aJ6InkoqUG7/PbGZUTCK+vSzsOQTOSvoVrkQHqBZdDh7VdTUDI9l+CzzlPQYS0ve9WhpQw==
+
 "@modelcontextprotocol/core@2.4.0":
   version "2.4.0"
   resolved "https://registry.yarnpkg.com/@modelcontextprotocol/core/-/core-2.4.0.tgz#c7f1a505452c3a0ad666d9a6e78a5804d8d8d0d9"
@@ -1675,6 +1697,13 @@
   integrity sha512-yZIk0LwipK/3YCxJm7HHWClyX2TroC3OyaJQxDpFdUQAc2ds7kOB6Cke3k6WtIshGPznUTnfw08wRUqAP/xqEg==
   dependencies:
     tslib "^2.3.0"
+
+"@taiga-ui/kit@5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/kit/-/kit-5.37.0.tgz#ab552c2f7c89d03803bf032220488a4805ea0770"
+  integrity sha512-snjpO3SKjflnjam4KicUDfgPXWfCGuGD/ndJDIkDuShfmcQlJBAnYb9lN+d94N9CgG+h7ioHDmwOCfEHaE6Pow==
+  dependencies:
+    tslib ">=2.8.1"
 
 "@taiga-ui/polymorpheus@^5.0.1":
   version "5.0.1"
@@ -4009,7 +4038,7 @@ tslib@2.8.1:
   resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.8.1.tgz#612efe4ed235d567e8aba5f2a5fab70280ade83f"
   integrity sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==
 
-tslib@>=2.8.1, tslib@^2.1.0, tslib@^2.3.0, tslib@^2.4.0, tslib@^2.8.1:
+tslib@2.9.1, tslib@>=2.8.1, tslib@^2.1.0, tslib@^2.3.0, tslib@^2.4.0, tslib@^2.8.1:
   version "2.9.1"
   resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.9.1.tgz#8986213ba2f17f38ba39a7c43d0e565a9134ff5f"
   integrity sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==

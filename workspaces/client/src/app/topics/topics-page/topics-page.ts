@@ -75,7 +75,7 @@ export class TopicsPage {
   protected readonly chosen = computed<MessageFilters>(() => this.filters.among(this.accounts()));
   private readonly labelList = resource({ loader: () => this.desktop.gmailLabels() });
   protected readonly labels = computed(() =>
-    this.labelList.hasValue() ? this.labelList.value().map((label) => label.name) : [],
+    this.labelList.hasValue() ? this.labelList.value() : [],
   );
 
   protected readonly semantic = resource({ loader: () => this.desktop.semanticStatus() });

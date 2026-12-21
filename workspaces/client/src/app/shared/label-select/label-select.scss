@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  inline-size: 14rem;
+  max-inline-size: 100%;
+}
+
+.labels {
+  max-block-size: 20rem;
+}
+
+[tuiOption],
+.parent {
+  gap: 0.5rem;
+  padding-inline-start: calc(0.5rem + var(--depth, 0) * 1.125rem);
+}
+
+.parent {
+  display: flex;
+  align-items: center;
+  min-block-size: 2rem;
+  color: var(--tui-text-secondary);
+  font-size: 0.875rem;
+}
+
+tui-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--tui-text-secondary);
+  font-size: 0.75rem;
+}
+
+.none {
+  margin: 0;
+  padding: 0.5rem;
+  color: var(--tui-text-secondary);
+}

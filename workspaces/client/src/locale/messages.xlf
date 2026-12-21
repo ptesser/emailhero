@@ -461,6 +461,11 @@
         <source>None</source>
       </segment>
     </unit>
+    <unit id="label-select.no-match">
+      <segment>
+        <source>No label by this name.</source>
+      </segment>
+    </unit>
     <unit id="language.label">
       <segment>
         <source>Language</source>

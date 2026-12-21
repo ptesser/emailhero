@@ -1,0 +1,40 @@
+<tui-textfield
+  tuiChevron
+  tuiTextfieldSize="m"
+  [tuiTextfieldCleaner]="false"
+  [stringify]="stringify"
+>
+  @if (color(); as color) {
+    <tui-icon icon="@tui.tag" [style.color]="color" />
+  }
+  <label tuiLabel>{{ label() }}</label>
+  <input
+    tuiComboBox
+    autocomplete="off"
+    [placeholder]="none()"
+    [ngModel]="selected()"
+    (ngModelChange)="choose($event)"
+    (input)="query.set($any($event.target).value)"
+  />
+  <tui-data-list *tuiDropdown class="labels">
+    @if (!query()) {
+      <button tuiOption type="button" [value]="null">{{ none() }}</button>
+    }
+    @for (line of lines(); track line.path) {
+      @if (line.label; as label) {
+        <button tuiOption type="button" [value]="label.name" [style.--depth]="line.depth">
+          <tui-icon icon="@tui.tag" [style.color]="label.background" />
+          <span class="name">{{ line.name }}</span>
+          <span class="count">{{ label.messages }}</span>
+        </button>
+      } @else {
+        <span class="parent" [style.--depth]="line.depth">
+          <tui-icon icon="@tui.folder" />
+          <span class="name">{{ line.name }}</span>
+        </span>
+      }
+    } @empty {
+      <p class="none" i18n="@@label-select.no-match">No label by this name.</p>
+    }
+  </tui-data-list>
+</tui-textfield>

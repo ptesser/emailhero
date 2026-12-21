@@ -18,7 +18,7 @@ import { CommandError } from '../../shared/command-error/command-error';
 import { FilterBar } from '../../shared/filter-bar/filter-bar';
 import { ArrivalMap } from '../arrival-map/arrival-map';
 import { Bar, BarList } from '../bar-list/bar-list';
-import { LabelPicker } from '../label-picker/label-picker';
+import { LabelSelect } from '../../shared/label-select/label-select';
 import { MonthChart } from '../month-chart/month-chart';
 import { StatTile } from '../stat-tile/stat-tile';
 import { WaitingList } from '../waiting-list/waiting-list';
@@ -33,7 +33,7 @@ const refreshEvery = 60_000;
     CommandError,
     DecimalPipe,
     FilterBar,
-    LabelPicker,
+    LabelSelect,
     MonthChart,
     RouterLink,
     StatTile,
@@ -60,7 +60,7 @@ export class DashboardPage {
   protected readonly chosen = computed(() => this.filters.among(this.accounts()));
   private readonly labelList = resource({ loader: () => this.desktop.gmailLabels() });
   protected readonly labels = computed(() =>
-    this.labelList.hasValue() ? this.labelList.value().map((label) => label.name) : [],
+    this.labelList.hasValue() ? this.labelList.value() : [],
   );
 
   protected readonly figures = resource({

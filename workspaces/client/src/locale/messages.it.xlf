@@ -552,6 +552,12 @@
         <target>Nessuna</target>
       </segment>
     </unit>
+    <unit id="label-select.no-match">
+      <segment state="translated">
+        <source>No label by this name.</source>
+        <target>Nessuna etichetta con questo nome.</target>
+      </segment>
+    </unit>
     <unit id="language.label">
       <segment state="translated">
         <source>Language</source>

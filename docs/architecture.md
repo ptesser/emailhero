@@ -159,6 +159,8 @@ they survive a rebuilt cache. They never leave the computer.
   What is not a known filter is searched as text.
 - **Filters**: one bar, the same in Messages, Dashboard and Topics, remembered on this
   computer (`core/mail-filters.ts`); `search::Filters` adds their conditions to those of the words.
+  Its menus are Taiga selects; the Gmail label menu is a combo box that finds a label by part of its
+  name and otherwise shows the sublabel tree (`shared/label-select`).
   Place and label are about the conversation, as in Gmail: a message belongs to the inbox when any
   message of its conversation has the label `INBOX`, and is archived otherwise, as when a filter of
   Gmail skips the inbox; likewise for a Gmail label. The period is in calendar months that end now,

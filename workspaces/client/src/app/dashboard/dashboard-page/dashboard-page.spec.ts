@@ -3,6 +3,8 @@ import { provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { Account, Dashboard, Desktop } from '../../core/desktop';
 import { MailFilters } from '../../core/mail-filters';
+import { choose, menu } from '../../shared/choice-select/choice-select.testing';
+import { labelMenus, pickLabel } from '../../shared/label-select/label-select.testing';
 import { DashboardPage } from './dashboard-page';
 
 const ada: Account = {
@@ -53,13 +55,7 @@ async function render(desktop: Partial<Desktop> = {}) {
   const fixture = TestBed.createComponent(DashboardPage);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
-  const choose = async (select: number, value: string) => {
-    const field = page.querySelectorAll('select')[select];
-    field.value = value;
-    field.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-  };
-  return { page, dashboard, choose };
+  return { fixture, page, dashboard };
 }
 
 it('shows the figures', async () => {
@@ -87,18 +83,20 @@ it('links each figure to its messages, which the same filters narrow', async () 
 });
 
 it('reads the figures again with the shared filters or another waiting label', async () => {
-  const { dashboard, choose } = await render();
+  const { fixture, dashboard } = await render();
   const filters = { accountId: null, place: 'inbox', label: null, months: 12 };
   expect(dashboard).toHaveBeenLastCalledWith(filters, null);
 
-  await choose(0, '2');
-  await choose(1, '3');
-  await choose(2, 'To chase');
+  choose(menu(fixture, 'Account'), 'work@example.com');
+  choose(menu(fixture, 'Period'), '3 months');
+  pickLabel(labelMenus(fixture)[0], 'To chase');
+  await fixture.whenStable();
   const chosen = { accountId: 2, place: 'inbox', label: 'To chase', months: 3 };
   expect(dashboard).toHaveBeenLastCalledWith(chosen, null);
   expect(TestBed.inject(MailFilters).chosen()).toEqual(chosen);
 
-  await choose(3, 'To chase');
+  pickLabel(labelMenus(fixture)[1], 'To chase');
+  await fixture.whenStable();
   expect(dashboard).toHaveBeenLastCalledWith(chosen, 'To chase');
 });
 

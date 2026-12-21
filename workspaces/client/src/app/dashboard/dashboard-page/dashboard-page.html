@@ -92,7 +92,11 @@
         The last message is yours, and either it asks something or the conversation has the label
         you choose here.
       </p>
-      <app-label-picker
+      <app-label-select
+        label="Gmail label"
+        i18n-label="@@label-picker.label"
+        none="None"
+        i18n-none="@@label-picker.none"
         [labels]="labels()"
         [selected]="view.waitingLabel()"
         (picked)="view.useWaitingLabel($event)"

@@ -85,7 +85,7 @@ it('asks for a topic first', async () => {
 it('shows the conversations of the last topic with the shared filters, and opens one', async () => {
   const { page, click, findTopic } = await render({ ...ready, done: 4 });
 
-  expect(page.querySelector('input')!.value).toBe('invoice');
+  expect(page.querySelector<HTMLInputElement>('input[type=search]')!.value).toBe('invoice');
   expect(findTopic).toHaveBeenCalledWith('invoice', inbox);
   expect(page.querySelector('[role=status]')?.textContent).toContain(
     '3 conversations close to the topic',
@@ -103,7 +103,7 @@ it('shows the conversations of the last topic with the shared filters, and opens
 
 it('remembers the topic for the way back', async () => {
   const { fixture, page } = await render(ready, '');
-  const input = page.querySelector('input')!;
+  const input = page.querySelector<HTMLInputElement>('input[type=search]')!;
   input.value = 'contracts';
   input.dispatchEvent(new Event('input'));
 

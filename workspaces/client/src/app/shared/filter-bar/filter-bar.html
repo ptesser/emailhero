@@ -23,12 +23,14 @@
   (chosen)="monthsChange.emit($event)"
 />
 @if (labels().length || chosen.label !== null) {
-  <app-choice-select
+  <app-label-select
     label="Gmail label"
     i18n-label="@@filters.label"
-    [choices]="labelChoices()"
+    none="Any label"
+    i18n-none="@@filters.any-label"
+    [labels]="labels()"
     [selected]="chosen.label"
-    (chosen)="labelChange.emit($event)"
+    (picked)="labelChange.emit($event)"
   />
 }
 @if (changed()) {

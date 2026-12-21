@@ -1,7 +1,7 @@
 <app-choice-select
+  label="Language"
+  i18n-label="@@language.label"
   [choices]="languages"
   [selected]="current()"
   (chosen)="languageChange.emit($event)"
->
-  <ng-container i18n="@@language.label">Language</ng-container>
-</app-choice-select>
+/>

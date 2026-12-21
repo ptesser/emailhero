@@ -9,6 +9,8 @@ import {
   MessageSummary,
 } from '../../core/desktop';
 import { MailFilters } from '../../core/mail-filters';
+import { choose, menu } from '../../shared/choice-select/choice-select.testing';
+import { labelMenus, pickLabel } from '../../shared/label-select/label-select.testing';
 import { MessagesPage } from './messages-page';
 
 const ada: Account = {
@@ -90,7 +92,7 @@ async function render(desktop: Partial<Desktop> = {}, queryParams: Params = {}) 
     await fixture.whenStable();
   };
   const type = (text: string) => {
-    const input = page.querySelector('input')!;
+    const input = page.querySelector<HTMLInputElement>('app-message-search input')!;
     input.value = text;
     input.dispatchEvent(new Event('input'));
   };
@@ -123,17 +125,11 @@ it('searches once the user stops typing, from the first page again', async () =>
 
 it('narrows the list with the shared filters, and clears them', async () => {
   const { fixture, page, click, findMessages } = await render();
-  const choose = async (index: number, value: string) => {
-    const select = page.querySelectorAll<HTMLSelectElement>('app-filter-bar select')[index];
-    select.value = value;
-    select.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-  };
-
   await click('app-filter-bar app-choice-group button:nth-of-type(2)');
-  await choose(0, '2');
-  await choose(1, '');
-  await choose(2, 'Clienti');
+  choose(menu(fixture, 'Account'), 'work@example.com');
+  choose(menu(fixture, 'Period'), 'All time');
+  pickLabel(labelMenus(fixture)[0], 'Clienti');
+  await fixture.whenStable();
 
   const chosen = { accountId: 2, place: 'archived', label: 'Clienti', months: null };
   expect(findMessages).toHaveBeenLastCalledWith('', chosen, 50);
@@ -242,7 +238,7 @@ it('opens on the search and on the message a link asks for', async () => {
   const { page, findMessages } = await render({}, { query: 'from:bob', message: '7' });
 
   expect(findMessages).toHaveBeenLastCalledWith('from:bob', inbox, 50);
-  expect(page.querySelector('input')!.value).toBe('from:bob');
+  expect(page.querySelector<HTMLInputElement>('app-message-search input')!.value).toBe('from:bob');
   expect(page.querySelector('app-message-view')?.textContent).toContain('Text 7');
 });
 

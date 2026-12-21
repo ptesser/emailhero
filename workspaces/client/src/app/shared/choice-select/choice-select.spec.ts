@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { provideTaiga } from '@taiga-ui/core';
 import { ChoiceSelect } from './choice-select';
+import { choose, menu, shown } from './choice-select.testing';
 
 it('shows the choice in use and hands over the value of another one', async () => {
+  TestBed.configureTestingModule({ providers: [provideTaiga()] });
   const fixture = TestBed.createComponent(ChoiceSelect<number | null>);
   fixture.componentRef.setInput('label', 'Account');
   fixture.componentRef.setInput('choices', [
@@ -12,14 +15,15 @@ it('shows the choice in use and hands over the value of another one', async () =
   const chosen = vi.fn();
   fixture.componentInstance.chosen.subscribe(chosen);
   await fixture.whenStable();
-  const select = (fixture.nativeElement as HTMLElement).querySelector('select')!;
-  expect(select.ariaLabel ?? select.getAttribute('aria-label')).toBe('Account');
-  expect(select.selectedIndex).toBe(1);
+  const accounts = menu(fixture, 'Account');
+  expect(accounts.nativeElement.querySelector('label').textContent.trim()).toBe('Account');
+  expect(shown(accounts)).toBe('Ada');
 
-  for (const index of [0, 1]) {
-    select.selectedIndex = index;
-    select.dispatchEvent(new Event('change'));
-  }
+  choose(accounts, 'All');
+  fixture.componentRef.setInput('selected', null);
+  await fixture.whenStable();
+  expect(shown(accounts)).toBe('All');
+  choose(accounts, 'Ada');
 
   expect(chosen.mock.calls).toEqual([[null], [7]]);
 });

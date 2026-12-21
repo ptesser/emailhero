@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideTaiga } from '@taiga-ui/core';
-import { Account, MessageFilters } from '../../core/desktop';
+import { Account, LabelCount, MessageFilters } from '../../core/desktop';
+import { choose, menu, menuLabels } from '../choice-select/choice-select.testing';
+import { labelMenus, pickLabel } from '../label-select/label-select.testing';
 import { FilterBar } from './filter-bar';
 
 const ada: Account = {
@@ -11,13 +13,14 @@ const ada: Account = {
   canChangeMail: true,
 };
 const work: Account = { ...ada, id: 2, email: 'work@example.com' };
+const clienti: LabelCount = { name: 'Clienti', background: null, text: null, messages: 3 };
 const chosen: MessageFilters = { accountId: null, place: 'inbox', label: null, months: 12 };
 
 function render(
   inputs: Partial<{
     filters: MessageFilters;
     accounts: Account[];
-    labels: string[];
+    labels: LabelCount[];
     changed: boolean;
   }> = {},
 ) {
@@ -25,15 +28,10 @@ function render(
   const fixture = TestBed.createComponent(FilterBar);
   fixture.componentRef.setInput('filters', inputs.filters ?? chosen);
   fixture.componentRef.setInput('accounts', inputs.accounts ?? [ada, work]);
-  fixture.componentRef.setInput('labels', inputs.labels ?? ['Clienti']);
+  fixture.componentRef.setInput('labels', inputs.labels ?? [clienti]);
   fixture.componentRef.setInput('changed', inputs.changed ?? false);
   fixture.detectChanges();
   return { fixture, bar: fixture.nativeElement as HTMLElement };
-}
-
-function choose(select: HTMLSelectElement, index: number): void {
-  select.selectedIndex = index;
-  select.dispatchEvent(new Event('change'));
 }
 
 it('tells each choice the user makes', () => {
@@ -52,10 +50,9 @@ it('tells each choice the user makes', () => {
     'false',
   ]);
   places[1].click();
-  const [account, period, label] = [...bar.querySelectorAll('select')];
-  choose(account, 2);
-  choose(period, 4);
-  choose(label, 1);
+  choose(menu(fixture, 'Account'), 'work@example.com');
+  choose(menu(fixture, 'Period'), 'All time');
+  pickLabel(labelMenus(fixture)[0], 'Clienti');
 
   expect(events).toEqual([
     ['place', 'archived'],
@@ -66,8 +63,8 @@ it('tells each choice the user makes', () => {
 });
 
 it('leaves out the account with one only, and offers to clear only what was changed', () => {
-  const { bar } = render({ accounts: [ada] });
-  expect(bar.querySelectorAll('select')).toHaveLength(2);
+  const { fixture, bar } = render({ accounts: [ada] });
+  expect(menuLabels(fixture)).toEqual(['Period']);
   expect(bar.querySelector('.reset')).toBeNull();
 
   TestBed.resetTestingModule();
@@ -75,9 +72,10 @@ it('leaves out the account with one only, and offers to clear only what was chan
   expect(changed.querySelector('.reset')).not.toBeNull();
 });
 
-it('keeps a chosen label that Gmail no longer lists', () => {
-  const { bar } = render({ filters: { ...chosen, label: 'Old' }, labels: [] });
+it('shows the label menu only when there are labels or one is chosen', () => {
+  expect(labelMenus(render({ labels: [] }).fixture)).toHaveLength(0);
 
-  const options = [...bar.querySelectorAll('select:last-of-type option')];
-  expect(options.map((option) => option.textContent?.trim())).toContain('Old');
+  TestBed.resetTestingModule();
+  const { fixture } = render({ filters: { ...chosen, label: 'Old' }, labels: [] });
+  expect(labelMenus(fixture)).toHaveLength(1);
 });

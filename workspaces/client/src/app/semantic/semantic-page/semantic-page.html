@@ -113,11 +113,12 @@
   }
   <app-choice-select
     class="model"
+    label="Model"
+    i18n-label="@@semantic.model"
     [choices]="models"
     [selected]="status.model"
     (chosen)="use($event, status)"
-    ><ng-container i18n="@@semantic.model">Model</ng-container></app-choice-select
-  >
+  />
   <p class="detail" i18n="@@semantic.model-help">
     Another model reads all the mail again, the first time; what each model read stays, so going
     back is immediate. Tags and notes do not change.
