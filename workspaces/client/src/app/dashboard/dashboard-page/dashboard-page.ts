@@ -88,6 +88,13 @@ export class DashboardPage {
       params: this.messagesWith(`tag:"${tag.name}"`),
     })),
   );
+  protected readonly gmailLabels = computed<Bar[]>(() =>
+    (this.shown()?.labels ?? []).map(({ name, messages }) => ({
+      name,
+      value: messages,
+      params: this.messagesWith(`label:"${name}"`),
+    })),
+  );
   protected readonly replyTime = computed(() => {
     const minutes = this.shown()?.replyMinutes ?? null;
     if (minutes === null) {

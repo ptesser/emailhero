@@ -12,6 +12,7 @@ const figures: Dashboard = {
   days: 100,
   received: 2000,
   sent: 300,
+  unread: 42,
   replyMinutes: 150,
   months: [{ month: '2026-01', received: 2000, sent: 300 }],
   senders: [{ name: 'Bob', address: 'bob@example.com', messages: 90 }],
@@ -19,6 +20,7 @@ const figures: Dashboard = {
   waitingForUser: { total: 60, threads: [] },
   waitingForOthers: { total: 0, threads: [] },
   tags: [{ tag: { id: 1, name: 'To pay', color: 0 }, messages: 4 }],
+  labels: [{ name: 'Clienti/Alfa', background: null, text: null, messages: 7 }],
 };
 
 beforeEach(() => localStorage.clear());
@@ -60,8 +62,9 @@ it('shows the figures', async () => {
 
   expect(tiles[0]).toContain('2,000');
   expect(tiles[0]).toContain('about 20 a day');
-  expect(tiles[2]).toContain('60');
-  expect(tiles[3]).toContain('3 hours');
+  expect(tiles[2]).toContain('42');
+  expect(tiles[3]).toContain('60');
+  expect(tiles[4]).toContain('3 hours');
 });
 
 it('links each figure to its messages, which the same filters narrow', async () => {
@@ -73,6 +76,7 @@ it('links each figure to its messages, which the same filters narrow', async () 
   expect(links.map((link) => [link.get('query'), link.get('account')])).toEqual([
     ['from:bob@example.com', null],
     ['tag:"To pay"', null],
+    ['label:"Clienti/Alfa"', null],
   ]);
 });
 
@@ -105,10 +109,15 @@ it('explains why there are no figures', async () => {
   expect(page.querySelector('[role=alert]')?.textContent).toContain('local data');
 });
 
-it('leaves out the tags when there are none, so that no card is empty', async () => {
-  expect((await render()).page.textContent).toContain('Messages by tag');
+it('leaves out the tags and the labels when there are none, so that no card is empty', async () => {
+  const text = (await render()).page.textContent;
+  expect(text).toContain('Messages by tag');
+  expect(text).toContain('By Gmail label');
 
   TestBed.resetTestingModule();
-  const { page } = await render({ dashboard: async () => ({ ...figures, tags: [] }) });
+  const { page } = await render({
+    dashboard: async () => ({ ...figures, tags: [], labels: [] }),
+  });
   expect(page.textContent).not.toContain('Messages by tag');
+  expect(page.textContent).not.toContain('By Gmail label');
 });

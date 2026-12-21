@@ -166,6 +166,8 @@ export interface Dashboard {
   days: number;
   received: number;
   sent: number;
+  /** Received messages that Gmail had as unread at the last sync. */
+  unread: number;
   /** The median time to reply; null when the user never did. */
   replyMinutes: number | null;
   months: MonthFigures[];
@@ -175,6 +177,8 @@ export interface Dashboard {
   waitingForUser: Waiting;
   waitingForOthers: Waiting;
   tags: { tag: TagLabel; messages: number }[];
+  /** The Gmail labels with the most messages. */
+  labels: LabelCount[];
 }
 
 /** A conversation about a topic. */

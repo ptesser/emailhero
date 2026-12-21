@@ -40,6 +40,13 @@
       i18n-note="@@dashboard.a-day"
     />
     <app-stat-tile
+      label="Unread"
+      i18n-label="@@dashboard.unread"
+      [value]="number(data.unread)"
+      note="as on Gmail at the last sync"
+      i18n-note="@@dashboard.unread-note"
+    />
+    <app-stat-tile
       label="Waiting for you"
       i18n-label="@@dashboard.waiting-count"
       [value]="number(data.waitingForUser.total)"
@@ -102,6 +109,12 @@
       <section>
         <h2 i18n="@@dashboard.tags">Messages by tag</h2>
         <app-bar-list [bars]="tags()" />
+      </section>
+    }
+    @if (gmailLabels().length) {
+      <section>
+        <h2 i18n="@@dashboard.gmail-labels">By Gmail label</h2>
+        <app-bar-list [bars]="gmailLabels()" />
       </section>
     }
   </div>

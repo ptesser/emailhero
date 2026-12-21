@@ -101,6 +101,11 @@
         <source>Mail received and sent, by month</source>
       </segment>
     </unit>
+    <unit id="dashboard.gmail-labels">
+      <segment>
+        <source>By Gmail label</source>
+      </segment>
+    </unit>
     <unit id="dashboard.months-12">
       <segment>
         <source>12 months</source>
@@ -159,6 +164,16 @@
     <unit id="dashboard.title">
       <segment>
         <source>Dashboard</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.unread">
+      <segment>
+        <source>Unread</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.unread-note">
+      <segment>
+        <source>as on Gmail at the last sync</source>
       </segment>
     </unit>
     <unit id="dashboard.waiting-count">

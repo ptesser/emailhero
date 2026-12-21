@@ -179,9 +179,12 @@ they survive a rebuilt cache. They never leave the computer.
   | Figure | Definition |
   |---|---|
   | Sent | Has the Gmail label `SENT`, or comes from the address of the account; the rest is received |
+  | Unread | Received with the Gmail label `UNREAD` at the last sync |
   | Reply time | Median time from a received message to the next one of the user in the conversation |
   | Waiting for the user | The last message is not theirs and is more than 2 days old; mail in the Gmail categories (promotions, social, updates, forums) or from a no-reply address is left out |
   | Waiting for others | The last message is the user's, and asks something (`?` outside quoted mail) or is in a conversation with the Gmail label the user chose |
+
+  The 10 Gmail labels with the most messages are listed too, system labels and categories left out.
 
   The index `messages_by_conversation` also holds the sender, so that the figures never open the texts
   except the last message of a conversation.

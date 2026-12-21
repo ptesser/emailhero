@@ -120,6 +120,12 @@
         <target>Posta ricevuta e inviata, per mese</target>
       </segment>
     </unit>
+    <unit id="dashboard.gmail-labels">
+      <segment state="translated">
+        <source>By Gmail label</source>
+        <target>Per etichetta di Gmail</target>
+      </segment>
+    </unit>
     <unit id="dashboard.months-12">
       <segment state="translated">
         <source>12 months</source>
@@ -190,6 +196,18 @@
       <segment state="translated">
         <source>Dashboard</source>
         <target>Dashboard</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.unread">
+      <segment state="translated">
+        <source>Unread</source>
+        <target>Non letti</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.unread-note">
+      <segment state="translated">
+        <source>as on Gmail at the last sync</source>
+        <target>come su Gmail all’ultima sincronizzazione</target>
       </segment>
     </unit>
     <unit id="dashboard.waiting-count">

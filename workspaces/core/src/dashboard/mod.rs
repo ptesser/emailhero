@@ -8,7 +8,7 @@ use serde::Serialize;
 use crate::{
     annotations::TagLabel,
     mail_text::{AUTOMATIC_LABELS, asks, is_machine},
-    messages::{SOURCE, THREAD},
+    messages::{GmailLabel, LabelCount, SOURCE, THREAD},
     search::{Conditions, Filters, earlier_months},
     storage::Database,
 };
@@ -18,6 +18,7 @@ const DAY: i64 = 24 * 60 * 60 * 1000;
 const PATIENCE: i64 = 2 * DAY;
 const TOP_SENDERS: usize = 5;
 const LISTED_THREADS: usize = 50;
+const TOP_LABELS: usize = 10;
 
 /// What to look at.
 #[derive(Debug, Clone, Default)]
@@ -37,6 +38,8 @@ pub struct Dashboard {
     pub days: i64,
     pub received: i64,
     pub sent: i64,
+    /// Received messages that Gmail had as unread at the last sync.
+    pub unread: i64,
     /// The median time the user takes to reply; None when they never did.
     pub reply_minutes: Option<i64>,
     pub months: Vec<Month>,
@@ -46,6 +49,8 @@ pub struct Dashboard {
     pub waiting_for_user: Waiting,
     pub waiting_for_others: Waiting,
     pub tags: Vec<TagCount>,
+    /// The Gmail labels with the most messages, system labels and categories left out.
+    pub labels: Vec<LabelCount>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq, Serialize)]
@@ -96,6 +101,7 @@ struct Message {
     sent_at: i64,
     sender: String,
     mine: bool,
+    unread: bool,
 }
 
 /// The figures of a period that ends now, in Unix milliseconds. Drafts do not count.
@@ -114,6 +120,7 @@ pub fn read(database: &Database, scope: &Scope, now: i64) -> rusqlite::Result<Da
     let mut clock = connection
         .prepare("SELECT strftime('%Y-%m %u %H', ?1 / 1000, 'unixepoch', 'localtime')")?;
     let mut senders: HashMap<&str, (i64, &Message)> = HashMap::new();
+    let mut unread = 0;
     for message in in_period() {
         let moment: String = clock.query_row([message.sent_at], |row| row.get(0))?;
         let month = months.entry(moment[..7].to_string()).or_default();
@@ -122,6 +129,7 @@ pub fn read(database: &Database, scope: &Scope, now: i64) -> rusqlite::Result<Da
             continue;
         }
         month.0 += 1;
+        unread += i64::from(message.unread);
         let day: usize = moment[8..9].parse().unwrap_or(1);
         let hour: usize = moment[10..12].parse().unwrap_or(0);
         arrivals[day - 1][hour / 2] += 1;
@@ -146,6 +154,7 @@ pub fn read(database: &Database, scope: &Scope, now: i64) -> rusqlite::Result<Da
         days: first.map_or(1, |first| (now - first) / DAY + 1),
         received: months.iter().map(|month| month.received).sum(),
         sent: months.iter().map(|month| month.sent).sum(),
+        unread,
         reply_minutes: median_reply(&messages, since),
         months,
         senders: top_senders(connection, senders)?,
@@ -153,6 +162,7 @@ pub fn read(database: &Database, scope: &Scope, now: i64) -> rusqlite::Result<Da
         waiting_for_user,
         waiting_for_others,
         tags: tags(connection, &scope.filters, since)?,
+        labels: labels(connection, &scope.filters, since)?,
     })
 }
 
@@ -211,7 +221,10 @@ fn all_messages(connection: &Connection, filters: &Filters) -> rusqlite::Result<
             "SELECT m.id, m.account_id, {THREAD}, m.sent_at, lower(m.sender_address),
                  lower(m.sender_address) = lower(a.email) OR EXISTS (
                      SELECT 1 FROM cache.message_labels l
-                     WHERE l.message_id = m.id AND l.remote_label_id = 'SENT')
+                     WHERE l.message_id = m.id AND l.remote_label_id = 'SENT'),
+                 EXISTS (
+                     SELECT 1 FROM cache.message_labels l
+                     WHERE l.message_id = m.id AND l.remote_label_id = 'UNREAD')
              FROM {SOURCE}
              WHERE NOT EXISTS (
                  SELECT 1 FROM cache.message_labels l
@@ -225,6 +238,7 @@ fn all_messages(connection: &Connection, filters: &Filters) -> rusqlite::Result<
                 sent_at: row.get(3)?,
                 sender: row.get(4)?,
                 mine: row.get(5)?,
+                unread: row.get(6)?,
             })
         })?
         .collect()
@@ -393,6 +407,41 @@ fn tags(connection: &Connection, filters: &Filters, since: i64) -> rusqlite::Res
                         id: row.get(0)?,
                         name: row.get(1)?,
                         color: row.get(2)?,
+                    },
+                    messages: row.get(3)?,
+                })
+            },
+        )?
+        .collect()
+}
+
+fn labels(
+    connection: &Connection,
+    filters: &Filters,
+    since: i64,
+) -> rusqlite::Result<Vec<LabelCount>> {
+    let (chosen, conditions) = chosen(filters);
+    let parameters = std::iter::once(since.into()).chain(conditions.parameters);
+    connection
+        .prepare(&format!(
+            "SELECT min(gl.name), min(gl.background_color), min(gl.text_color),
+                    count(DISTINCT m.id) AS messages
+             FROM {SOURCE}
+             JOIN cache.message_labels ml ON ml.message_id = m.id
+             JOIN cache.labels gl ON gl.account_id = m.account_id
+                  AND gl.remote_label_id = ml.remote_label_id
+             WHERE NOT gl.is_system AND m.sent_at >= ?{chosen}
+             GROUP BY gl.name COLLATE NOCASE
+             ORDER BY messages DESC, min(gl.name) COLLATE NOCASE LIMIT {TOP_LABELS}"
+        ))?
+        .query_map(
+            params_from_iter(parameters.collect::<Vec<rusqlite::types::Value>>()),
+            |row| {
+                Ok(LabelCount {
+                    label: GmailLabel {
+                        name: row.get(0)?,
+                        background: row.get(1)?,
+                        text: row.get(2)?,
                     },
                     messages: row.get(3)?,
                 })
@@ -667,6 +716,57 @@ mod tests {
         assert_eq!(figures(Place::Inbox, None), (1, 1));
         assert_eq!(figures(Place::Archived, None), (1, 0));
         assert_eq!(figures(Place::All, Some("in attesa")), (1, 0));
+    }
+
+    #[test]
+    fn counts_the_unread_mail_and_the_gmail_labels_of_the_period() {
+        let mail = Mail::new();
+        mail.add(
+            "1 a",
+            "2026-12-10 09:00",
+            "bob@example.com",
+            "",
+            &["UNREAD", "L1"],
+        );
+        mail.add(
+            "1 a",
+            "2026-12-10 10:00",
+            "ada@example.com",
+            "",
+            &["UNREAD"],
+        );
+        mail.add(
+            "2 b",
+            "2026-12-11 09:00",
+            "eve@example.com",
+            "",
+            &["L9", "SENT"],
+        );
+        mail.add(
+            "1 c",
+            "2026-12-12 09:00",
+            "eve@example.com",
+            "",
+            &["UNREAD"],
+        );
+        mail.add(
+            "1 d",
+            "2025-06-01 09:00",
+            "old@example.com",
+            "",
+            &["UNREAD", "L1"],
+        );
+
+        let dashboard = mail.read(12, None);
+
+        assert_eq!(dashboard.unread, 2);
+        let labels: Vec<_> = dashboard
+            .labels
+            .iter()
+            .map(|l| (l.label.name.as_str(), l.messages))
+            .collect();
+        assert_eq!(labels, [("In attesa", 2)]);
+        assert_eq!(mail.read(12, Some(2)).labels[0].messages, 1);
     }
 
     #[test]
