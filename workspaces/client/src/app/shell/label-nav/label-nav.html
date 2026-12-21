@@ -1,0 +1,14 @@
+<nav aria-labelledby="gmail-labels">
+  <h2 id="gmail-labels" i18n="@@label-nav.title">Gmail labels</h2>
+  @for (label of labels(); track label.name) {
+    <button
+      type="button"
+      [attr.aria-pressed]="label.name === selected()"
+      (click)="picked.emit(label.name)"
+    >
+      <tui-icon icon="@tui.tag" [style.color]="label.background" />
+      <span class="name">{{ label.name }}</span>
+      <span class="count">{{ label.messages }}</span>
+    </button>
+  }
+</nav>

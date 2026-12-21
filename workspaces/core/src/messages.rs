@@ -1,12 +1,12 @@
 //! Reads the downloaded mail.
 
 use rusqlite::{OptionalExtension, Row, params, params_from_iter, types::Type, types::Value};
-use serde::Serialize;
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::{
     annotations::{self, Note, TagLabel},
     gmail::{self, Attachment},
-    search,
+    search::{self, Filters},
     storage::Database,
 };
 
@@ -25,6 +25,24 @@ pub struct MessageSummary {
     pub has_attachments: bool,
     pub has_notes: bool,
     pub tags: Vec<TagLabel>,
+    pub labels: Vec<GmailLabel>,
+    pub starred: bool,
+    pub important: bool,
+}
+
+/// A label the user made in Gmail, with the colours chosen there as `#rrggbb`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GmailLabel {
+    pub name: String,
+    pub background: Option<String>,
+    pub text: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LabelCount {
+    #[serde(flatten)]
+    pub label: GmailLabel,
+    pub messages: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -55,8 +73,6 @@ pub struct MessageDetail {
     pub text: String,
     pub html: Option<String>,
     pub recipients: Vec<Recipient>,
-    /// The labels the user gave in Gmail.
-    pub labels: Vec<String>,
     pub attachments: Vec<Attachment>,
     pub notes: Vec<Note>,
     /// The message in Gmail.
@@ -75,21 +91,30 @@ const SUMMARY: &str = "m.id, a.email, m.sender_name, m.sender_address, m.subject
      FROM main.message_refs r
      JOIN main.message_tags mt ON mt.message_ref_id = r.id
      JOIN main.tags t ON t.id = mt.tag_id
-     WHERE r.account_id = a.id AND r.remote_message_id = m.remote_message_id)";
+     WHERE r.account_id = a.id AND r.remote_message_id = m.remote_message_id),
+    (SELECT json_group_array(json_object('name', l.name, 'background', l.background_color,
+                                         'text', l.text_color) ORDER BY l.name COLLATE NOCASE)
+     FROM cache.message_labels ml
+     JOIN cache.labels l ON l.account_id = m.account_id AND l.remote_label_id = ml.remote_label_id
+     WHERE ml.message_id = m.id AND NOT l.is_system),
+    EXISTS (SELECT 1 FROM cache.message_labels l
+            WHERE l.message_id = m.id AND l.remote_label_id = 'STARRED'),
+    EXISTS (SELECT 1 FROM cache.message_labels l
+            WHERE l.message_id = m.id AND l.remote_label_id = 'IMPORTANT')";
 /// A message without a conversation is one of its own.
 pub(crate) const THREAD: &str = "coalesce(m.remote_thread_id, m.remote_message_id)";
 pub(crate) const SOURCE: &str = "cache.messages m
     JOIN cache.accounts ca ON ca.id = m.account_id
     JOIN main.accounts a ON a.provider = ca.provider AND a.fingerprint = ca.fingerprint";
 
-/// The newest messages that match a search, of one account (by its id in workspace.db) or of all.
+/// The newest messages that match a search.
 pub fn find(
     database: &Database,
     query: &str,
-    account_id: Option<i64>,
+    filters: &Filters,
     limit: u32,
 ) -> rusqlite::Result<Found> {
-    let (matching, mut parameters) = matching(query, account_id);
+    let (matching, mut parameters) = matching(query, filters);
     let connection = database.connection();
     let total = connection.query_row(
         &format!("SELECT count(*) FROM {matching}"),
@@ -110,10 +135,10 @@ pub fn find(
 pub fn find_threads(
     database: &Database,
     query: &str,
-    account_id: Option<i64>,
+    filters: &Filters,
     limit: u32,
 ) -> rusqlite::Result<FoundThreads> {
-    let (matching, mut parameters) = matching(query, account_id);
+    let (matching, mut parameters) = matching(query, filters);
     let connection = database.connection();
     let total = connection.query_row(
         &format!("SELECT count(DISTINCT m.account_id || ' ' || {THREAD}) FROM {matching}"),
@@ -146,12 +171,9 @@ pub fn find_threads(
 }
 
 /// The messages a search asks for, as the rest of a query, with its parameters.
-fn matching(query: &str, account_id: Option<i64>) -> (String, Vec<Value>) {
+fn matching(query: &str, filters: &Filters) -> (String, Vec<Value>) {
     let mut conditions = search::conditions(query);
-    if let Some(account) = account_id {
-        conditions.sql.push("a.id = ?".into());
-        conditions.parameters.push(account.into());
-    }
+    filters.add_to(&mut conditions);
     let source = if conditions.sql.is_empty() {
         SOURCE.to_string()
     } else {
@@ -171,8 +193,8 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
             ),
             [id],
             |row| {
-                let remote_id: String = row.get(13)?;
-                Ok((read_summary(row)?, row.get(11)?, row.get(12)?, remote_id))
+                let remote_id: String = row.get(16)?;
+                Ok((read_summary(row)?, row.get(14)?, row.get(15)?, remote_id))
             },
         )
         .optional()?;
@@ -192,21 +214,10 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
             })
         })?
         .collect::<Result<_, _>>()?;
-    let labels = connection
-        .prepare(
-            "SELECT l.name FROM cache.message_labels ml
-             JOIN cache.messages m ON m.id = ml.message_id
-             JOIN cache.labels l
-               ON l.account_id = m.account_id AND l.remote_label_id = ml.remote_label_id
-             WHERE ml.message_id = ?1 AND NOT l.is_system ORDER BY l.name COLLATE NOCASE",
-        )?
-        .query_map(params![id], |row| row.get(0))?
-        .collect::<Result<_, _>>()?;
     Ok(Some(MessageDetail {
         text,
         html,
         recipients,
-        labels,
         attachments: gmail::attachments(database, id)?,
         notes: annotations::notes(database, id)?,
         url: gmail::message_url(&summary.account, &remote_id),
@@ -214,8 +225,41 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
     }))
 }
 
+/// The labels made in Gmail, by name, as accounts can have the same ones, with their messages.
+pub fn labels(database: &Database) -> rusqlite::Result<Vec<LabelCount>> {
+    database
+        .connection()
+        .prepare(
+            "SELECT min(l.name), min(l.background_color), min(l.text_color),
+                    count(DISTINCT x.message_id)
+             FROM cache.labels l
+             LEFT JOIN (SELECT m.account_id, ml.remote_label_id, ml.message_id
+                        FROM cache.message_labels ml JOIN cache.messages m ON m.id = ml.message_id) x
+               ON x.account_id = l.account_id AND x.remote_label_id = l.remote_label_id
+             WHERE NOT l.is_system
+             GROUP BY l.name COLLATE NOCASE ORDER BY min(l.name) COLLATE NOCASE",
+        )?
+        .query_map([], |row| {
+            Ok(LabelCount {
+                label: GmailLabel {
+                    name: row.get(0)?,
+                    background: row.get(1)?,
+                    text: row.get(2)?,
+                },
+                messages: row.get(3)?,
+            })
+        })?
+        .collect()
+}
+
+fn json_column<T: DeserializeOwned>(row: &Row, index: usize) -> rusqlite::Result<T> {
+    let text: String = row.get(index)?;
+    serde_json::from_str(&text).map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(index, Type::Text, Box::new(error))
+    })
+}
+
 fn read_summary(row: &Row) -> rusqlite::Result<MessageSummary> {
-    let tags: String = row.get(10)?;
     Ok(MessageSummary {
         id: row.get(0)?,
         account: row.get(1)?,
@@ -227,9 +271,10 @@ fn read_summary(row: &Row) -> rusqlite::Result<MessageSummary> {
         unread: row.get(7)?,
         has_attachments: row.get(8)?,
         has_notes: row.get(9)?,
-        tags: serde_json::from_str(&tags).map_err(|error| {
-            rusqlite::Error::FromSqlConversionFailure(10, Type::Text, Box::new(error))
-        })?,
+        tags: json_column(row, 10)?,
+        labels: json_column(row, 11)?,
+        starred: row.get(12)?,
+        important: row.get(13)?,
     })
 }
 
@@ -248,8 +293,11 @@ pub(crate) mod testing {
                 "INSERT INTO main.accounts (id, provider, fingerprint, email, created_at) VALUES
                      (1, 'gmail', 'f1', 'ada@example.com', 0), (2, 'gmail', 'f2', 'work@example.com', 0);
                  INSERT INTO cache.accounts VALUES (11, 'gmail', 'f1'), (12, 'gmail', 'f2');
-                 INSERT INTO cache.labels VALUES
-                     (11, 'INBOX', 'INBOX', 1), (11, 'UNREAD', 'UNREAD', 1), (11, 'L1', 'Da fare', 0);
+                 INSERT INTO cache.labels (account_id, remote_label_id, name, is_system,
+                     background_color, text_color) VALUES
+                     (11, 'INBOX', 'INBOX', 1, NULL, NULL), (11, 'UNREAD', 'UNREAD', 1, NULL, NULL),
+                     (11, 'STARRED', 'STARRED', 1, NULL, NULL), (11, 'L1', 'Da fare', 0, '#fb4c2f', '#ffffff'),
+                     (12, 'L5', 'da fare', 0, NULL, NULL), (12, 'L6', 'Archivio', 0, NULL, NULL);
                  INSERT INTO cache.messages (id, account_id, remote_message_id, remote_thread_id, sender_name,
                      sender_address, subject, body_text, body_html, sent_at) VALUES
                      (1, 11, 'r1', 't1', 'Bob Verdi', 'bob@shop.example', 'Fattura', 'Perché pagare', NULL,
@@ -258,7 +306,8 @@ pub(crate) mod testing {
                       unixepoch('2026-03-02 12:00', 'utc') * 1000),
                      (3, 12, 'r3', NULL, 'Bob Verdi', 'bob@shop.example', 'Ordine', 'C++ (nuovo)', NULL,
                       unixepoch('2026-03-03 23:30', 'utc') * 1000);
-                 INSERT INTO cache.message_labels VALUES (1, 'INBOX'), (1, 'L1'), (2, 'UNREAD');
+                 INSERT INTO cache.message_labels VALUES
+                     (1, 'INBOX'), (1, 'L1'), (1, 'STARRED'), (2, 'UNREAD'), (3, 'L5');
                  INSERT INTO cache.message_recipients VALUES
                      (1, 'to', 0, 'Ada', 'ada@example.com'), (1, 'cc', 1, '', 'Team@Example.com');
                  INSERT INTO cache.attachments (message_id, part_id, file_name, mime_type, size_bytes,
@@ -274,8 +323,15 @@ pub(crate) mod testing {
 mod tests {
     use super::{testing::mail, *};
 
+    fn of(account_id: Option<i64>, label: Option<&str>) -> Filters {
+        Filters {
+            account_id,
+            label: label.map(String::from),
+        }
+    }
+
     fn subjects(database: &Database, query: &str, account: Option<i64>) -> Vec<String> {
-        let found = find(database, query, account, 50).unwrap();
+        let found = find(database, query, &of(account, None), 50).unwrap();
         assert_eq!(found.total as usize, found.messages.len());
         found.messages.into_iter().map(|m| m.subject).collect()
     }
@@ -283,7 +339,7 @@ mod tests {
     #[test]
     fn lists_the_newest_first_up_to_the_limit() {
         let (_dir, database) = mail();
-        let found = find(&database, "", None, 2).unwrap();
+        let found = find(&database, "", &Filters::default(), 2).unwrap();
         assert_eq!(found.total, 3);
         let listed: Vec<_> = found.messages.iter().map(|m| m.subject.as_str()).collect();
         assert_eq!(listed, ["Ordine", "Riunione"]);
@@ -302,7 +358,7 @@ mod tests {
             ("from:bob@shop.example fattura", vec!["Fattura"]),
             ("to:team@", vec!["Fattura"]),
             ("subject:fattura", vec!["Fattura"]),
-            ("label:\"da fare\"", vec!["Fattura"]),
+            ("label:\"da fare\"", vec!["Ordine", "Fattura"]),
             ("is:unread", vec!["Riunione"]),
             ("has:attachment", vec!["Fattura"]),
             ("-has:attachment", vec!["Ordine", "Riunione"]),
@@ -321,7 +377,6 @@ mod tests {
         let message = read(&database, 1).unwrap().unwrap();
         assert_eq!(message.summary.account, "ada@example.com");
         assert_eq!(message.text, "Perché pagare");
-        assert_eq!(message.labels, ["Da fare"]);
         assert_eq!(message.recipients.len(), 2);
         assert_eq!(message.attachments[0].file_name, "a.pdf");
         assert!(message.url.ends_with("#all/r1"));
@@ -332,7 +387,7 @@ mod tests {
     fn lists_whole_conversations_from_the_one_that_matches_latest() {
         let (_dir, database) = mail();
         let subjects = |query: &str, limit| {
-            let found = find_threads(&database, query, None, limit).unwrap();
+            let found = find_threads(&database, query, &Filters::default(), limit).unwrap();
             let threads: Vec<Vec<String>> = found
                 .threads
                 .into_iter()
@@ -346,5 +401,47 @@ mod tests {
         assert_eq!(subjects("", 50), (2, vec![ordine.clone(), fattura.clone()]));
         assert_eq!(subjects("", 1), (2, vec![ordine]));
         assert_eq!(subjects("subject:fattura", 50), (1, vec![fattura]));
+    }
+
+    #[test]
+    fn tells_the_gmail_labels_of_each_message() {
+        let (_dir, database) = mail();
+        let found = find(&database, "", &Filters::default(), 50).unwrap();
+        let fattura = &found.messages[2];
+        assert_eq!(
+            fattura.labels,
+            [GmailLabel {
+                name: "Da fare".into(),
+                background: Some("#fb4c2f".into()),
+                text: Some("#ffffff".into()),
+            }]
+        );
+        assert!(fattura.starred && !fattura.important);
+        assert!(found.messages[1].labels.is_empty() && !found.messages[1].starred);
+    }
+
+    #[test]
+    fn filters_by_account_and_gmail_label() {
+        let (_dir, database) = mail();
+        let subjects = |filters: &Filters| -> Vec<String> {
+            let found = find(&database, "", filters, 50).unwrap();
+            found.messages.into_iter().map(|m| m.subject).collect()
+        };
+        assert_eq!(subjects(&of(None, Some("DA FARE"))), ["Ordine", "Fattura"]);
+        assert_eq!(subjects(&of(Some(1), Some("Da fare"))), ["Fattura"]);
+        assert!(subjects(&of(None, Some("Archivio"))).is_empty());
+        let threads = find_threads(&database, "", &of(Some(2), None), 50).unwrap();
+        assert_eq!(threads.total, 1);
+    }
+
+    #[test]
+    fn counts_the_messages_of_each_label_by_name() {
+        let (_dir, database) = mail();
+        let counted: Vec<_> = labels(&database)
+            .unwrap()
+            .into_iter()
+            .map(|l| (l.label.name, l.messages))
+            .collect();
+        assert_eq!(counted, [("Archivio".into(), 0), ("Da fare".into(), 2)]);
     }
 }

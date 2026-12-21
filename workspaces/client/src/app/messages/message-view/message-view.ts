@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { TuiButton, TuiLink } from '@taiga-ui/core';
+import { TuiButton, TuiIcon, TuiLink } from '@taiga-ui/core';
 import { MessageDetail, Recipient, Tag } from '../../core/desktop';
+import { GmailLabelView } from '../../shared/gmail-label/gmail-label';
 import { FileSizePipe } from '../file-size/file-size';
 import { MessageBody } from '../message-body/message-body';
 import { MessageNotes } from '../message-notes/message-notes';
@@ -9,7 +10,17 @@ import { MessageTags } from '../message-tags/message-tags';
 
 @Component({
   selector: 'app-message-view',
-  imports: [DatePipe, FileSizePipe, MessageBody, MessageNotes, MessageTags, TuiButton, TuiLink],
+  imports: [
+    DatePipe,
+    FileSizePipe,
+    GmailLabelView,
+    MessageBody,
+    MessageNotes,
+    MessageTags,
+    TuiButton,
+    TuiIcon,
+    TuiLink,
+  ],
   templateUrl: './message-view.html',
   styleUrl: './message-view.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

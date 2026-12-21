@@ -13,6 +13,7 @@ const CACHE: &[M] = &[
     M::up(include_str!("cache/002_gmail_sync.sql")),
     M::up(include_str!("cache/003_conversations.sql")),
     M::up(include_str!("cache/004_dashboard.sql")),
+    M::up(include_str!("cache/005_label_colors.sql")),
 ];
 const EMBEDDINGS: &[M] = &[M::up(include_str!("embeddings/001_vectors.sql"))];
 

@@ -15,6 +15,9 @@ const message: MessageDetail = {
   hasAttachments: true,
   hasNotes: true,
   tags: [{ id: 1, name: 'Urgent', color: 0 }],
+  labels: [{ name: 'To pay', background: '#fb4c2f', text: '#ffffff' }],
+  starred: true,
+  important: false,
   notes: [{ id: 1, body: 'Call back', createdAt: 0 }],
   text: 'Here it is',
   html: null,
@@ -22,7 +25,6 @@ const message: MessageDetail = {
     { kind: 'to', name: 'Ada', address: 'ada@example.com' },
     { kind: 'to', name: '', address: 'eve@example.com' },
   ],
-  labels: ['To pay'],
   attachments: [
     {
       fileName: 'a.pdf',
@@ -49,7 +51,9 @@ it('shows the message with its labels and the attachments to open in Gmail', asy
   expect(view.textContent).not.toContain('Cc:');
   expect(view.querySelector('app-message-tags')?.textContent).toContain('Urgent');
   expect(view.querySelector('app-message-notes')?.textContent).toContain('Call back');
-  expect(view.querySelector('.labels')?.textContent).toContain('To pay');
+  expect(view.querySelector('.labels app-gmail-label')?.textContent).toContain('To pay');
+  expect(view.querySelector('.labels')?.textContent).toContain('Starred');
+  expect(view.querySelector('.labels')?.textContent).not.toContain('Important');
   expect(view.querySelector('.attachments')?.textContent).toMatch(/a\.pdf\s*1\.5 kB/);
   expect(view.textContent).not.toContain('logo.png');
   const links = [...view.querySelectorAll('a')];

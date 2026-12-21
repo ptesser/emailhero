@@ -5,10 +5,12 @@ import {
   Account,
   Desktop,
   MessageDetail,
+  MessageFilters,
   MessageSummary,
   SemanticStatus,
   Topic,
 } from '../../core/desktop';
+import { MailFilters } from '../../core/mail-filters';
 import { MessagesPage } from './messages-page';
 
 const ada: Account = { id: 1, provider: 'gmail', email: 'ada@example.com', connected: true };
@@ -26,13 +28,15 @@ const summary = (id: number): MessageSummary => ({
   hasAttachments: false,
   hasNotes: false,
   tags: [],
+  labels: [],
+  starred: false,
+  important: false,
 });
 const detail = (id: number): MessageDetail => ({
   ...summary(id),
   text: `Text ${id}`,
   html: null,
   recipients: [],
-  labels: [],
   attachments: [],
   notes: [],
   url: 'https://mail.google.com/',
@@ -41,7 +45,7 @@ const detail = (id: number): MessageDetail => ({
 beforeEach(() => localStorage.clear());
 
 async function render(desktop: Partial<Desktop> = {}, queryParams: Params = {}) {
-  const findMessages = vi.fn(async (query: string, _: number | null, limit: number) =>
+  const findMessages = vi.fn(async (query: string, _: MessageFilters, limit: number) =>
     query === 'nothing'
       ? { total: 0, messages: [] }
       : { total: 60, messages: Array.from({ length: Math.min(limit, 60) }, (_, i) => summary(i)) },
@@ -104,7 +108,7 @@ it('searches once the user stops typing, from the first page again', async () =>
   await vi.waitFor(() => expect(page.textContent).toContain('No message matches'));
   const queries = findMessages.mock.calls.map(([query]) => query);
   expect(queries).not.toContain('noth');
-  expect(findMessages).toHaveBeenLastCalledWith('nothing', null, 50);
+  expect(findMessages).toHaveBeenLastCalledWith('nothing', { accountId: null, label: null }, 50);
 });
 
 it('narrows the list to one account', async () => {
@@ -112,7 +116,24 @@ it('narrows the list to one account', async () => {
 
   await click('app-account-filter button:last-of-type');
 
-  expect(findMessages).toHaveBeenLastCalledWith('', 2, 50);
+  expect(findMessages).toHaveBeenLastCalledWith('', { accountId: 2, label: null }, 50);
+});
+
+it('narrows the list to the Gmail label picked in the sidebar, until it is taken away', async () => {
+  const { fixture, page, findMessages } = await render();
+  TestBed.inject(MailFilters).label.set('Clienti');
+  await fixture.whenStable();
+
+  await vi.waitFor(() =>
+    expect(findMessages).toHaveBeenLastCalledWith('', { accountId: null, label: 'Clienti' }, 50),
+  );
+  expect(page.querySelector('.label-filter')?.textContent).toContain('Gmail label: Clienti');
+
+  page.querySelector<HTMLButtonElement>('.label-filter button')!.click();
+  await fixture.whenStable();
+
+  expect(TestBed.inject(MailFilters).label()).toBeNull();
+  expect(page.querySelector('.label-filter')).toBeNull();
 });
 
 it('sends to the accounts when none is connected', async () => {
@@ -201,7 +222,7 @@ it('opens on the search and on the message a link asks for', async () => {
     { query: 'from:bob', account: '2', message: '7' },
   );
 
-  expect(findMessages).toHaveBeenLastCalledWith('from:bob', 2, 50);
+  expect(findMessages).toHaveBeenLastCalledWith('from:bob', { accountId: 2, label: null }, 50);
   expect(page.querySelector('input')!.value).toBe('from:bob');
   expect(page.querySelector('app-message-view')?.textContent).toContain('Text 7');
 });

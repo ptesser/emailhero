@@ -32,7 +32,9 @@ async function render(desktop: Partial<Desktop> = {}) {
         provide: Desktop,
         useValue: {
           accounts: async () => [ada, work],
-          gmailLabels: async () => ['To chase'],
+          gmailLabels: async () => [
+            { name: 'To chase', background: null, text: null, messages: 1 },
+          ],
           dashboard,
           ...desktop,
         },

@@ -33,6 +33,13 @@
       </a>
     }
   </nav>
+  @if (view.sidebarOpen() && labels().length) {
+    <app-label-nav
+      [labels]="labels()"
+      [selected]="filters.label()"
+      (picked)="filterByLabel($event)"
+    />
+  }
   @if (view.sidebarOpen()) {
     <footer>
       <app-sync-note [syncs]="syncs()" />

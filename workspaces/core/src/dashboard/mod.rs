@@ -153,18 +153,6 @@ pub fn read(database: &Database, scope: &Scope, now: i64) -> rusqlite::Result<Da
     })
 }
 
-/// The labels the user made in Gmail, by name, as accounts can have the same ones.
-pub fn gmail_labels(database: &Database) -> rusqlite::Result<Vec<String>> {
-    database
-        .connection()
-        .prepare(
-            "SELECT min(name) FROM cache.labels WHERE NOT is_system
-             GROUP BY name COLLATE NOCASE ORDER BY name COLLATE NOCASE",
-        )?
-        .query_map([], |row| row.get(0))?
-        .collect()
-}
-
 fn first_moment(connection: &Connection, months: u32, now: i64) -> rusqlite::Result<(i64, String)> {
     connection.query_row(
         "SELECT unixepoch(first, 'utc') * 1000, first FROM
@@ -421,7 +409,8 @@ mod tests {
                          (1, 'gmail', 'f1', 'ada@example.com', 0),
                          (2, 'gmail', 'f2', 'work@example.com', 0);
                      INSERT INTO cache.accounts VALUES (11, 'gmail', 'f1'), (12, 'gmail', 'f2');
-                     INSERT INTO cache.labels VALUES (11, 'L1', 'In attesa', 0), (12, 'L9', 'in attesa', 0),
+                     INSERT INTO cache.labels (account_id, remote_label_id, name, is_system)
+                         VALUES (11, 'L1', 'In attesa', 0), (12, 'L9', 'in attesa', 0),
                          (11, 'SENT', 'SENT', 1);",
                 )
                 .unwrap();
@@ -624,10 +613,5 @@ mod tests {
         };
         assert_eq!(tags(1), [("Alfa".into(), 1), ("Beta".into(), 1)]);
         assert_eq!(tags(12)[0], ("Alfa".into(), 2));
-    }
-
-    #[test]
-    fn names_each_label_once() {
-        assert_eq!(gmail_labels(&Mail::new().database).unwrap().len(), 1);
     }
 }

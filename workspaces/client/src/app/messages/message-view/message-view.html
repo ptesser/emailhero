@@ -29,10 +29,22 @@
           <ng-container i18n="@@message-view.cc">Cc:</ng-container> {{ names }}
         </p>
       }
-      @if (mail.labels.length) {
+      @if (mail.labels.length || mail.starred || mail.important) {
         <ul class="labels" aria-label="Gmail labels" i18n-aria-label="@@message-view.labels">
-          @for (label of mail.labels; track label) {
-            <li>{{ label }}</li>
+          @if (mail.starred) {
+            <li class="mark">
+              <tui-icon icon="@tui.star" class="starred" />
+              <ng-container i18n="@@message.starred">Starred</ng-container>
+            </li>
+          }
+          @if (mail.important) {
+            <li class="mark">
+              <tui-icon icon="@tui.chevrons-right" class="important" />
+              <ng-container i18n="@@message.important">Important</ng-container>
+            </li>
+          }
+          @for (label of mail.labels; track label.name) {
+            <li><app-gmail-label [label]="label" /></li>
           }
         </ul>
       }

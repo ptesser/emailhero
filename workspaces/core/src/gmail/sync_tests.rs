@@ -56,7 +56,8 @@ impl Fixture {
             &[],
             json!({ "labels": [
                 { "id": "INBOX", "name": "INBOX", "type": "system" },
-                { "id": "Label_7", "name": "Clienti", "type": "user" },
+                { "id": "Label_7", "name": "Clienti", "type": "user",
+                  "color": { "backgroundColor": "#16a765", "textColor": "#ffffff" } },
             ]}),
         );
         fixture
@@ -199,8 +200,11 @@ fn downloads_the_last_year_the_first_time() {
     assert!(status.last_synced_at.is_some());
     assert_eq!(status.since.unwrap() / 1000 / 10, since / 10);
     assert_eq!(
-        fixture.column("SELECT name FROM cache.labels WHERE is_system = 0"),
-        ["Clienti"]
+        fixture.column(
+            "SELECT name || ' ' || background_color || ' ' || text_color
+             FROM cache.labels WHERE is_system = 0"
+        ),
+        ["Clienti #16a765 #ffffff"]
     );
 }
 

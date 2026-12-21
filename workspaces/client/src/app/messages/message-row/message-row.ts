@@ -3,11 +3,12 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { TuiIcon } from '@taiga-ui/core';
 import { MessageSummary } from '../../core/desktop';
 import { Layout } from '../../core/view-settings';
+import { GmailLabelView } from '../../shared/gmail-label/gmail-label';
 import { TagLabelView } from '../../shared/tag-label/tag-label';
 
 @Component({
   selector: 'app-message-row',
-  imports: [DatePipe, TagLabelView, TuiIcon],
+  imports: [DatePipe, GmailLabelView, TagLabelView, TuiIcon],
   templateUrl: './message-row.html',
   styleUrl: './message-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

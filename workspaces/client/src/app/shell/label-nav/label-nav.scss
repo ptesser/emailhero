@@ -1,0 +1,61 @@
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-block-size: 0;
+}
+
+h2 {
+  margin: 0;
+  padding: 0 0.75rem 0.25rem;
+  color: var(--tui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: var(--tui-radius-m);
+  background: none;
+  color: var(--tui-text-secondary);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--tui-background-neutral-1);
+}
+
+button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--tui-background-accent-1) 16%, transparent);
+  color: var(--tui-text-action);
+  font-weight: 600;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: -2px;
+}
+
+tui-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  font-size: 0.75rem;
+}

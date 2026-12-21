@@ -9,6 +9,24 @@
 >
   <span class="sender">{{ mail.senderName || mail.senderAddress }}</span>
   <span class="marks">
+    @if (mail.important) {
+      <tui-icon
+        icon="@tui.chevrons-right"
+        class="important"
+        role="img"
+        aria-label="Important"
+        i18n-aria-label="@@message.important"
+      />
+    }
+    @if (mail.starred) {
+      <tui-icon
+        icon="@tui.star"
+        class="starred"
+        role="img"
+        aria-label="Starred"
+        i18n-aria-label="@@message.starred"
+      />
+    }
     @if (mail.hasNotes) {
       <tui-icon
         icon="@tui.sticky-note"
@@ -41,8 +59,11 @@
     </span>
   }
   <span class="snippet">{{ mail.snippet }}</span>
-  @if (mail.tags.length || showAccount()) {
+  @if (mail.tags.length || mail.labels.length || showAccount()) {
     <span class="extras">
+      @for (label of mail.labels; track label.name) {
+        <app-gmail-label [label]="label" />
+      }
       @for (tag of mail.tags; track tag.id) {
         <app-tag-label [tag]="tag" />
       }

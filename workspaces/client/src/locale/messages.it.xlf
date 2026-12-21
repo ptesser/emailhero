@@ -456,6 +456,12 @@
         <target>Configura Google una volta sola</target>
       </segment>
     </unit>
+    <unit id="label-nav.title">
+      <segment state="translated">
+        <source>Gmail labels</source>
+        <target>Etichette di Gmail</target>
+      </segment>
+    </unit>
     <unit id="label-picker.label">
       <segment state="translated">
         <source>Gmail label</source>
@@ -648,10 +654,22 @@
         <target>A:</target>
       </segment>
     </unit>
+    <unit id="message.important">
+      <segment state="translated">
+        <source>Important</source>
+        <target>Importante</target>
+      </segment>
+    </unit>
     <unit id="message.no-subject">
       <segment state="translated">
         <source>(no subject)</source>
         <target>(nessun oggetto)</target>
+      </segment>
+    </unit>
+    <unit id="message.starred">
+      <segment state="translated">
+        <source>Starred</source>
+        <target>Speciale</target>
       </segment>
     </unit>
     <unit id="messages.all-links">
@@ -702,6 +720,12 @@
         <target>Raggruppa per</target>
       </segment>
     </unit>
+    <unit id="messages.label-filter">
+      <segment state="translated">
+        <source>Gmail label: <ph id="0" equiv="INTERPOLATION" disp="{{ label }}"/></source>
+        <target>Etichetta di Gmail: <ph id="0" equiv="INTERPOLATION" disp="{{ label }}"/></target>
+      </segment>
+    </unit>
     <unit id="messages.layout">
       <segment state="translated">
         <source>Layout</source>
@@ -718,6 +742,12 @@
       <segment state="translated">
         <source>Connect an account to see its mail here.</source>
         <target>Collega un account per vedere qui la sua posta.</target>
+      </segment>
+    </unit>
+    <unit id="messages.no-label-filter">
+      <segment state="translated">
+        <source> Show every label </source>
+        <target>Mostra tutte le etichette</target>
       </segment>
     </unit>
     <unit id="messages.none">

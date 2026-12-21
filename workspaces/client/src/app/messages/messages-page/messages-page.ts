@@ -11,9 +11,10 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TuiButton, TuiLink, TuiLoader } from '@taiga-ui/core';
+import { TuiButton, TuiIcon, TuiLink, TuiLoader } from '@taiga-ui/core';
 import { debounceTime } from 'rxjs';
-import { Desktop, errorCode, FoundThreads, Topic } from '../../core/desktop';
+import { Desktop, errorCode, FoundThreads, MessageFilters, Topic } from '../../core/desktop';
+import { MailFilters } from '../../core/mail-filters';
 import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
 import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
 import { CommandError } from '../../shared/command-error/command-error';
@@ -32,7 +33,7 @@ const refreshEvery = 5000;
 
 interface Search {
   query: string;
-  accountId: number | null;
+  filters: MessageFilters;
   limit: number;
   grouping: Grouping;
 }
@@ -59,6 +60,7 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
     TopicLinks,
     TopicTimeline,
     TuiButton,
+    TuiIcon,
     TuiLink,
     TuiLoader,
   ],
@@ -69,6 +71,7 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
 export class MessagesPage {
   private readonly desktop = inject(Desktop);
   protected readonly view = inject(ViewSettings);
+  protected readonly filters = inject(MailFilters);
 
   protected readonly layouts: readonly Choice<Layout>[] = [
     { value: 'panes', name: $localize`:@@messages.panes:Panes` },
@@ -93,8 +96,12 @@ export class MessagesPage {
     toObservable(this.query).pipe(debounceTime(typingPause)),
     { initialValue: this.query() },
   );
+  private readonly chosen = computed<MessageFilters>(() => ({
+    accountId: this.accountId(),
+    label: this.filters.label(),
+  }));
   private readonly limit = linkedSignal({
-    source: () => [this.settledQuery(), this.accountId(), this.view.grouping()],
+    source: () => [this.settledQuery(), this.chosen(), this.view.grouping()],
     computation: () => pageSize,
   });
 
@@ -128,7 +135,7 @@ export class MessagesPage {
         ? undefined
         : {
             query: this.settledQuery(),
-            accountId: this.accountId(),
+            filters: this.chosen(),
             limit: this.limit(),
             grouping: this.view.grouping(),
             stamp: this.mailStamp(),
@@ -229,11 +236,11 @@ export class MessagesPage {
     return errorCode(error.cause ?? error);
   }
 
-  private async find({ query, accountId, limit, grouping }: Search): Promise<Results> {
+  private async find({ query, filters, limit, grouping }: Search): Promise<Results> {
     if (grouping === 'threads') {
-      return { grouping, ...(await this.desktop.findThreads(query, accountId, limit)) };
+      return { grouping, ...(await this.desktop.findThreads(query, filters, limit)) };
     }
-    const { total, messages } = await this.desktop.findMessages(query, accountId, limit);
+    const { total, messages } = await this.desktop.findMessages(query, filters, limit);
     return { grouping, total, threads: messages.map((message) => [message]) };
   }
 

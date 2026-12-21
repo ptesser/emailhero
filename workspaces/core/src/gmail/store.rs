@@ -129,13 +129,20 @@ pub fn set_synced(db: &Connection, account: i64, now: i64) -> rusqlite::Result<(
 
 pub fn replace_labels(db: &Connection, account: i64, labels: &[Label]) -> rusqlite::Result<()> {
     db.execute("DELETE FROM cache.labels WHERE account_id = ?1", [account])?;
-    let mut insert = db.prepare("INSERT INTO cache.labels VALUES (?1, ?2, ?3, ?4)")?;
+    let mut insert = db.prepare(
+        "INSERT INTO cache.labels
+         (account_id, remote_label_id, name, is_system, background_color, text_color)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+    )?;
     for label in labels {
+        let color = label.color.as_ref();
         insert.execute(params![
             account,
             label.id,
             label.name,
-            label.kind == "system"
+            label.kind == "system",
+            color.and_then(|c| c.background_color.as_deref()),
+            color.and_then(|c| c.text_color.as_deref()),
         ])?;
     }
     Ok(())

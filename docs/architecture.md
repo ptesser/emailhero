@@ -40,6 +40,10 @@ content, metadata, attachments, or tokens leave the machine without explicit use
   scope. It will be opt-in per account, through a new sign-in, because Google has no incremental
   authorization for desktop apps; accounts that do not opt in stay read-only. Until then the sync
   keeps the Gmail id of each label beside its name, as writing needs the id.
+- **Gmail labels in the app**: each message carries the labels the user made, with the colours chosen
+  in Gmail, and whether it is starred or important. System labels and categories (Promotions,
+  Social…) are not shown. The labels of all accounts are listed together by name, with their
+  messages, and a label is a filter beside the search.
 - **Tags are not Gmail labels**: tag names are local and shared by all accounts, labels belong to one
   Gmail account. Whether a tag can be linked to a label is still to be decided.
 - **Multi-provider**: all mail access goes through a `MailProvider` trait so IMAP/SMTP and Microsoft
@@ -143,7 +147,8 @@ they survive a rebuilt cache. They never leave the computer.
   | `after:`, `before:` | Days as `2026-01-31`, in the local time; `after` includes the day |
   | `-term` | Excludes any of the above |
 
-  What is not a known filter is searched as text.
+  What is not a known filter is searched as text. The filters chosen beside the search (`Filters`:
+  account, Gmail label) add their conditions to those of the words.
 - **Conversations**: the same search can return whole conversations, those with at least a message that
   matches, each with all its replies. The index `messages_by_conversation` holds the expression that
   tells them apart, so `messages.rs` has to use the same one.

@@ -14,6 +14,9 @@ const message: MessageSummary = {
   hasAttachments: false,
   hasNotes: false,
   tags: [],
+  labels: [],
+  starred: false,
+  important: false,
 };
 
 async function render(threads: MessageSummary[][], total = threads.length) {

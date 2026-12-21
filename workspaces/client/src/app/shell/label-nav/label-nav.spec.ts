@@ -1,0 +1,42 @@
+import { TestBed } from '@angular/core/testing';
+import { LabelCount } from '../../core/desktop';
+import { LabelNav } from './label-nav';
+
+const labels: LabelCount[] = [
+  { name: 'Clienti', background: '#16a765', text: '#ffffff', messages: 12 },
+  { name: 'Viaggi', background: null, text: null, messages: 3 },
+];
+
+function render(selected: string | null) {
+  const fixture = TestBed.createComponent(LabelNav);
+  fixture.componentRef.setInput('labels', labels);
+  fixture.componentRef.setInput('selected', selected);
+  fixture.detectChanges();
+  const buttons = [...fixture.nativeElement.querySelectorAll('button')] as HTMLButtonElement[];
+  return { fixture, buttons };
+}
+
+describe('LabelNav', () => {
+  it('lists each label with its messages and tells the chosen one', () => {
+    const { buttons } = render('Viaggi');
+
+    const parts = buttons.map((button) =>
+      [...button.querySelectorAll('span')].map((span) => span.textContent),
+    );
+    expect(parts).toEqual([
+      ['Clienti', '12'],
+      ['Viaggi', '3'],
+    ]);
+    expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+  });
+
+  it('tells which label was picked', () => {
+    const { fixture, buttons } = render(null);
+    const picked: string[] = [];
+    fixture.componentInstance.picked.subscribe((name) => picked.push(name));
+
+    buttons[0].click();
+
+    expect(picked).toEqual(['Clienti']);
+  });
+});

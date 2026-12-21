@@ -47,6 +47,14 @@ pub struct Label {
     pub name: String,
     #[serde(rename = "type", default)]
     pub kind: String,
+    pub color: Option<LabelColor>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LabelColor {
+    pub background_color: Option<String>,
+    pub text_color: Option<String>,
 }
 
 #[derive(Deserialize)]

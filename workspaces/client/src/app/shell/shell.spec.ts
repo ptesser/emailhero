@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { Desktop } from '../core/desktop';
 import { LanguageSettings } from '../core/language';
+import { MailFilters } from '../core/mail-filters';
 import { Shell } from './shell';
 
 beforeEach(() => localStorage.clear());
@@ -12,8 +13,17 @@ async function render(available: boolean) {
   TestBed.configureTestingModule({
     providers: [
       provideTaiga(),
-      provideRouter([]),
-      { provide: Desktop, useValue: { available, syncStatus: async () => [] } },
+      provideRouter([{ path: '**', children: [] }]),
+      {
+        provide: Desktop,
+        useValue: {
+          available,
+          syncStatus: async () => [],
+          gmailLabels: async () => [
+            { name: 'Clienti', background: '#16a765', text: '#ffffff', messages: 2 },
+          ],
+        },
+      },
       { provide: LanguageSettings, useValue: { current: 'en', use } },
     ],
   });
@@ -60,4 +70,20 @@ it('shows the pages in the desktop app and asks for it in a plain browser', asyn
   const { shell } = await render(false);
   expect(shell.querySelector('router-outlet')).toBeNull();
   expect(shell.textContent).toContain('Open the desktop app');
+});
+
+it('filters the mail by a Gmail label picked in the sidebar', async () => {
+  const { fixture, shell } = await render(true);
+  const label = () => shell.querySelector<HTMLButtonElement>('app-label-nav button')!;
+
+  label().click();
+  await fixture.whenStable();
+
+  expect(TestBed.inject(MailFilters).label()).toBe('Clienti');
+  expect(TestBed.inject(Router).url).toBe('/messages');
+  expect(label().getAttribute('aria-pressed')).toBe('true');
+
+  label().click();
+  await fixture.whenStable();
+  expect(TestBed.inject(MailFilters).label()).toBeNull();
 });

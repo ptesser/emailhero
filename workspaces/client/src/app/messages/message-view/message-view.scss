@@ -61,14 +61,21 @@ ul {
 }
 
 .labels {
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
 }
 
-.labels li {
-  padding: 0.125rem 0.5rem;
-  border-radius: var(--tui-radius-s);
-  background: var(--tui-background-neutral-1);
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: 0.8125rem;
+}
+
+.starred,
+.important {
+  font-size: 1rem;
+  color: var(--tui-status-warning);
 }
 
 app-message-body {

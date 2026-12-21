@@ -110,3 +110,11 @@ time,
 .extras {
   font-size: 0.8125rem;
 }
+
+tui-icon.starred {
+  color: var(--tui-status-warning);
+}
+
+tui-icon.important {
+  color: var(--tui-status-warning);
+}

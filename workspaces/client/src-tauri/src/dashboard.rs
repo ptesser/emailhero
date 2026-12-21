@@ -21,8 +21,3 @@ pub fn read_dashboard(
         .map_or(0, |elapsed| elapsed.as_millis() as i64);
     data.with(|database| Ok(dashboard::read(database, &scope, now)?))
 }
-
-#[tauri::command(async)]
-pub fn gmail_labels(data: State<'_, Data>) -> Result<Vec<String>, CommandError> {
-    data.with(|database| Ok(dashboard::gmail_labels(database)?))
-}

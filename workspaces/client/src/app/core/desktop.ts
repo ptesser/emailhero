@@ -70,6 +70,27 @@ export interface MessageSummary {
   hasAttachments: boolean;
   hasNotes: boolean;
   tags: TagLabel[];
+  labels: GmailLabel[];
+  starred: boolean;
+  important: boolean;
+}
+
+/** A label the user made in Gmail, with the colours chosen there as `#rrggbb`. */
+export interface GmailLabel {
+  name: string;
+  background: string | null;
+  text: string | null;
+}
+
+/** The same label in every account that has it. */
+export interface LabelCount extends GmailLabel {
+  messages: number;
+}
+
+/** What the user chose beside the words of a search. */
+export interface MessageFilters {
+  accountId: number | null;
+  label: string | null;
 }
 
 export interface FoundMessages {
@@ -103,7 +124,6 @@ export interface MessageDetail extends MessageSummary {
   text: string;
   html: string | null;
   recipients: Recipient[];
-  labels: string[];
   attachments: Attachment[];
   notes: Note[];
   url: string;
@@ -262,13 +282,13 @@ export class Desktop {
   }
 
   /** Searches one account, or all of them with null. An empty query finds every message. */
-  findMessages(query: string, accountId: number | null, limit: number): Promise<FoundMessages> {
-    return invoke('find_messages', { query, accountId, limit });
+  findMessages(query: string, filters: MessageFilters, limit: number): Promise<FoundMessages> {
+    return invoke('find_messages', { query, filters, limit });
   }
 
   /** The conversations with at least a message that matches. */
-  findThreads(query: string, accountId: number | null, limit: number): Promise<FoundThreads> {
-    return invoke('find_threads', { query, accountId, limit });
+  findThreads(query: string, filters: MessageFilters, limit: number): Promise<FoundThreads> {
+    return invoke('find_threads', { query, filters, limit });
   }
 
   /** Null when the message is no longer here. */
@@ -286,7 +306,7 @@ export class Desktop {
   }
 
   /** The labels the user made in Gmail. */
-  gmailLabels(): Promise<string[]> {
+  gmailLabels(): Promise<LabelCount[]> {
     return invoke('gmail_labels');
   }
 

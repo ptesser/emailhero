@@ -1,0 +1,28 @@
+import { TestBed } from '@angular/core/testing';
+import { GmailLabel } from '../../core/desktop';
+import { GmailLabelView } from './gmail-label';
+
+function render(label: GmailLabel): HTMLElement {
+  const fixture = TestBed.createComponent(GmailLabelView);
+  fixture.componentRef.setInput('label', label);
+  fixture.detectChanges();
+  return fixture.nativeElement;
+}
+
+describe('GmailLabelView', () => {
+  it('shows the name in the colours chosen in Gmail', () => {
+    const element = render({ name: 'Clienti', background: '#16a765', text: '#ffffff' });
+
+    expect(element.textContent).toContain('Clienti');
+    expect(element.style.background).toBe('rgb(22, 167, 101)');
+    expect(element.style.color).toBe('rgb(255, 255, 255)');
+    expect(element.classList).toContain('coloured');
+  });
+
+  it('keeps the colours of the app when Gmail has none', () => {
+    const element = render({ name: 'Viaggi', background: null, text: null });
+
+    expect(element.style.background).toBe('');
+    expect(element.classList).not.toContain('coloured');
+  });
+});

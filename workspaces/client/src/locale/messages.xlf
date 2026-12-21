@@ -381,6 +381,11 @@
         <source>Set up Google once</source>
       </segment>
     </unit>
+    <unit id="label-nav.title">
+      <segment>
+        <source>Gmail labels</source>
+      </segment>
+    </unit>
     <unit id="label-picker.label">
       <segment>
         <source>Gmail label</source>
@@ -541,9 +546,19 @@
         <source>To:</source>
       </segment>
     </unit>
+    <unit id="message.important">
+      <segment>
+        <source>Important</source>
+      </segment>
+    </unit>
     <unit id="message.no-subject">
       <segment>
         <source>(no subject)</source>
+      </segment>
+    </unit>
+    <unit id="message.starred">
+      <segment>
+        <source>Starred</source>
       </segment>
     </unit>
     <unit id="messages.all-links">
@@ -586,6 +601,11 @@
         <source>Group by</source>
       </segment>
     </unit>
+    <unit id="messages.label-filter">
+      <segment>
+        <source>Gmail label: <ph id="0" equiv="INTERPOLATION" disp="{{ label }}"/></source>
+      </segment>
+    </unit>
     <unit id="messages.layout">
       <segment>
         <source>Layout</source>
@@ -599,6 +619,11 @@
     <unit id="messages.no-account">
       <segment>
         <source>Connect an account to see its mail here.</source>
+      </segment>
+    </unit>
+    <unit id="messages.no-label-filter">
+      <segment>
+        <source> Show every label </source>
       </segment>
     </unit>
     <unit id="messages.none">

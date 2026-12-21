@@ -14,6 +14,23 @@
     [hidden]="!listShown()"
   >
     <app-message-search [(query)]="query" />
+    @if (filters.label(); as label) {
+      <p class="label-filter">
+        <tui-icon icon="@tui.tag" />
+        <span i18n="@@messages.label-filter">Gmail label: {{ label }}</span>
+        <button
+          tuiIconButton
+          type="button"
+          size="xs"
+          appearance="flat"
+          iconStart="@tui.x"
+          (click)="filters.label.set(null)"
+          i18n="@@messages.no-label-filter"
+        >
+          Show every label
+        </button>
+      </p>
+    }
     @if (accounts(); as accounts) {
       @if (accounts.length > 1) {
         <app-account-filter [accounts]="accounts" [(selected)]="accountId" />

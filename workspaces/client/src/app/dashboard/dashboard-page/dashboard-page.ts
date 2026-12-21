@@ -73,7 +73,7 @@ export class DashboardPage {
   );
   private readonly labelList = resource({ loader: () => this.desktop.gmailLabels() });
   protected readonly labels = computed(() =>
-    this.labelList.hasValue() ? this.labelList.value() : [],
+    this.labelList.hasValue() ? this.labelList.value().map((label) => label.name) : [],
   );
 
   protected readonly figures = resource({

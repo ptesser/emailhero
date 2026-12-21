@@ -290,7 +290,10 @@ fn found(changed: usize) -> Result<(), AnnotationError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::messages::{find, read, testing::mail};
+    use crate::{
+        messages::{find, read, testing::mail},
+        search::Filters,
+    };
 
     fn names(database: &Database, message: i64) -> Vec<String> {
         let message = read(database, message).unwrap().unwrap();
@@ -298,7 +301,7 @@ mod tests {
     }
 
     fn subjects(database: &Database, query: &str) -> Vec<String> {
-        let found = find(database, query, None, 50).unwrap();
+        let found = find(database, query, &Filters::default(), 50).unwrap();
         found.messages.into_iter().map(|m| m.subject).collect()
     }
 

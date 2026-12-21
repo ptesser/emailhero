@@ -1,6 +1,7 @@
 //! The search language of the app, a subset of Gmail's.
 
 use rusqlite::types::Value;
+use serde::Deserialize;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Filter {
@@ -27,6 +28,30 @@ struct Term {
 pub struct Conditions {
     pub sql: Vec<String>,
     pub parameters: Vec<Value>,
+}
+
+/// What the user chose beside the words of a search.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Filters {
+    /// By its id in workspace.db; None for all.
+    pub account_id: Option<i64>,
+    /// A label made in Gmail, by name, in any account that has it.
+    pub label: Option<String>,
+}
+
+impl Filters {
+    pub fn add_to(&self, conditions: &mut Conditions) {
+        if let Some(account) = self.account_id {
+            conditions.sql.push("a.id = ?".into());
+            conditions.parameters.push(account.into());
+        }
+        if let Some(label) = &self.label {
+            let (sql, parameters) = Filter::Label(label.clone()).condition();
+            conditions.sql.push(sql);
+            conditions.parameters.extend(parameters);
+        }
+    }
 }
 
 /// Every word must be found, by its beginning. What is not a known filter is searched as text.
