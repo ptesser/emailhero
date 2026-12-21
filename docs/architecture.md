@@ -147,8 +147,13 @@ they survive a rebuilt cache. They never leave the computer.
   | `after:`, `before:` | Days as `2026-01-31`, in the local time; `after` includes the day |
   | `-term` | Excludes any of the above |
 
-  What is not a known filter is searched as text. The filters chosen beside the search (`Filters`:
-  account, Gmail label) add their conditions to those of the words.
+  What is not a known filter is searched as text.
+- **Filters**: one bar, the same in Messages, Dashboard and the topic graph, remembered on this
+  computer (`core/mail-filters.ts`); `search::Filters` adds their conditions to those of the words.
+  Place and label are about the conversation, as in Gmail: a message belongs to the inbox when any
+  message of its conversation has the label `INBOX`, and is archived otherwise, as when a filter of
+  Gmail skips the inbox; likewise for a Gmail label. The period is in calendar months that end now,
+  the current one included, or all the mail. It starts on the inbox of the last 12 months.
 - **Conversations**: the same search can return whole conversations, those with at least a message that
   matches, each with all its replies. The index `messages_by_conversation` holds the expression that
   tells them apart, so `messages.rs` has to use the same one.
@@ -164,8 +169,9 @@ they survive a rebuilt cache. They never leave the computer.
     are read and compared in about 50 ms. The thresholds suit bge-m3, the default model.
   - **Ollama**: only `127.0.0.1:11434`, without proxy. The app checks that it runs and has the model,
     and tells the user how to start it or download the model; it never installs anything.
-- **Dashboard**: `workspaces/core/src/dashboard` reads the downloaded mail of the last 3, 6 or 12
-  calendar months, in the local time and without drafts. DuckDB can be added later as a read-only OLAP
+- **Dashboard**: `workspaces/core/src/dashboard` reads the downloaded mail that passes the filters, in
+  the local time and without drafts; with all the mail, from the month of the oldest message. Replies
+  are still looked for before the period. DuckDB can be added later as a read-only OLAP
   layer if message volumes warrant it.
 
   | Figure | Definition |

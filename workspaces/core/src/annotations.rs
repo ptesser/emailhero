@@ -301,7 +301,7 @@ mod tests {
     }
 
     fn subjects(database: &Database, query: &str) -> Vec<String> {
-        let found = find(database, query, &Filters::default(), 50).unwrap();
+        let found = find(database, query, &Filters::default(), 0, 50).unwrap();
         found.messages.into_iter().map(|m| m.subject).collect()
     }
 

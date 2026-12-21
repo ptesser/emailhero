@@ -1,0 +1,46 @@
+@let chosen = filters();
+<app-choice-group
+  label="Where"
+  i18n-label="@@filters.where"
+  [choices]="places"
+  [selected]="chosen.place"
+  (chosen)="placeChange.emit($event)"
+/>
+@if (accounts().length > 1) {
+  <app-choice-select
+    label="Account"
+    i18n-label="@@account-filter.label"
+    [choices]="accountChoices()"
+    [selected]="chosen.accountId"
+    (chosen)="accountChange.emit($event)"
+  />
+}
+<app-choice-select
+  label="Period"
+  i18n-label="@@dashboard.period"
+  [choices]="periods"
+  [selected]="chosen.months"
+  (chosen)="monthsChange.emit($event)"
+/>
+@if (labels().length || chosen.label !== null) {
+  <app-choice-select
+    label="Gmail label"
+    i18n-label="@@filters.label"
+    [choices]="labelChoices()"
+    [selected]="chosen.label"
+    (chosen)="labelChange.emit($event)"
+  />
+}
+@if (changed()) {
+  <button
+    tuiButton
+    type="button"
+    size="s"
+    appearance="flat"
+    class="reset"
+    (click)="cleared.emit()"
+    i18n="@@filters.reset"
+  >
+    Clear the filters
+  </button>
+}

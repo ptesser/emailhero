@@ -42,6 +42,8 @@ const detail = (id: number): MessageDetail => ({
   url: 'https://mail.google.com/',
 });
 
+const inbox = { accountId: null, place: 'inbox', label: null, months: 12 };
+
 beforeEach(() => localStorage.clear());
 
 async function render(desktop: Partial<Desktop> = {}, queryParams: Params = {}) {
@@ -64,6 +66,7 @@ async function render(desktop: Partial<Desktop> = {}, queryParams: Params = {}) 
           accounts: async () => [ada, work],
           syncStatus: async () => [],
           findMessages,
+          gmailLabels: async () => [{ name: 'Clienti', background: null, text: null, messages: 1 }],
           findThreads: async () => ({ total: 1, threads: [[summary(1), summary(2)]] }),
           tags: async () => [],
           readMessage: async (id: number) => detail(id),
@@ -108,32 +111,44 @@ it('searches once the user stops typing, from the first page again', async () =>
   await vi.waitFor(() => expect(page.textContent).toContain('No message matches'));
   const queries = findMessages.mock.calls.map(([query]) => query);
   expect(queries).not.toContain('noth');
-  expect(findMessages).toHaveBeenLastCalledWith('nothing', { accountId: null, label: null }, 50);
+  expect(findMessages).toHaveBeenLastCalledWith('nothing', inbox, 50);
 });
 
-it('narrows the list to one account', async () => {
-  const { click, findMessages } = await render();
+it('narrows the list with the shared filters, and clears them', async () => {
+  const { fixture, page, click, findMessages } = await render();
+  const choose = async (index: number, value: string) => {
+    const select = page.querySelectorAll<HTMLSelectElement>('app-filter-bar select')[index];
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  };
 
-  await click('app-account-filter button:last-of-type');
+  await click('app-filter-bar app-choice-group button:nth-of-type(2)');
+  await choose(0, '2');
+  await choose(1, '');
+  await choose(2, 'Clienti');
 
-  expect(findMessages).toHaveBeenLastCalledWith('', { accountId: 2, label: null }, 50);
+  const chosen = { accountId: 2, place: 'archived', label: 'Clienti', months: null };
+  expect(findMessages).toHaveBeenLastCalledWith('', chosen, 50);
+  expect(TestBed.inject(MailFilters).chosen()).toEqual(chosen);
+
+  await click('app-filter-bar .reset');
+  expect(findMessages).toHaveBeenLastCalledWith('', inbox, 50);
+  expect(page.querySelector('app-filter-bar .reset')).toBeNull();
 });
 
-it('narrows the list to the Gmail label picked in the sidebar, until it is taken away', async () => {
-  const { fixture, page, findMessages } = await render();
-  TestBed.inject(MailFilters).label.set('Clienti');
+it('follows a label picked in the sidebar', async () => {
+  const { fixture, findMessages } = await render();
+  TestBed.inject(MailFilters).toggleLabel('Clienti');
   await fixture.whenStable();
 
   await vi.waitFor(() =>
-    expect(findMessages).toHaveBeenLastCalledWith('', { accountId: null, label: 'Clienti' }, 50),
+    expect(findMessages).toHaveBeenLastCalledWith(
+      '',
+      { ...inbox, place: 'all', label: 'Clienti' },
+      50,
+    ),
   );
-  expect(page.querySelector('.label-filter')?.textContent).toContain('Gmail label: Clienti');
-
-  page.querySelector<HTMLButtonElement>('.label-filter button')!.click();
-  await fixture.whenStable();
-
-  expect(TestBed.inject(MailFilters).label()).toBeNull();
-  expect(page.querySelector('.label-filter')).toBeNull();
 });
 
 it('sends to the accounts when none is connected', async () => {
@@ -160,7 +175,7 @@ it('tells when a message is gone meanwhile', async () => {
 it('shows the conversations with their replies', async () => {
   const { page, click } = await render();
 
-  await click('app-choice-group:last-of-type button:last-of-type');
+  await click('.views app-choice-group:last-of-type button:last-of-type');
   expect(page.querySelector('[role=status]')?.textContent).toContain('1 conversation');
   await click('app-message-row button');
 
@@ -173,7 +188,7 @@ it('gives the whole window to the list and then to the message', async () => {
   const hidden = () =>
     ['.results', '.reading'].map((part) => page.querySelector<HTMLElement>(part)!.hidden);
 
-  await click('app-choice-group button:nth-of-type(2)');
+  await click('.views app-choice-group button:nth-of-type(2)');
   expect(hidden()).toEqual([false, true]);
   await click('app-message-row button');
   expect(hidden()).toEqual([true, false]);
@@ -217,12 +232,9 @@ it('explains why a tag was not removed', async () => {
 });
 
 it('opens on the search and on the message a link asks for', async () => {
-  const { page, findMessages } = await render(
-    {},
-    { query: 'from:bob', account: '2', message: '7' },
-  );
+  const { page, findMessages } = await render({}, { query: 'from:bob', message: '7' });
 
-  expect(findMessages).toHaveBeenLastCalledWith('from:bob', { accountId: 2, label: null }, 50);
+  expect(findMessages).toHaveBeenLastCalledWith('from:bob', inbox, 50);
   expect(page.querySelector('input')!.value).toBe('from:bob');
   expect(page.querySelector('app-message-view')?.textContent).toContain('Text 7');
 });
@@ -282,7 +294,7 @@ describe('as a graph of a topic', () => {
   it('shows the conversations of the topic, the strong links first, and opens one', async () => {
     const { page, click, findTopic } = await graph({ ...ready, done: 4 });
 
-    expect(findTopic).toHaveBeenCalledWith('invoice', null);
+    expect(findTopic).toHaveBeenCalledWith('invoice', inbox);
     expect(page.querySelector('[role=status]')?.textContent).toContain(
       '3 conversations close to the topic',
     );

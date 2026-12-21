@@ -107,14 +107,15 @@ pub(crate) const SOURCE: &str = "cache.messages m
     JOIN cache.accounts ca ON ca.id = m.account_id
     JOIN main.accounts a ON a.provider = ca.provider AND a.fingerprint = ca.fingerprint";
 
-/// The newest messages that match a search.
+/// The newest messages that match a search; `now` is in Unix milliseconds.
 pub fn find(
     database: &Database,
     query: &str,
     filters: &Filters,
+    now: i64,
     limit: u32,
 ) -> rusqlite::Result<Found> {
-    let (matching, mut parameters) = matching(query, filters);
+    let (matching, mut parameters) = matching(query, filters, now);
     let connection = database.connection();
     let total = connection.query_row(
         &format!("SELECT count(*) FROM {matching}"),
@@ -136,9 +137,10 @@ pub fn find_threads(
     database: &Database,
     query: &str,
     filters: &Filters,
+    now: i64,
     limit: u32,
 ) -> rusqlite::Result<FoundThreads> {
-    let (matching, mut parameters) = matching(query, filters);
+    let (matching, mut parameters) = matching(query, filters, now);
     let connection = database.connection();
     let total = connection.query_row(
         &format!("SELECT count(DISTINCT m.account_id || ' ' || {THREAD}) FROM {matching}"),
@@ -171,9 +173,9 @@ pub fn find_threads(
 }
 
 /// The messages a search asks for, as the rest of a query, with its parameters.
-fn matching(query: &str, filters: &Filters) -> (String, Vec<Value>) {
+fn matching(query: &str, filters: &Filters, now: i64) -> (String, Vec<Value>) {
     let mut conditions = search::conditions(query);
-    filters.add_to(&mut conditions);
+    filters.add_with_months(&mut conditions, now);
     let source = if conditions.sql.is_empty() {
         SOURCE.to_string()
     } else {
@@ -322,16 +324,21 @@ pub(crate) mod testing {
 #[cfg(test)]
 mod tests {
     use super::{testing::mail, *};
+    use crate::search::Place;
+
+    /// After the last message of the fixture.
+    const NOW: i64 = 1_775_000_000_000;
 
     fn of(account_id: Option<i64>, label: Option<&str>) -> Filters {
         Filters {
             account_id,
             label: label.map(String::from),
+            ..Filters::default()
         }
     }
 
     fn subjects(database: &Database, query: &str, account: Option<i64>) -> Vec<String> {
-        let found = find(database, query, &of(account, None), 50).unwrap();
+        let found = find(database, query, &of(account, None), NOW, 50).unwrap();
         assert_eq!(found.total as usize, found.messages.len());
         found.messages.into_iter().map(|m| m.subject).collect()
     }
@@ -339,7 +346,7 @@ mod tests {
     #[test]
     fn lists_the_newest_first_up_to_the_limit() {
         let (_dir, database) = mail();
-        let found = find(&database, "", &Filters::default(), 2).unwrap();
+        let found = find(&database, "", &Filters::default(), NOW, 2).unwrap();
         assert_eq!(found.total, 3);
         let listed: Vec<_> = found.messages.iter().map(|m| m.subject.as_str()).collect();
         assert_eq!(listed, ["Ordine", "Riunione"]);
@@ -387,7 +394,7 @@ mod tests {
     fn lists_whole_conversations_from_the_one_that_matches_latest() {
         let (_dir, database) = mail();
         let subjects = |query: &str, limit| {
-            let found = find_threads(&database, query, &Filters::default(), limit).unwrap();
+            let found = find_threads(&database, query, &Filters::default(), NOW, limit).unwrap();
             let threads: Vec<Vec<String>> = found
                 .threads
                 .into_iter()
@@ -406,7 +413,7 @@ mod tests {
     #[test]
     fn tells_the_gmail_labels_of_each_message() {
         let (_dir, database) = mail();
-        let found = find(&database, "", &Filters::default(), 50).unwrap();
+        let found = find(&database, "", &Filters::default(), NOW, 50).unwrap();
         let fattura = &found.messages[2];
         assert_eq!(
             fattura.labels,
@@ -421,17 +428,61 @@ mod tests {
     }
 
     #[test]
-    fn filters_by_account_and_gmail_label() {
+    fn filters_by_account_and_by_the_gmail_label_of_the_conversation() {
         let (_dir, database) = mail();
         let subjects = |filters: &Filters| -> Vec<String> {
-            let found = find(&database, "", filters, 50).unwrap();
+            let found = find(&database, "", filters, NOW, 50).unwrap();
             found.messages.into_iter().map(|m| m.subject).collect()
         };
-        assert_eq!(subjects(&of(None, Some("DA FARE"))), ["Ordine", "Fattura"]);
-        assert_eq!(subjects(&of(Some(1), Some("Da fare"))), ["Fattura"]);
+        assert_eq!(
+            subjects(&of(None, Some("DA FARE"))),
+            ["Ordine", "Riunione", "Fattura"]
+        );
+        assert_eq!(
+            subjects(&of(Some(1), Some("Da fare"))),
+            ["Riunione", "Fattura"]
+        );
         assert!(subjects(&of(None, Some("Archivio"))).is_empty());
-        let threads = find_threads(&database, "", &of(Some(2), None), 50).unwrap();
+        let threads = find_threads(&database, "", &of(Some(2), None), NOW, 50).unwrap();
         assert_eq!(threads.total, 1);
+    }
+
+    #[test]
+    fn tells_the_inbox_from_the_archive_by_conversation() {
+        let (_dir, database) = mail();
+        let subjects = |place| -> Vec<String> {
+            let filters = Filters {
+                place,
+                ..Filters::default()
+            };
+            let found = find(&database, "", &filters, NOW, 50).unwrap();
+            found.messages.into_iter().map(|m| m.subject).collect()
+        };
+        assert_eq!(subjects(Place::Inbox), ["Riunione", "Fattura"]);
+        assert_eq!(subjects(Place::Archived), ["Ordine"]);
+        assert_eq!(subjects(Place::All).len(), 3);
+    }
+
+    #[test]
+    fn keeps_the_calendar_months_chosen() {
+        let (_dir, database) = mail();
+        let count = |months, now: &str| {
+            let now: i64 = database
+                .connection()
+                .query_row("SELECT unixepoch(?1, 'utc') * 1000", [now], |row| {
+                    row.get(0)
+                })
+                .unwrap();
+            let filters = Filters {
+                months,
+                ..Filters::default()
+            };
+            find(&database, "", &filters, now, 50).unwrap().total
+        };
+        assert_eq!(count(Some(1), "2026-03-31 12:00"), 3);
+        assert_eq!(count(Some(1), "2026-04-02 12:00"), 0);
+        assert_eq!(count(Some(2), "2026-04-02 12:00"), 3);
+        assert_eq!(count(None, "2027-01-01 12:00"), 3);
     }
 
     #[test]

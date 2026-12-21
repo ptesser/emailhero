@@ -1,6 +1,8 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use email_enhancer_core::{
+    accounts::now,
+    search::Filters,
     semantic::{self, Ollama, Progress, SemanticError, Settings, Topic},
     storage::Database,
 };
@@ -134,7 +136,7 @@ pub fn pause_index(app: AppHandle, paused: bool) {
 pub fn find_topic(
     data: State<'_, Data>,
     query: String,
-    account_id: Option<i64>,
+    filters: Filters,
 ) -> Result<Topic, CommandError> {
     let settings = data.with(|database| Ok(semantic::settings(database)?))?;
     if !settings.enabled {
@@ -153,6 +155,7 @@ pub fn find_topic(
         &ollama,
         &settings.model,
         &query,
-        account_id,
+        &filters,
+        now(),
     )?)
 }

@@ -1,5 +1,8 @@
-use email_enhancer_core::dashboard::{self, Dashboard, Scope};
-use std::time::{SystemTime, UNIX_EPOCH};
+use email_enhancer_core::{
+    accounts::now,
+    dashboard::{self, Dashboard, Scope},
+    search::Filters,
+};
 use tauri::State;
 
 use crate::{data::Data, error::CommandError};
@@ -7,17 +10,12 @@ use crate::{data::Data, error::CommandError};
 #[tauri::command(async)]
 pub fn read_dashboard(
     data: State<'_, Data>,
-    account_id: Option<i64>,
-    months: u32,
+    filters: Filters,
     waiting_label: Option<String>,
 ) -> Result<Dashboard, CommandError> {
     let scope = Scope {
-        account_id,
-        months,
+        filters,
         waiting_label,
     };
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_millis() as i64);
-    data.with(|database| Ok(dashboard::read(database, &scope, now)?))
+    data.with(|database| Ok(dashboard::read(database, &scope, now())?))
 }

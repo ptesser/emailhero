@@ -83,6 +83,7 @@ export class Shell {
 
   protected filterByLabel(name: string): void {
     this.filters.toggleLabel(name);
-    if (!this.router.url.startsWith('/messages')) void this.router.navigate(['/messages']);
+    const showsMail = ['/messages', '/dashboard'].some((page) => this.router.url.startsWith(page));
+    if (!showsMail) void this.router.navigate(['/messages']);
   }
 }

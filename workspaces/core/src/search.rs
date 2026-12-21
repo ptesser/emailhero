@@ -3,6 +3,8 @@
 use rusqlite::types::Value;
 use serde::Deserialize;
 
+use crate::messages::THREAD;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Filter {
     Text(String),
@@ -30,28 +32,95 @@ pub struct Conditions {
     pub parameters: Vec<Value>,
 }
 
-/// What the user chose beside the words of a search.
+impl Conditions {
+    /// To follow other conditions of a `WHERE`.
+    pub fn after_others(&self) -> String {
+        self.sql
+            .iter()
+            .map(|condition| format!(" AND {condition}"))
+            .collect()
+    }
+}
+
+/// Where in the mailbox, as Gmail tells it by the label of the inbox.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Place {
+    /// Conversations with a message in the inbox.
+    Inbox,
+    /// Conversations with none, as when a filter of Gmail skips the inbox.
+    Archived,
+    #[default]
+    All,
+}
+
+/// What the user chose beside the words of a search, the same for the list and the figures.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Filters {
     /// By its id in workspace.db; None for all.
     pub account_id: Option<i64>,
-    /// A label made in Gmail, by name, in any account that has it.
+    #[serde(default)]
+    pub place: Place,
+    /// Conversations with a label made in Gmail, by name, in any account that has it.
     pub label: Option<String>,
+    /// Calendar months that end now, the current one included; None for all the mail.
+    pub months: Option<u32>,
 }
 
 impl Filters {
+    /// The conditions on the account and the conversation of each message, whenever it was sent.
     pub fn add_to(&self, conditions: &mut Conditions) {
         if let Some(account) = self.account_id {
             conditions.sql.push("a.id = ?".into());
             conditions.parameters.push(account.into());
         }
+        match self.place {
+            Place::Inbox => conditions.sql.push(in_conversation(INBOX)),
+            Place::Archived => conditions
+                .sql
+                .push(format!("NOT {}", in_conversation(INBOX))),
+            Place::All => {}
+        }
         if let Some(label) = &self.label {
-            let (sql, parameters) = Filter::Label(label.clone()).condition();
-            conditions.sql.push(sql);
-            conditions.parameters.extend(parameters);
+            conditions.sql.push(in_conversation(
+                "cl.remote_label_id IN (SELECT remote_label_id FROM cache.labels
+                 WHERE account_id = m.account_id AND name = ? COLLATE NOCASE)",
+            ));
+            conditions.parameters.push(label.clone().into());
         }
     }
+
+    /// The same, and only the messages sent in the months chosen, by the day of the user.
+    pub fn add_with_months(&self, conditions: &mut Conditions, now: i64) {
+        self.add_to(conditions);
+        if let Some(months) = self.months {
+            conditions.sql.push(
+                "m.sent_at >= unixepoch(date(? / 1000, 'unixepoch', 'localtime',
+                 'start of month', ?), 'utc') * 1000"
+                    .into(),
+            );
+            conditions.parameters.push(now.into());
+            conditions.parameters.push(earlier_months(months).into());
+        }
+    }
+}
+
+const INBOX: &str = "cl.remote_label_id = 'INBOX'";
+
+/// A message of the conversation of `m`, called c with its labels cl, meets the condition.
+fn in_conversation(condition: &str) -> String {
+    format!(
+        "EXISTS (SELECT 1 FROM cache.messages c
+         JOIN cache.message_labels cl ON cl.message_id = c.id
+         WHERE c.account_id = m.account_id
+           AND coalesce(c.remote_thread_id, c.remote_message_id) = {THREAD} AND {condition})"
+    )
+}
+
+/// The modifier of SQLite dates that goes back to the first of the months, the current one included.
+pub fn earlier_months(months: u32) -> String {
+    format!("-{} months", months.saturating_sub(1))
 }
 
 /// Every word must be found, by its beginning. What is not a known filter is searched as text.

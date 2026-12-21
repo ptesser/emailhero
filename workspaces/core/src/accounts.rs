@@ -165,7 +165,7 @@ fn credentials_name(fingerprint: &str) -> String {
     format!("account-{fingerprint}")
 }
 
-pub(crate) fn now() -> i64 {
+pub fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_millis() as i64)

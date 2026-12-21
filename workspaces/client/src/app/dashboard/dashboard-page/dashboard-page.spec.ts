@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { Account, Dashboard, Desktop } from '../../core/desktop';
+import { MailFilters } from '../../core/mail-filters';
 import { DashboardPage } from './dashboard-page';
 
 const ada: Account = { id: 1, provider: 'gmail', email: 'ada@example.com', connected: true };
@@ -63,28 +64,32 @@ it('shows the figures', async () => {
   expect(tiles[3]).toContain('3 hours');
 });
 
-it('links each figure to its messages in the same period and account', async () => {
-  const { page, choose } = await render();
-  await choose(1, '2');
+it('links each figure to its messages, which the same filters narrow', async () => {
+  const { page } = await render();
 
   const links = [...page.querySelectorAll('app-bar-list a')].map(
     (link) => new URL(link.getAttribute('href')!, 'http://app').searchParams,
   );
   expect(links.map((link) => [link.get('query'), link.get('account')])).toEqual([
-    ['from:bob@example.com after:2026-01-01', '2'],
-    ['tag:"To pay" after:2026-01-01', '2'],
+    ['from:bob@example.com', null],
+    ['tag:"To pay"', null],
   ]);
 });
 
-it('reads the figures again for another period, account or label', async () => {
+it('reads the figures again with the shared filters or another waiting label', async () => {
   const { dashboard, choose } = await render();
-  expect(dashboard).toHaveBeenLastCalledWith(null, 12, null);
+  const filters = { accountId: null, place: 'inbox', label: null, months: 12 };
+  expect(dashboard).toHaveBeenLastCalledWith(filters, null);
 
-  await choose(0, '3');
-  expect(dashboard).toHaveBeenLastCalledWith(null, 3, null);
-
+  await choose(0, '2');
+  await choose(1, '3');
   await choose(2, 'To chase');
-  expect(dashboard).toHaveBeenLastCalledWith(null, 3, 'To chase');
+  const chosen = { accountId: 2, place: 'inbox', label: 'To chase', months: 3 };
+  expect(dashboard).toHaveBeenLastCalledWith(chosen, null);
+  expect(TestBed.inject(MailFilters).chosen()).toEqual(chosen);
+
+  await choose(3, 'To chase');
+  expect(dashboard).toHaveBeenLastCalledWith(chosen, 'To chase');
 });
 
 it('sends to the accounts when none is connected', async () => {

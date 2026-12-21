@@ -1,12 +1,13 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params, params_from_iter, types::Value};
 use serde::Serialize;
 
 use super::{Embedder, SemanticError, dot, index::floats, normalized};
 use crate::{
     annotations::TagLabel,
     messages::{SOURCE, THREAD},
+    search::{Conditions, Filters},
     storage::Database,
 };
 
@@ -63,7 +64,8 @@ pub fn topic(
     embedder: &dyn Embedder,
     model: &str,
     query: &str,
-    account_id: Option<i64>,
+    filters: &Filters,
+    now: i64,
 ) -> Result<Topic, SemanticError> {
     let query = query.trim();
     if query.is_empty() {
@@ -76,7 +78,7 @@ pub fn topic(
             .unwrap_or_default(),
     );
     let connection = database.connection();
-    let mut closest: Vec<(f32, Thread, Vec<f32>)> = conversations(connection, model, account_id)?
+    let mut closest: Vec<(f32, Thread, Vec<f32>)> = conversations(connection, model, filters, now)?
         .into_iter()
         .map(|(thread, vector)| (dot(&wanted, &vector), thread, vector))
         .filter(|(score, ..)| *score >= RELATED)
@@ -105,16 +107,21 @@ pub fn topic(
 fn conversations(
     connection: &Connection,
     model: &str,
-    account_id: Option<i64>,
+    filters: &Filters,
+    now: i64,
 ) -> rusqlite::Result<HashMap<Thread, Vec<f32>>> {
+    let mut conditions = Conditions::default();
+    filters.add_with_months(&mut conditions, now);
+    let chosen = conditions.after_others();
+    let parameters = std::iter::once(Value::from(model.to_string())).chain(conditions.parameters);
     let mut sums: HashMap<Thread, Vec<f32>> = HashMap::new();
     let mut statement = connection.prepare(&format!(
         "SELECT m.account_id, {THREAD}, v.vector FROM {SOURCE}
          JOIN vectors.vectors v ON v.provider = ca.provider AND v.fingerprint = ca.fingerprint
              AND v.remote_message_id = m.remote_message_id
-         WHERE v.model = ?1 AND length(v.vector) > 0 AND (?2 IS NULL OR a.id = ?2)"
+         WHERE v.model = ? AND length(v.vector) > 0{chosen}"
     ))?;
-    let mut rows = statement.query(params![model, account_id])?;
+    let mut rows = statement.query(params_from_iter(parameters))?;
     while let Some(row) = rows.next()? {
         let vector = floats(row.get_ref(2)?.as_blob()?);
         let sum = sums
@@ -248,6 +255,13 @@ mod tests {
     };
     use std::sync::atomic::AtomicBool;
 
+    fn of_account(account_id: i64) -> Filters {
+        Filters {
+            account_id: Some(account_id),
+            ..Filters::default()
+        }
+    }
+
     fn indexed() -> Mail {
         let mut mail = Mail::new();
         mail.add(1, "t1", "bob@example.com", "La fattura di novembre", &[]);
@@ -278,7 +292,15 @@ mod tests {
     fn finds_the_conversations_of_a_topic_and_links_them() {
         let mail = indexed();
 
-        let topic = topic(&mail.database, &Words::default(), "m", "fattura", None).unwrap();
+        let topic = topic(
+            &mail.database,
+            &Words::default(),
+            "m",
+            "fattura",
+            &Filters::default(),
+            0,
+        )
+        .unwrap();
 
         let subjects: Vec<_> = topic
             .nodes
@@ -314,8 +336,8 @@ mod tests {
         let mail = indexed();
         let words = Words::default();
 
-        let other = topic(&mail.database, &words, "m", "fattura", Some(2)).unwrap();
-        let empty = topic(&mail.database, &words, "m", "  ", None).unwrap();
+        let other = topic(&mail.database, &words, "m", "fattura", &of_account(2), 0).unwrap();
+        let empty = topic(&mail.database, &words, "m", "  ", &Filters::default(), 0).unwrap();
 
         assert_eq!(other, Topic::default());
         assert_eq!(empty, Topic::default());

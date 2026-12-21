@@ -402,6 +402,69 @@
         <target>Più</target>
       </segment>
     </unit>
+    <unit id="filters.all-mail">
+      <segment state="translated">
+        <source>All mail</source>
+        <target>Tutta</target>
+        
+      </segment>
+    </unit>
+    <unit id="filters.any-label">
+      <segment state="translated">
+        <source>Any label</source>
+        <target>Tutte le etichette</target>
+        
+      </segment>
+    </unit>
+    <unit id="filters.archived">
+      <segment state="translated">
+        <source>Archived</source>
+        <target>Archiviati</target>
+        
+      </segment>
+    </unit>
+    <unit id="filters.inbox">
+      <segment state="translated">
+        <source>Inbox</source>
+        <target>Posta in arrivo</target>
+        
+      </segment>
+    </unit>
+    <unit id="filters.label">
+      <segment state="translated">
+        <source>Gmail label</source>
+        <target>Etichetta di Gmail</target>
+        
+      </segment>
+    </unit>
+    <unit id="filters.months-1">
+      <segment state="translated">
+        <source>This month</source>
+        <target>Questo mese</target>
+        
+      </segment>
+    </unit>
+    <unit id="filters.months-all">
+      <segment state="translated">
+        <source>All time</source>
+        <target>Da sempre</target>
+        
+      </segment>
+    </unit>
+    <unit id="filters.reset">
+      <segment state="translated">
+        <source> Clear the filters </source>
+        <target>Togli i filtri</target>
+        
+      </segment>
+    </unit>
+    <unit id="filters.where">
+      <segment state="translated">
+        <source>Where</source>
+        <target>Dove</target>
+        
+      </segment>
+    </unit>
     <unit id="google-client.console">
       <segment state="translated">
         <source> Open the Google Cloud console </source>
@@ -720,12 +783,6 @@
         <target>Raggruppa per</target>
       </segment>
     </unit>
-    <unit id="messages.label-filter">
-      <segment state="translated">
-        <source>Gmail label: <ph id="0" equiv="INTERPOLATION" disp="{{ label }}"/></source>
-        <target>Etichetta di Gmail: <ph id="0" equiv="INTERPOLATION" disp="{{ label }}"/></target>
-      </segment>
-    </unit>
     <unit id="messages.layout">
       <segment state="translated">
         <source>Layout</source>
@@ -742,12 +799,6 @@
       <segment state="translated">
         <source>Connect an account to see its mail here.</source>
         <target>Collega un account per vedere qui la sua posta.</target>
-      </segment>
-    </unit>
-    <unit id="messages.no-label-filter">
-      <segment state="translated">
-        <source> Show every label </source>
-        <target>Mostra tutte le etichette</target>
       </segment>
     </unit>
     <unit id="messages.none">

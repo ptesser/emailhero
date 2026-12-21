@@ -87,10 +87,17 @@ export interface LabelCount extends GmailLabel {
   messages: number;
 }
 
-/** What the user chose beside the words of a search. */
+/** Conversations with a message in the inbox of Gmail, with none, or all of them. */
+export type Place = 'inbox' | 'archived' | 'all';
+
+/** What the user chose beside the words of a search, the same for the list and the figures. */
 export interface MessageFilters {
   accountId: number | null;
+  place: Place;
+  /** Conversations with this Gmail label. */
   label: string | null;
+  /** Calendar months that end now, the current one included; null for all the mail. */
+  months: number | null;
 }
 
 export interface FoundMessages {
@@ -264,8 +271,8 @@ export class Desktop {
   }
 
   /** The conversations about a topic, by what they mean. */
-  findTopic(query: string, accountId: number | null): Promise<Topic> {
-    return invoke('find_topic', { query, accountId });
+  findTopic(query: string, filters: MessageFilters): Promise<Topic> {
+    return invoke('find_topic', { query, filters });
   }
 
   syncStatus(): Promise<AccountSync[]> {
@@ -296,13 +303,9 @@ export class Desktop {
     return invoke('read_message', { id });
   }
 
-  /** The figures of the last calendar months, the current one included. */
-  dashboard(
-    accountId: number | null,
-    months: number,
-    waitingLabel: string | null,
-  ): Promise<Dashboard> {
-    return invoke('read_dashboard', { accountId, months, waitingLabel });
+  /** The figures of the mail that passes the filters. */
+  dashboard(filters: MessageFilters, waitingLabel: string | null): Promise<Dashboard> {
+    return invoke('read_dashboard', { filters, waitingLabel });
   }
 
   /** The labels the user made in Gmail. */

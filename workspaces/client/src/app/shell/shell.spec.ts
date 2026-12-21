@@ -87,3 +87,13 @@ it('filters the mail by a Gmail label picked in the sidebar', async () => {
   await fixture.whenStable();
   expect(TestBed.inject(MailFilters).label()).toBeNull();
 });
+
+it('stays on the dashboard when a label is picked there, as its figures follow the filters', async () => {
+  const { fixture, shell } = await render(true);
+  await TestBed.inject(Router).navigateByUrl('/dashboard');
+
+  shell.querySelector<HTMLButtonElement>('app-label-nav button')!.click();
+  await fixture.whenStable();
+
+  expect(TestBed.inject(Router).url).toBe('/dashboard');
+});

@@ -11,14 +11,14 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TuiButton, TuiIcon, TuiLink, TuiLoader } from '@taiga-ui/core';
+import { TuiButton, TuiLink, TuiLoader } from '@taiga-ui/core';
 import { debounceTime } from 'rxjs';
 import { Desktop, errorCode, FoundThreads, MessageFilters, Topic } from '../../core/desktop';
 import { MailFilters } from '../../core/mail-filters';
 import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
 import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
 import { CommandError } from '../../shared/command-error/command-error';
-import { AccountFilter } from '../account-filter/account-filter';
+import { FilterBar } from '../../shared/filter-bar/filter-bar';
 import { MessageList } from '../message-list/message-list';
 import { MessageSearch } from '../message-search/message-search';
 import { MessageView } from '../message-view/message-view';
@@ -47,10 +47,10 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
 @Component({
   selector: 'app-messages-page',
   imports: [
-    AccountFilter,
     ChoiceGroup,
     CommandError,
     DecimalPipe,
+    FilterBar,
     MessageList,
     MessageSearch,
     MessageView,
@@ -60,7 +60,6 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
     TopicLinks,
     TopicTimeline,
     TuiButton,
-    TuiIcon,
     TuiLink,
     TuiLoader,
   ],
@@ -90,20 +89,11 @@ export class MessagesPage {
   /** Other pages link to a search or to a message. */
   private readonly asked = inject(ActivatedRoute).snapshot.queryParamMap;
   protected readonly query = signal(this.asked.get('query') ?? '');
-  protected readonly accountId = signal(numberOrNull(this.asked.get('account')));
   protected readonly selected = signal(numberOrNull(this.asked.get('message')));
   private readonly settledQuery = toSignal(
     toObservable(this.query).pipe(debounceTime(typingPause)),
     { initialValue: this.query() },
   );
-  private readonly chosen = computed<MessageFilters>(() => ({
-    accountId: this.accountId(),
-    label: this.filters.label(),
-  }));
-  private readonly limit = linkedSignal({
-    source: () => [this.settledQuery(), this.chosen(), this.view.grouping()],
-    computation: () => pageSize,
-  });
 
   private readonly accountList = resource({ loader: () => this.desktop.accounts() });
   protected readonly accounts = computed(() =>
@@ -111,6 +101,15 @@ export class MessagesPage {
       ? this.accountList.value().filter((account) => account.connected)
       : undefined,
   );
+  protected readonly chosen = computed<MessageFilters>(() => this.filters.among(this.accounts()));
+  private readonly labelList = resource({ loader: () => this.desktop.gmailLabels() });
+  protected readonly labels = computed(() =>
+    this.labelList.hasValue() ? this.labelList.value().map((label) => label.name) : [],
+  );
+  private readonly limit = linkedSignal({
+    source: () => [this.settledQuery(), this.chosen(), this.view.grouping()],
+    computation: () => pageSize,
+  });
   private readonly syncs = resource({ loader: () => this.desktop.syncStatus() });
   protected readonly syncing = computed(
     () => this.syncs.hasValue() && this.syncs.value().some((sync) => sync.running),
@@ -162,9 +161,9 @@ export class MessagesPage {
       this.semantic.hasValue() &&
       this.semantic.value().enabled &&
       this.settledQuery().trim()
-        ? { query: this.settledQuery(), accountId: this.accountId(), stamp: this.readStamp() }
+        ? { query: this.settledQuery(), filters: this.chosen(), stamp: this.readStamp() }
         : undefined,
-    loader: ({ params }) => this.desktop.findTopic(params.query, params.accountId),
+    loader: ({ params }) => this.desktop.findTopic(params.query, params.filters),
   });
   protected readonly foundTopic = linkedSignal<Topic | undefined, Topic | undefined>({
     source: () => (this.topic.hasValue() ? this.topic.value() : undefined),

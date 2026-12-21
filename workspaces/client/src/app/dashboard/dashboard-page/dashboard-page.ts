@@ -8,15 +8,14 @@ import {
   linkedSignal,
   LOCALE_ID,
   resource,
-  signal,
 } from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
 import { TuiLink, TuiLoader } from '@taiga-ui/core';
 import { Dashboard, Desktop, errorCode } from '../../core/desktop';
+import { MailFilters } from '../../core/mail-filters';
 import { ViewSettings } from '../../core/view-settings';
-import { Choice } from '../../shared/choice-group/choice-group';
-import { ChoiceSelect } from '../../shared/choice-select/choice-select';
 import { CommandError } from '../../shared/command-error/command-error';
+import { FilterBar } from '../../shared/filter-bar/filter-bar';
 import { ArrivalMap } from '../arrival-map/arrival-map';
 import { Bar, BarList } from '../bar-list/bar-list';
 import { LabelPicker } from '../label-picker/label-picker';
@@ -31,9 +30,9 @@ const refreshEvery = 60_000;
   imports: [
     ArrivalMap,
     BarList,
-    ChoiceSelect,
     CommandError,
     DecimalPipe,
+    FilterBar,
     LabelPicker,
     MonthChart,
     RouterLink,
@@ -50,39 +49,23 @@ export class DashboardPage {
   private readonly desktop = inject(Desktop);
   private readonly locale = inject(LOCALE_ID);
   protected readonly view = inject(ViewSettings);
-
-  protected readonly periods: readonly Choice<number>[] = [
-    { value: 3, name: $localize`:@@dashboard.months-3:3 months` },
-    { value: 6, name: $localize`:@@dashboard.months-6:6 months` },
-    { value: 12, name: $localize`:@@dashboard.months-12:12 months` },
-  ];
-  protected readonly months = signal(12);
-  protected readonly accountId = signal<number | null>(null);
+  protected readonly filters = inject(MailFilters);
 
   private readonly accountList = resource({ loader: () => this.desktop.accounts() });
-  protected readonly accounts = computed<readonly Choice<number | null>[] | undefined>(() =>
+  protected readonly accounts = computed(() =>
     this.accountList.hasValue()
-      ? [
-          { value: null, name: $localize`:@@account-filter.all:All accounts` },
-          ...this.accountList
-            .value()
-            .filter((account) => account.connected)
-            .map((account) => ({ value: account.id, name: account.email })),
-        ]
+      ? this.accountList.value().filter((account) => account.connected)
       : undefined,
   );
+  protected readonly chosen = computed(() => this.filters.among(this.accounts()));
   private readonly labelList = resource({ loader: () => this.desktop.gmailLabels() });
   protected readonly labels = computed(() =>
     this.labelList.hasValue() ? this.labelList.value().map((label) => label.name) : [],
   );
 
   protected readonly figures = resource({
-    params: () => ({
-      accountId: this.accountId(),
-      months: this.months(),
-      label: this.view.waitingLabel(),
-    }),
-    loader: ({ params }) => this.desktop.dashboard(params.accountId, params.months, params.label),
+    params: () => ({ filters: this.chosen(), label: this.view.waitingLabel() }),
+    loader: ({ params }) => this.desktop.dashboard(params.filters, params.label),
   });
   /** The last figures stay until the next ones are here. */
   protected readonly shown = linkedSignal<Dashboard | undefined, Dashboard | undefined>({
@@ -137,9 +120,8 @@ export class DashboardPage {
     return errorCode(error.cause ?? error);
   }
 
-  private messagesWith(term: string): Params {
-    const query = `${term} after:${this.shown()?.since}`;
-    const account = this.accountId();
-    return account === null ? { query } : { query, account };
+  /** The messages page has the same filters. */
+  private messagesWith(query: string): Params {
+    return { query };
   }
 }

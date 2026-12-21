@@ -1,25 +1,20 @@
 <header>
   <h1 i18n="@@dashboard.title">Dashboard</h1>
-  <app-choice-select
-    label="Period"
-    i18n-label="@@dashboard.period"
-    [choices]="periods"
-    [selected]="months()"
-    (chosen)="months.set($event)"
-  />
-  @if (accounts(); as choices) {
-    @if (choices.length > 2) {
-      <app-choice-select
-        label="Account"
-        i18n-label="@@account-filter.label"
-        [choices]="choices"
-        [selected]="accountId()"
-        (chosen)="accountId.set($event)"
-      />
-    }
+  @if (accounts(); as accounts) {
+    <app-filter-bar
+      [filters]="chosen()"
+      [accounts]="accounts"
+      [labels]="labels()"
+      [changed]="filters.changed()"
+      (placeChange)="filters.place.set($event)"
+      (accountChange)="filters.accountId.set($event)"
+      (labelChange)="filters.label.set($event)"
+      (monthsChange)="filters.months.set($event)"
+      (cleared)="filters.reset()"
+    />
   }
 </header>
-@if (accounts()?.length === 1) {
+@if (accounts()?.length === 0) {
   <p>
     <ng-container i18n="@@dashboard.no-account"
       >Connect an account to see its figures here.</ng-container

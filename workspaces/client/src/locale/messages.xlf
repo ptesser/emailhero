@@ -336,6 +336,51 @@
         <source>More</source>
       </segment>
     </unit>
+    <unit id="filters.all-mail">
+      <segment>
+        <source>All mail</source>
+      </segment>
+    </unit>
+    <unit id="filters.any-label">
+      <segment>
+        <source>Any label</source>
+      </segment>
+    </unit>
+    <unit id="filters.archived">
+      <segment>
+        <source>Archived</source>
+      </segment>
+    </unit>
+    <unit id="filters.inbox">
+      <segment>
+        <source>Inbox</source>
+      </segment>
+    </unit>
+    <unit id="filters.label">
+      <segment>
+        <source>Gmail label</source>
+      </segment>
+    </unit>
+    <unit id="filters.months-1">
+      <segment>
+        <source>This month</source>
+      </segment>
+    </unit>
+    <unit id="filters.months-all">
+      <segment>
+        <source>All time</source>
+      </segment>
+    </unit>
+    <unit id="filters.reset">
+      <segment>
+        <source> Clear the filters </source>
+      </segment>
+    </unit>
+    <unit id="filters.where">
+      <segment>
+        <source>Where</source>
+      </segment>
+    </unit>
     <unit id="google-client.console">
       <segment>
         <source> Open the Google Cloud console </source>
@@ -601,11 +646,6 @@
         <source>Group by</source>
       </segment>
     </unit>
-    <unit id="messages.label-filter">
-      <segment>
-        <source>Gmail label: <ph id="0" equiv="INTERPOLATION" disp="{{ label }}"/></source>
-      </segment>
-    </unit>
     <unit id="messages.layout">
       <segment>
         <source>Layout</source>
@@ -619,11 +659,6 @@
     <unit id="messages.no-account">
       <segment>
         <source>Connect an account to see its mail here.</source>
-      </segment>
-    </unit>
-    <unit id="messages.no-label-filter">
-      <segment>
-        <source> Show every label </source>
       </segment>
     </unit>
     <unit id="messages.none">

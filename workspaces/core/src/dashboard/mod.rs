@@ -2,13 +2,14 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 use serde::Serialize;
 
 use crate::{
     annotations::TagLabel,
     mail_text::{AUTOMATIC_LABELS, asks, is_machine},
     messages::{SOURCE, THREAD},
+    search::{Conditions, Filters, earlier_months},
     storage::Database,
 };
 
@@ -21,10 +22,8 @@ const LISTED_THREADS: usize = 50;
 /// What to look at.
 #[derive(Debug, Clone, Default)]
 pub struct Scope {
-    /// By its id in workspace.db; None for all.
-    pub account_id: Option<i64>,
-    /// Calendar months, the current one included.
-    pub months: u32,
+    /// With all the mail, the months from the oldest message.
+    pub filters: Filters,
     /// The Gmail label of the conversations where the user waits for a reply.
     pub waiting_label: Option<String>,
 }
@@ -102,11 +101,15 @@ struct Message {
 /// The figures of a period that ends now, in Unix milliseconds. Drafts do not count.
 pub fn read(database: &Database, scope: &Scope, now: i64) -> rusqlite::Result<Dashboard> {
     let connection = database.connection();
-    let (since, since_day) = first_moment(connection, scope.months, now)?;
-    let messages = all_messages(connection, scope.account_id)?;
+    let messages = all_messages(connection, &scope.filters)?;
+    let months = match scope.filters.months {
+        Some(months) => months,
+        None => months_back_to(connection, messages.iter().map(|m| m.sent_at).min(), now)?,
+    };
+    let (since, since_day) = first_moment(connection, months, now)?;
     let in_period = || messages.iter().filter(|message| message.sent_at >= since);
 
-    let mut months = empty_months(connection, &since_day, scope.months)?;
+    let mut months = empty_months(connection, &since_day, months)?;
     let mut arrivals = [[0; 12]; 7];
     let mut clock = connection
         .prepare("SELECT strftime('%Y-%m %u %H', ?1 / 1000, 'unixepoch', 'localtime')")?;
@@ -149,7 +152,7 @@ pub fn read(database: &Database, scope: &Scope, now: i64) -> rusqlite::Result<Da
         arrivals,
         waiting_for_user,
         waiting_for_others,
-        tags: tags(connection, scope.account_id, since)?,
+        tags: tags(connection, &scope.filters, since)?,
     })
 }
 
@@ -157,9 +160,31 @@ fn first_moment(connection: &Connection, months: u32, now: i64) -> rusqlite::Res
     connection.query_row(
         "SELECT unixepoch(first, 'utc') * 1000, first FROM
          (SELECT date(?1 / 1000, 'unixepoch', 'localtime', 'start of month', ?2) AS first)",
-        params![now, format!("-{} months", months.saturating_sub(1))],
+        params![now, earlier_months(months)],
         |row| Ok((row.get(0)?, row.get(1)?)),
     )
+}
+
+/// The calendar months from the one of the oldest message to the current one.
+fn months_back_to(connection: &Connection, oldest: Option<i64>, now: i64) -> rusqlite::Result<u32> {
+    let Some(oldest) = oldest else {
+        return Ok(1);
+    };
+    connection.query_row(
+        "SELECT max(1, (strftime('%Y', ?2 / 1000, 'unixepoch', 'localtime')
+                      - strftime('%Y', ?1 / 1000, 'unixepoch', 'localtime')) * 12
+                     + strftime('%m', ?2 / 1000, 'unixepoch', 'localtime')
+                     - strftime('%m', ?1 / 1000, 'unixepoch', 'localtime') + 1)",
+        params![oldest, now],
+        |row| row.get(0),
+    )
+}
+
+/// The conditions of the filters but the months, as the figures go back to see replies.
+fn chosen(filters: &Filters) -> (String, Conditions) {
+    let mut conditions = Conditions::default();
+    filters.add_to(&mut conditions);
+    (conditions.after_others(), conditions)
 }
 
 fn empty_months(
@@ -179,10 +204,8 @@ fn empty_months(
 }
 
 /// Conversation by conversation, each from its oldest message.
-fn all_messages(
-    connection: &Connection,
-    account_id: Option<i64>,
-) -> rusqlite::Result<Vec<Message>> {
+fn all_messages(connection: &Connection, filters: &Filters) -> rusqlite::Result<Vec<Message>> {
+    let (chosen, conditions) = chosen(filters);
     connection
         .prepare(&format!(
             "SELECT m.id, m.account_id, {THREAD}, m.sent_at, lower(m.sender_address),
@@ -190,12 +213,12 @@ fn all_messages(
                      SELECT 1 FROM cache.message_labels l
                      WHERE l.message_id = m.id AND l.remote_label_id = 'SENT')
              FROM {SOURCE}
-             WHERE (?1 IS NULL OR a.id = ?1) AND NOT EXISTS (
+             WHERE NOT EXISTS (
                  SELECT 1 FROM cache.message_labels l
-                 WHERE l.message_id = m.id AND l.remote_label_id = 'DRAFT')
+                 WHERE l.message_id = m.id AND l.remote_label_id = 'DRAFT'){chosen}
              ORDER BY m.account_id, {THREAD}, m.sent_at"
         ))?
-        .query_map([account_id], |row| {
+        .query_map(params_from_iter(&conditions.parameters), |row| {
             Ok(Message {
                 id: row.get(0)?,
                 thread: (row.get(1)?, row.get(2)?),
@@ -349,11 +372,9 @@ fn waiting_thread(
     })
 }
 
-fn tags(
-    connection: &Connection,
-    account_id: Option<i64>,
-    since: i64,
-) -> rusqlite::Result<Vec<TagCount>> {
+fn tags(connection: &Connection, filters: &Filters, since: i64) -> rusqlite::Result<Vec<TagCount>> {
+    let (chosen, conditions) = chosen(filters);
+    let parameters = std::iter::once(since.into()).chain(conditions.parameters);
     connection
         .prepare(&format!(
             "SELECT t.id, t.name, t.color, count(*) AS messages FROM main.message_refs r
@@ -361,25 +382,29 @@ fn tags(
              JOIN main.tags t ON t.id = mt.tag_id
              JOIN ({SOURCE}) ON a.id = r.account_id
                   AND m.remote_message_id = r.remote_message_id
-             WHERE m.sent_at >= ?2 AND (?1 IS NULL OR a.id = ?1)
+             WHERE m.sent_at >= ?{chosen}
              GROUP BY t.id ORDER BY messages DESC, t.name"
         ))?
-        .query_map(params![account_id, since], |row| {
-            Ok(TagCount {
-                tag: TagLabel {
-                    id: row.get(0)?,
-                    name: row.get(1)?,
-                    color: row.get(2)?,
-                },
-                messages: row.get(3)?,
-            })
-        })?
+        .query_map(
+            params_from_iter(parameters.collect::<Vec<rusqlite::types::Value>>()),
+            |row| {
+                Ok(TagCount {
+                    tag: TagLabel {
+                        id: row.get(0)?,
+                        name: row.get(1)?,
+                        color: row.get(2)?,
+                    },
+                    messages: row.get(3)?,
+                })
+            },
+        )?
         .collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::search::Place;
     use tempfile::TempDir;
 
     /// Local time, as the figures are by the day of the user.
@@ -460,9 +485,16 @@ mod tests {
         }
 
         fn read(&self, months: u32, account_id: Option<i64>) -> Dashboard {
-            let scope = Scope {
+            self.read_with(Filters {
                 account_id,
-                months,
+                months: Some(months),
+                ..Filters::default()
+            })
+        }
+
+        fn read_with(&self, filters: Filters) -> Dashboard {
+            let scope = Scope {
+                filters,
                 waiting_label: Some("In attesa".into()),
             };
             read(&self.database, &scope, self.now).unwrap()
@@ -613,5 +645,41 @@ mod tests {
         };
         assert_eq!(tags(1), [("Alfa".into(), 1), ("Beta".into(), 1)]);
         assert_eq!(tags(12)[0], ("Alfa".into(), 2));
+    }
+
+    #[test]
+    fn counts_only_the_conversations_that_pass_the_filters() {
+        let mail = Mail::new();
+        mail.add("1 a", "2026-12-10 09:00", "bob@example.com", "", &["INBOX"]);
+        mail.add("1 a", "2026-12-10 10:00", "ada@example.com", "", &[]);
+        mail.add("1 b", "2026-12-11 09:00", "news@example.com", "", &["L1"]);
+        mail.add("1 c", "2025-06-01 09:00", "old@example.com", "", &[]);
+        let figures = |place, label: Option<&str>| {
+            let dashboard = mail.read_with(Filters {
+                place,
+                label: label.map(String::from),
+                months: Some(12),
+                ..Filters::default()
+            });
+            (dashboard.received, dashboard.sent)
+        };
+
+        assert_eq!(figures(Place::Inbox, None), (1, 1));
+        assert_eq!(figures(Place::Archived, None), (1, 0));
+        assert_eq!(figures(Place::All, Some("in attesa")), (1, 0));
+    }
+
+    #[test]
+    fn goes_back_to_the_oldest_message_with_all_the_mail() {
+        let mail = Mail::new();
+        mail.add("1 a", "2025-06-15 09:00", "old@example.com", "", &[]);
+        mail.add("1 b", "2026-12-10 09:00", "bob@example.com", "", &[]);
+
+        let dashboard = mail.read_with(Filters::default());
+
+        assert_eq!(dashboard.since, "2025-06-01");
+        assert_eq!(dashboard.months.len(), 19);
+        assert_eq!(dashboard.received, 2);
+        assert_eq!(dashboard.months[0].received, 1);
     }
 }

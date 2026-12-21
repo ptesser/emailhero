@@ -1,4 +1,5 @@
 use email_enhancer_core::{
+    accounts::now,
     messages::{self, Found, FoundThreads, LabelCount, MessageDetail},
     search::Filters,
 };
@@ -13,7 +14,7 @@ pub fn find_messages(
     filters: Filters,
     limit: u32,
 ) -> Result<Found, CommandError> {
-    data.with(|database| Ok(messages::find(database, &query, &filters, limit)?))
+    data.with(|database| Ok(messages::find(database, &query, &filters, now(), limit)?))
 }
 
 #[tauri::command(async)]
@@ -23,7 +24,15 @@ pub fn find_threads(
     filters: Filters,
     limit: u32,
 ) -> Result<FoundThreads, CommandError> {
-    data.with(|database| Ok(messages::find_threads(database, &query, &filters, limit)?))
+    data.with(|database| {
+        Ok(messages::find_threads(
+            database,
+            &query,
+            &filters,
+            now(),
+            limit,
+        )?)
+    })
 }
 
 #[tauri::command(async)]

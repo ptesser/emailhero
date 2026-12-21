@@ -7,216 +7,211 @@
     <a tuiLink routerLink="/accounts" i18n="@@messages.to-accounts">Go to the accounts</a>
   </p>
 } @else {
-  <section
-    class="results"
-    [class.wide]="view.layout() !== 'panes'"
-    [class.graph]="graphShown()"
-    [hidden]="!listShown()"
-  >
-    <app-message-search [(query)]="query" />
-    @if (filters.label(); as label) {
-      <p class="label-filter">
-        <tui-icon icon="@tui.tag" />
-        <span i18n="@@messages.label-filter">Gmail label: {{ label }}</span>
-        <button
-          tuiIconButton
-          type="button"
-          size="xs"
-          appearance="flat"
-          iconStart="@tui.x"
-          (click)="filters.label.set(null)"
-          i18n="@@messages.no-label-filter"
-        >
-          Show every label
-        </button>
-      </p>
-    }
-    @if (accounts(); as accounts) {
-      @if (accounts.length > 1) {
-        <app-account-filter [accounts]="accounts" [(selected)]="accountId" />
+  @if (listShown() && accounts(); as accounts) {
+    <app-filter-bar
+      [filters]="chosen()"
+      [accounts]="accounts"
+      [labels]="labels()"
+      [changed]="filters.changed()"
+      (placeChange)="filters.place.set($event)"
+      (accountChange)="filters.accountId.set($event)"
+      (labelChange)="filters.label.set($event)"
+      (monthsChange)="filters.months.set($event)"
+      (cleared)="filters.reset()"
+    />
+  }
+  <div class="panes">
+    <section
+      class="results"
+      [class.wide]="view.layout() !== 'panes'"
+      [class.graph]="graphShown()"
+      [hidden]="!listShown()"
+    >
+      <app-message-search [(query)]="query" />
+      @if (tags().length && !graphShown()) {
+        <app-tag-filter [tags]="tags()" [(query)]="query" />
       }
-    }
-    @if (tags().length && !graphShown()) {
-      <app-tag-filter [tags]="tags()" [(query)]="query" />
-    }
-    <div class="views">
-      <app-choice-group
-        label="Layout"
-        i18n-label="@@messages.layout"
-        [choices]="layouts"
-        [selected]="view.layout()"
-        (chosen)="view.useLayout($event)"
-      />
+      <div class="views">
+        <app-choice-group
+          label="Layout"
+          i18n-label="@@messages.layout"
+          [choices]="layouts"
+          [selected]="view.layout()"
+          (chosen)="view.useLayout($event)"
+        />
+        @if (graphShown()) {
+          <app-choice-group
+            label="Links"
+            i18n-label="@@messages.links"
+            [choices]="linkChoices"
+            [selected]="strongOnly()"
+            (chosen)="strongOnly.set($event)"
+          />
+        } @else {
+          <app-choice-group
+            label="Group by"
+            i18n-label="@@messages.grouping"
+            [choices]="groupings"
+            [selected]="view.grouping()"
+            (chosen)="view.useGrouping($event)"
+          />
+        }
+      </div>
       @if (graphShown()) {
-        <app-choice-group
-          label="Links"
-          i18n-label="@@messages.links"
-          [choices]="linkChoices"
-          [selected]="strongOnly()"
-          (chosen)="strongOnly.set($event)"
-        />
-      } @else {
-        <app-choice-group
-          label="Group by"
-          i18n-label="@@messages.grouping"
-          [choices]="groupings"
-          [selected]="view.grouping()"
-          (chosen)="view.useGrouping($event)"
-        />
-      }
-    </div>
-    @if (graphShown()) {
-      @if (semantic.error(); as failure) {
-        <app-command-error [code]="codeOf(failure)" />
-      } @else if (!semantic.hasValue()) {
-        <tui-loader />
-      } @else if (semantic.value(); as status) {
-        @if (!status.enabled) {
-          <p>
-            <ng-container i18n="@@messages.semantic-off"
-              >The graph shows the conversations of a topic by what they mean. The search by meaning
-              is off.</ng-container
-            >
-            <a tuiLink routerLink="/semantic" i18n="@@messages.semantic-on">Turn it on</a>
-          </p>
-        } @else if (status.state === 'not-running' || status.state === 'missing-model') {
-          <p>
-            <ng-container i18n="@@messages.ollama-not-ready"
-              >Ollama is not ready on this computer.</ng-container
-            >
-            <a tuiLink routerLink="/semantic" i18n="@@messages.semantic-help">See what to do</a>
-          </p>
-        } @else if (!settledQuery().trim()) {
-          <p class="hint" i18n="@@messages.topic-hint">
-            Write a topic, for example “invoice of November”, to see its conversations.
-          </p>
-        } @else if (topic.error(); as failure) {
+        @if (semantic.error(); as failure) {
           <app-command-error [code]="codeOf(failure)" />
-        } @else if (foundTopic(); as found) {
-          <p role="status">
-            @if (found.nodes.length) {
-              <ng-container i18n="@@messages.topic-total">{found.nodes.length, plural,
-                =1 {1 conversation close to the topic}
-                other {{{ found.nodes.length }} conversations close to the topic}
-              }</ng-container>
-            } @else {
-              <ng-container i18n="@@messages.topic-none"
-                >No conversation is close to this topic.</ng-container
-              >
-            }
-            @if (status.done < status.total) {
-              <ng-container i18n="@@messages.topic-reading"
-                >The model has read {{ status.done | number }} of
-                {{ status.total | number }} messages so far.</ng-container
-              >
-            }
-          </p>
-          @if (found.nodes.length) {
-            <div class="topic">
-              <app-topic-graph
-                [nodes]="found.nodes"
-                [edges]="topicEdges()"
-                [selected]="conversation()"
-                (picked)="conversation.set($event)"
-              />
-              <app-topic-links
-                [nodes]="found.nodes"
-                [edges]="topicEdges()"
-                [selected]="conversation()"
-                (picked)="conversation.set($event)"
-                (opened)="open($event)"
-              />
-            </div>
-            <app-topic-timeline
-              [nodes]="found.nodes"
-              [selected]="conversation()"
-              (picked)="conversation.set($event)"
-            />
-          }
-        } @else {
+        } @else if (!semantic.hasValue()) {
           <tui-loader />
+        } @else if (semantic.value(); as status) {
+          @if (!status.enabled) {
+            <p>
+              <ng-container i18n="@@messages.semantic-off"
+                >The graph shows the conversations of a topic by what they mean. The search by
+                meaning is off.</ng-container
+              >
+              <a tuiLink routerLink="/semantic" i18n="@@messages.semantic-on">Turn it on</a>
+            </p>
+          } @else if (status.state === 'not-running' || status.state === 'missing-model') {
+            <p>
+              <ng-container i18n="@@messages.ollama-not-ready"
+                >Ollama is not ready on this computer.</ng-container
+              >
+              <a tuiLink routerLink="/semantic" i18n="@@messages.semantic-help">See what to do</a>
+            </p>
+          } @else if (!settledQuery().trim()) {
+            <p class="hint" i18n="@@messages.topic-hint">
+              Write a topic, for example “invoice of November”, to see its conversations.
+            </p>
+          } @else if (topic.error(); as failure) {
+            <app-command-error [code]="codeOf(failure)" />
+          } @else if (foundTopic(); as found) {
+            <p role="status">
+              @if (found.nodes.length) {
+                <ng-container i18n="@@messages.topic-total">{found.nodes.length, plural,
+                  =1 {1 conversation close to the topic}
+                  other {{{ found.nodes.length }} conversations close to the topic}
+                }</ng-container>
+              } @else {
+                <ng-container i18n="@@messages.topic-none"
+                  >No conversation is close to this topic.</ng-container
+                >
+              }
+              @if (status.done < status.total) {
+                <ng-container i18n="@@messages.topic-reading"
+                  >The model has read {{ status.done | number }} of
+                  {{ status.total | number }} messages so far.</ng-container
+                >
+              }
+            </p>
+            @if (found.nodes.length) {
+              <div class="topic">
+                <app-topic-graph
+                  [nodes]="found.nodes"
+                  [edges]="topicEdges()"
+                  [selected]="conversation()"
+                  (picked)="conversation.set($event)"
+                />
+                <app-topic-links
+                  [nodes]="found.nodes"
+                  [edges]="topicEdges()"
+                  [selected]="conversation()"
+                  (picked)="conversation.set($event)"
+                  (opened)="open($event)"
+                />
+              </div>
+              <app-topic-timeline
+                [nodes]="found.nodes"
+                [selected]="conversation()"
+                (picked)="conversation.set($event)"
+              />
+            }
+          } @else {
+            <tui-loader />
+          }
         }
-      }
-    } @else if (search.error(); as failure) {
-      <app-command-error [code]="codeOf(failure)" />
-    } @else if (found(); as found) {
-      <p role="status">
-        @if (found.total > 0 && found.grouping === 'threads') {
-          <ng-container i18n="@@messages.total-threads">{found.total, plural,
-            =1 {1 conversation}
-            other {{{ found.total | number }} conversations}
-          }</ng-container>
-        } @else if (found.total > 0) {
-          <ng-container i18n="@@messages.total">{found.total, plural,
-            =1 {1 message}
-            other {{{ found.total | number }} messages}
-          }</ng-container>
-        } @else if (query().trim()) {
-          <ng-container i18n="@@messages.none">No message matches this search.</ng-container>
-        } @else if (syncing()) {
-          <ng-container i18n="@@messages.downloading">Your mail is being downloaded…</ng-container>
-        } @else {
-          <ng-container i18n="@@messages.empty">No message here yet.</ng-container>
-        }
-      </p>
-      <app-message-list
-        [threads]="found.threads"
-        [layout]="view.layout()"
-        [total]="found.total"
-        [selected]="selected()"
-        [showAccount]="accountId() === null && (accounts()?.length ?? 0) > 1"
-        (opened)="open($event)"
-        (moreAsked)="showMore()"
-      />
-    } @else {
-      <tui-loader />
-    }
-  </section>
-  <section
-    class="reading"
-    aria-label="Open message"
-    i18n-aria-label="@@messages.reading"
-    [hidden]="!messageShown()"
-  >
-    @if (view.layout() !== 'panes') {
-      <button
-        tuiButton
-        type="button"
-        size="s"
-        appearance="secondary"
-        iconStart="@tui.arrow-left"
-        class="back"
-        (click)="open(null)"
-        i18n="@@messages.back"
-      >
-        Back to the list
-      </button>
-    }
-    @if (error(); as code) {
-      <app-command-error [code]="code" />
-    }
-    @if (message.error(); as failure) {
-      <app-command-error [code]="codeOf(failure)" />
-    } @else if (message.hasValue()) {
-      @if (message.value(); as open) {
-        <app-message-view
-          [message]="open"
-          [allTags]="tags()"
-          [notesOpen]="view.notesOpen()"
-          (notesToggled)="view.toggleNotes()"
-          (tagged)="tag(open.id, $event)"
-          (untagged)="untag(open.id, $event)"
-          (noteAdded)="addNote(open.id, $event)"
-          (noteUpdated)="updateNote($event)"
-          (noteDeleted)="deleteNote($event)"
+      } @else if (search.error(); as failure) {
+        <app-command-error [code]="codeOf(failure)" />
+      } @else if (found(); as found) {
+        <p role="status">
+          @if (found.total > 0 && found.grouping === 'threads') {
+            <ng-container i18n="@@messages.total-threads">{found.total, plural,
+              =1 {1 conversation}
+              other {{{ found.total | number }} conversations}
+            }</ng-container>
+          } @else if (found.total > 0) {
+            <ng-container i18n="@@messages.total">{found.total, plural,
+              =1 {1 message}
+              other {{{ found.total | number }} messages}
+            }</ng-container>
+          } @else if (query().trim()) {
+            <ng-container i18n="@@messages.none">No message matches this search.</ng-container>
+          } @else if (syncing()) {
+            <ng-container i18n="@@messages.downloading"
+              >Your mail is being downloaded…</ng-container
+            >
+          } @else {
+            <ng-container i18n="@@messages.empty">No message here yet.</ng-container>
+          }
+        </p>
+        <app-message-list
+          [threads]="found.threads"
+          [layout]="view.layout()"
+          [total]="found.total"
+          [selected]="selected()"
+          [showAccount]="chosen().accountId === null && (accounts()?.length ?? 0) > 1"
+          (opened)="open($event)"
+          (moreAsked)="showMore()"
         />
       } @else {
-        <p i18n="@@messages.gone">This message is no longer here.</p>
+        <tui-loader />
       }
-    } @else if (message.isLoading()) {
-      <tui-loader />
-    } @else {
-      <p class="hint" i18n="@@messages.choose">Choose a message to read it.</p>
-    }
-  </section>
+    </section>
+    <section
+      class="reading"
+      aria-label="Open message"
+      i18n-aria-label="@@messages.reading"
+      [hidden]="!messageShown()"
+    >
+      @if (view.layout() !== 'panes') {
+        <button
+          tuiButton
+          type="button"
+          size="s"
+          appearance="secondary"
+          iconStart="@tui.arrow-left"
+          class="back"
+          (click)="open(null)"
+          i18n="@@messages.back"
+        >
+          Back to the list
+        </button>
+      }
+      @if (error(); as code) {
+        <app-command-error [code]="code" />
+      }
+      @if (message.error(); as failure) {
+        <app-command-error [code]="codeOf(failure)" />
+      } @else if (message.hasValue()) {
+        @if (message.value(); as open) {
+          <app-message-view
+            [message]="open"
+            [allTags]="tags()"
+            [notesOpen]="view.notesOpen()"
+            (notesToggled)="view.toggleNotes()"
+            (tagged)="tag(open.id, $event)"
+            (untagged)="untag(open.id, $event)"
+            (noteAdded)="addNote(open.id, $event)"
+            (noteUpdated)="updateNote($event)"
+            (noteDeleted)="deleteNote($event)"
+          />
+        } @else {
+          <p i18n="@@messages.gone">This message is no longer here.</p>
+        }
+      } @else if (message.isLoading()) {
+        <tui-loader />
+      } @else {
+        <p class="hint" i18n="@@messages.choose">Choose a message to read it.</p>
+      }
+    </section>
+  </div>
 }
