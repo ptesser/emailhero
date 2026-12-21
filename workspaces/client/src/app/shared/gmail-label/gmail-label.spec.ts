@@ -25,4 +25,14 @@ describe('GmailLabelView', () => {
     expect(element.style.background).toBe('');
     expect(element.classList).not.toContain('coloured');
   });
+
+  it('dims the parents of a sublabel', () => {
+    const element = render({ name: 'Clienti/Alfa/Ordini', background: null, text: null });
+
+    expect(element.querySelector('.parent')?.textContent).toBe('Clienti/Alfa /');
+    expect(element.querySelector('.name')?.textContent).toBe('Ordini');
+    expect(
+      render({ name: 'Viaggi', background: null, text: null }).querySelector('.parent'),
+    ).toBeNull();
+  });
 });

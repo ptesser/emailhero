@@ -1,1 +1,5 @@
-<tui-icon icon="@tui.tag" />{{ label().name }}
+<tui-icon icon="@tui.tag" />
+@if (parent(); as parent) {
+  <span class="parent">{{ parent }} /</span>
+}
+<span class="name">{{ name() }}</span>

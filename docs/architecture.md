@@ -43,7 +43,8 @@ content, metadata, attachments, or tokens leave the machine without explicit use
 - **Gmail labels in the app**: each message carries the labels the user made, with the colours chosen
   in Gmail, and whether it is starred or important. System labels and categories (Promotions,
   Social…) are not shown. The labels of all accounts are listed together by name, with their
-  messages, and a label is a filter beside the search.
+  messages, and a label is a filter beside the search. A slash in a name nests the label under
+  another, as in Gmail: the sidebar indents it, and a chip dims its parents.
 - **Tags are not Gmail labels**: tag names are local and shared by all accounts, labels belong to one
   Gmail account. Whether a tag can be linked to a label is still to be decided.
 - **Multi-provider**: all mail access goes through a `MailProvider` trait so IMAP/SMTP and Microsoft

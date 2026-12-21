@@ -5,6 +5,7 @@ import { LabelNav } from './label-nav';
 const labels: LabelCount[] = [
   { name: 'Clienti', background: '#16a765', text: '#ffffff', messages: 12 },
   { name: 'Viaggi', background: null, text: null, messages: 3 },
+  { name: 'Viaggi/Roma', background: null, text: null, messages: 1 },
 ];
 
 function render(selected: string | null) {
@@ -26,8 +27,15 @@ describe('LabelNav', () => {
     expect(parts).toEqual([
       ['Clienti', '12'],
       ['Viaggi', '3'],
+      ['Roma', '1'],
     ]);
-    expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    expect(buttons[2].title).toBe('Viaggi/Roma');
+    expect(buttons[2].style.getPropertyValue('--depth')).toBe('1');
+    expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
   });
 
   it('tells which label was picked', () => {
