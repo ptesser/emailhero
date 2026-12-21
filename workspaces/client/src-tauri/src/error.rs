@@ -1,6 +1,6 @@
 use email_enhancer_core::{
     accounts::AccountError, annotations::AnnotationError, auth::AuthError, gmail::SyncError,
-    rusqlite,
+    rusqlite, semantic::SemanticError,
 };
 use serde::Serialize;
 
@@ -64,6 +64,18 @@ impl From<SyncError> for CommandError {
 impl From<rusqlite::Error> for CommandError {
     fn from(error: rusqlite::Error) -> Self {
         Self::new("storage", error)
+    }
+}
+
+impl From<SemanticError> for CommandError {
+    fn from(error: SemanticError) -> Self {
+        let code = match error {
+            SemanticError::NotRunning => "ollama-not-running",
+            SemanticError::MissingModel(_) => "ollama-model-missing",
+            SemanticError::Ollama(_) => "ollama",
+            SemanticError::Sqlite(_) => "storage",
+        };
+        Self::new(code, error)
     }
 }
 

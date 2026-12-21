@@ -6,7 +6,9 @@ mod data;
 mod error;
 mod links;
 mod messages;
+mod semantic;
 mod sync;
+mod workers;
 
 use accounts::{Keychain, SignIn};
 use data::Data;
@@ -24,6 +26,7 @@ pub fn run() {
             )));
             app.manage(SignIn::default());
             app.manage(Syncs::default());
+            app.manage(semantic::Indexer::default());
             sync::start_schedule(app.handle().clone());
             open_window(app)?;
             Ok(())
@@ -52,6 +55,10 @@ pub fn run() {
             annotations::delete_note,
             dashboard::read_dashboard,
             dashboard::gmail_labels,
+            semantic::semantic_status,
+            semantic::set_semantic,
+            semantic::pause_index,
+            semantic::find_topic,
             sync::sync_status,
             sync::sync_account,
             sync::extend_sync,

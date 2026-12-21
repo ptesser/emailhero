@@ -1,12 +1,4 @@
-use std::{
-    collections::HashMap,
-    sync::{
-        Arc, Mutex, MutexGuard,
-        atomic::{AtomicBool, Ordering},
-    },
-    thread::{self, JoinHandle},
-    time::Duration,
-};
+use std::{thread, time::Duration};
 
 use email_enhancer_core::{
     accounts,
@@ -17,80 +9,17 @@ use email_enhancer_core::{
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
-use crate::{accounts::Keychain, data::Data, error::CommandError};
+use crate::{accounts::Keychain, data::Data, error::CommandError, semantic, workers::Workers};
 
 const INTERVAL: Duration = Duration::from_secs(5 * 60);
 
-struct Running {
-    cancelled: Arc<AtomicBool>,
-    thread: JoinHandle<()>,
-}
+/// The syncs under way, at most one for each account.
+pub struct Syncs(pub Workers);
 
-/// The syncs under way, at most one for each account, each on its thread.
-#[derive(Default)]
-pub struct Syncs {
-    running: Mutex<HashMap<i64, Running>>,
-    failures: Arc<Mutex<HashMap<i64, &'static str>>>,
-}
-
-impl Syncs {
-    /// Does nothing when the account is already being synced.
-    fn start(
-        &self,
-        account: i64,
-        work: impl FnOnce(&AtomicBool) -> Result<(), CommandError> + Send + 'static,
-    ) {
-        let mut running = lock(&self.running);
-        if running
-            .get(&account)
-            .is_some_and(|sync| !sync.thread.is_finished())
-        {
-            return;
-        }
-        let cancelled = Arc::<AtomicBool>::default();
-        let failures = self.failures.clone();
-        let thread = thread::spawn({
-            let cancelled = cancelled.clone();
-            move || {
-                let result = work(&cancelled);
-                let mut failures = lock(&failures);
-                match result {
-                    Err(error) if error.code != "cancelled" => {
-                        eprintln!("sync of account {account}: {}", error.detail);
-                        failures.insert(account, error.code);
-                    }
-                    _ => {
-                        failures.remove(&account);
-                    }
-                }
-            }
-        });
-        running.insert(account, Running { cancelled, thread });
+impl Default for Syncs {
+    fn default() -> Self {
+        Self(Workers::new("sync of account"))
     }
-
-    /// Runs `work` while nothing syncs the account, stopping the sync under way.
-    pub fn without<T>(&self, account: i64, work: impl FnOnce() -> T) -> T {
-        let mut running = lock(&self.running);
-        if let Some(sync) = running.remove(&account) {
-            sync.cancelled.store(true, Ordering::Relaxed);
-            let _ = sync.thread.join();
-        }
-        work()
-    }
-
-    fn is_running(&self, account: i64) -> bool {
-        lock(&self.running)
-            .get(&account)
-            .is_some_and(|sync| !sync.thread.is_finished())
-    }
-
-    fn failure(&self, account: i64) -> Option<&'static str> {
-        lock(&self.failures).get(&account).copied()
-    }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|broken| broken.into_inner())
 }
 
 #[derive(Debug, Serialize)]
@@ -105,7 +34,7 @@ pub struct AccountSync {
 
 pub fn start(app: &AppHandle, account: i64) {
     let handle = app.clone();
-    app.state::<Syncs>().start(account, move |cancelled| {
+    app.state::<Syncs>().0.start(account, move |cancelled| {
         let layout: &StorageLayout = &handle.state::<Data>().layout;
         let mut database =
             Database::connect(layout).map_err(|error| CommandError::new("storage", error))?;
@@ -116,6 +45,7 @@ pub fn start(app: &AppHandle, account: i64) {
             account,
             cancelled,
         )?;
+        semantic::start(&handle);
         Ok(())
     });
 }
@@ -155,8 +85,8 @@ pub fn sync_status(
         .into_iter()
         .map(|(account_id, status)| AccountSync {
             account_id,
-            running: syncs.is_running(account_id),
-            error: syncs.failure(account_id),
+            running: syncs.0.is_running(account_id),
+            error: syncs.0.failure(account_id),
             status,
         })
         .collect())
@@ -174,59 +104,10 @@ pub fn extend_sync(app: AppHandle, id: i64, everything: bool) -> Result<(), Comm
     } else {
         Extension::OneYear
     };
-    app.state::<Syncs>().without(id, || {
+    app.state::<Syncs>().0.without(id, || {
         app.state::<Data>()
             .with(|database| Ok(gmail::extend(database, id, extension)?))
     })?;
     start(&app, id);
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use email_enhancer_core::auth::AuthError;
-    use std::sync::mpsc;
-
-    fn wait_for_cancel(cancelled: &AtomicBool) -> Result<(), CommandError> {
-        while !cancelled.load(Ordering::Relaxed) {
-            thread::sleep(Duration::from_millis(1));
-        }
-        Err(SyncError::Auth(AuthError::Cancelled).into())
-    }
-
-    #[test]
-    fn syncs_an_account_once_at_a_time_and_stops_on_request() {
-        let syncs = Syncs::default();
-        syncs.start(1, wait_for_cancel);
-        syncs.start(1, |_| panic!("started twice"));
-        assert!(syncs.is_running(1));
-
-        let running = syncs.without(1, || "nothing runs");
-
-        assert_eq!(running, "nothing runs");
-        assert!(!syncs.is_running(1));
-        assert_eq!(syncs.failure(1), None, "stopping is not a failure");
-    }
-
-    #[test]
-    fn remembers_a_failure_until_the_next_success() {
-        let syncs = Syncs::default();
-        let (done, finished) = mpsc::channel();
-        syncs.start(1, |_| Err(SyncError::RateLimited.into()));
-        while syncs.is_running(1) {
-            thread::yield_now();
-        }
-        assert_eq!(syncs.failure(1), Some("rate-limited"));
-
-        syncs.start(1, move |_| {
-            done.send(()).unwrap();
-            Ok(())
-        });
-        finished.recv().unwrap();
-        while syncs.is_running(1) {
-            thread::yield_now();
-        }
-        assert_eq!(syncs.failure(1), None);
-    }
 }

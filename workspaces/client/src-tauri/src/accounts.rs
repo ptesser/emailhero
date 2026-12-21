@@ -18,6 +18,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::{
     data::Data,
     error::CommandError,
+    semantic::Indexer,
     sync::{self, Syncs},
 };
 
@@ -131,6 +132,7 @@ pub fn remove_account(
     data: State<'_, Data>,
     keychain: State<'_, Keychain>,
     syncs: State<'_, Syncs>,
+    indexer: State<'_, Indexer>,
     id: i64,
     erase: bool,
 ) -> Result<(), CommandError> {
@@ -139,8 +141,10 @@ pub fn remove_account(
     } else {
         LocalData::Keep
     };
-    syncs.without(id, || {
-        data.with(|database| Ok(accounts::remove(database, &keychain.0, id, local_data)?))
+    syncs.0.without(id, || {
+        indexer.without(|| {
+            data.with(|database| Ok(accounts::remove(database, &keychain.0, id, local_data)?))
+        })
     })
 }
 
