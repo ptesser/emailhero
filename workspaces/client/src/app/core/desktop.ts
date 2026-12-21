@@ -313,6 +313,11 @@ export class Desktop {
     return invoke('read_message', { id });
   }
 
+  /** As on opening it; tells whether anything changed. */
+  markConversationRead(id: number): Promise<boolean> {
+    return invoke('mark_conversation_read', { id });
+  }
+
   /** Here at once, then on Gmail. */
   markRead(id: number, unread: boolean): Promise<void> {
     return invoke('mark_read', { id, unread });

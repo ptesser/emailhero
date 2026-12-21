@@ -76,6 +76,7 @@ async function render(desktop: Partial<Desktop> = {}, queryParams: Params = {}) 
           findThreads: async () => ({ total: 1, threads: [[summary(1), summary(2)]] }),
           tags: async () => [],
           readMessage: async (id: number) => detail(id),
+          markConversationRead: async () => false,
           ...desktop,
         },
       },
@@ -251,25 +252,27 @@ it('asks to connect again the accounts that can only read the mail', async () =>
   expect(page.querySelector('app-reconnect-note strong')?.textContent).toBe('work@example.com');
 });
 
-it('marks an unread message read once on opening, and lets it be unread again', async () => {
+it('marks the conversation read once on opening, and lets the message be unread again', async () => {
   const unread = new Set([0]);
+  const markConversationRead = vi.fn(async (id: number) => unread.delete(id));
   const markRead = vi.fn(async (id: number, isUnread: boolean) => {
     if (isUnread) unread.add(id);
     else unread.delete(id);
   });
   const { page, click, fixture } = await render({
     readMessage: async (id: number) => ({ ...detail(id), unread: unread.has(id) }),
+    markConversationRead,
     markRead,
   });
 
   await click('app-message-row button');
   await fixture.whenStable();
-  expect(markRead).toHaveBeenCalledExactlyOnceWith(0, false);
+  expect(markConversationRead).toHaveBeenCalledExactlyOnceWith(0);
   expect(page.querySelector('app-read-state p')?.textContent).toContain('Read.');
 
   await click('app-read-state button');
   await fixture.whenStable();
-  expect(markRead).toHaveBeenLastCalledWith(0, true);
-  expect(markRead).toHaveBeenCalledTimes(2);
+  expect(markRead).toHaveBeenCalledExactlyOnceWith(0, true);
+  expect(markConversationRead).toHaveBeenCalledTimes(1);
   expect(page.querySelector('app-read-state p')?.textContent).toContain('Unread.');
 });

@@ -117,11 +117,16 @@ The HTML of a message is written by strangers, so `message-body` treats it as ho
 - Links can only ask for a new window. The shell refuses to open any, and hands `http`, `https` and
   `mailto` addresses to the system (`src-tauri/src/links.rs`). The links of the app go the same way.
 
-Opening an unread message marks it read, once: marked unread again, it stays so while it is open.
-The change is made in `cache.db` at once and kept in `cache.label_changes`; the sync sends it to
-Gmail with `messages.batchModify` before and during each run, and puts it back over the labels it
-copies until Gmail has it. A sync starts as soon as a message is marked. For an account connected
-to read only, the changes wait for it to be connected again.
+Opening a message marks its whole conversation read, once, as Gmail does; marked unread again, the
+message stays so while it is open. The change is made in `cache.db` at once and kept in
+`cache.label_changes`; a sync starts at once. Each sync first reads Gmail's history: a queued message
+that became read or unread there since the last sync was changed by the user on Gmail after
+marking it here, and Gmail wins. What the app itself sent is kept in `cache.sent_label_changes` until
+the history has gone past it, so that it is not taken for such a change. The rest is sent with
+`messages.batchModify`, and put back over the labels the sync copies until Gmail has it. Gmail does
+not tell when a change was made, so one made on Gmail shortly before marking here, between two
+syncs, also wins. For an account connected to read only, the changes wait for it to be connected
+again.
 
 ## Tags and Notes
 

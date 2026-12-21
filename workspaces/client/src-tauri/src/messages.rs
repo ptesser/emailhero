@@ -57,3 +57,15 @@ pub fn mark_read(app: AppHandle, id: i64, unread: bool) -> Result<(), CommandErr
     }
     Ok(())
 }
+
+/// Marks read the conversation of a message, as on opening it; tells whether anything changed.
+#[tauri::command(async)]
+pub fn mark_conversation_read(app: AppHandle, id: i64) -> Result<bool, CommandError> {
+    let account = app
+        .state::<Data>()
+        .with(|database| Ok(gmail::mark_conversation_read(database, id)?))?;
+    if let Some(account) = account {
+        sync::start(&app, account);
+    }
+    Ok(account.is_some())
+}

@@ -79,16 +79,18 @@ fn sync_at_pace(
         can_change_mail,
     };
     mailbox.update_labels()?;
-    mailbox.send_changes()?;
+    // Gmail's changes first, so that those made after the app's win
     loop {
         mailbox.update_listing()?;
+        mailbox.send_changes()?;
         let done = mailbox.download(BATCH)?;
         read_state::keep_changes(mailbox.database.connection(), account)?;
-        mailbox.send_changes()?;
         if done {
             break;
         }
     }
+    // what the user marked during the last batch; Gmail's changes since are seconds old
+    mailbox.send_changes()?;
     store::set_synced(mailbox.database.connection(), account, accounts::now())?;
     Ok(())
 }
@@ -239,6 +241,22 @@ impl Mailbox<'_> {
         let account = self.account;
         let transaction = self.database.write()?;
         for record in records {
+            for (changes, unread) in [
+                (&record.labels_added, true),
+                (&record.labels_removed, false),
+            ] {
+                for change in changes
+                    .iter()
+                    .filter(|c| c.label_ids.iter().any(|l| l == "UNREAD"))
+                {
+                    read_state::changed_on_gmail(
+                        &transaction,
+                        account,
+                        &change.message.id,
+                        unread,
+                    )?;
+                }
+            }
             for added in &record.messages_added {
                 if !store::is_stored(&transaction, account, &added.message.id)? {
                     store::enqueue(&transaction, account, &added.message.id, true)?;
@@ -264,6 +282,8 @@ impl Mailbox<'_> {
                 store::remove_message(&transaction, account, &deleted.message.id)?;
             }
         }
+        read_state::keep_changes(&transaction, account)?;
+        read_state::forget_sent(&transaction, account)?;
         let listing = Listing {
             history_id,
             listed_since,

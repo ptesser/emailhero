@@ -8,7 +8,7 @@ use super::*;
 use crate::{
     accounts::connect_google,
     auth::google::{Authorization, GoogleClient, GoogleCredentials},
-    gmail::{SyncStatus, attachments, mark, status},
+    gmail::{SyncStatus, attachments, mark, mark_conversation_read, status},
     secrets::testing::MemorySecrets,
 };
 
@@ -502,4 +502,97 @@ fn tells_the_reader_whether_gmail_has_the_change_yet() {
 
     let after = read(&fixture.database);
     assert!(after.change_pending && !after.summary.unread);
+}
+
+impl Fixture {
+    /// Gmail as after the first sync, with no answer about history yet.
+    fn later(&mut self) {
+        self.gmail.reset();
+        self.token(200, json!({ "access_token": "at", "token_type": "Bearer" }));
+        self.answer("labels", &[], json!({}));
+    }
+}
+
+#[test]
+fn lets_gmail_win_when_the_user_changed_the_message_there_afterwards() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1"]);
+    fixture.message("m1", &["INBOX", "UNREAD"]);
+    fixture.history("10", "10", json!([]));
+    fixture.sync().unwrap();
+    let m1 = fixture.id_of("m1");
+    mark(&mut fixture.database, m1, false).unwrap();
+
+    fixture.later();
+    fixture.history(
+        "10",
+        "20",
+        json!([{ "labelsAdded": [{ "message": { "id": "m1" }, "labelIds": ["UNREAD"] }] }]),
+    );
+    fixture.history("20", "20", json!([]));
+    let read = json!({ "ids": ["m1"], "addLabelIds": [], "removeLabelIds": ["UNREAD"] });
+    let never = fixture.change_labels(204, &read, json!("")).expect(0);
+    fixture.sync().unwrap();
+
+    never.assert();
+    assert!(fixture.changes_left().is_empty());
+    assert_eq!(fixture.labels_of("m1"), ["INBOX", "UNREAD"]);
+}
+
+#[test]
+fn does_not_take_its_own_change_for_one_made_on_gmail() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1"]);
+    fixture.message("m1", &["INBOX", "UNREAD"]);
+    fixture.history("10", "10", json!([]));
+    fixture.sync().unwrap();
+    let m1 = fixture.id_of("m1");
+    mark(&mut fixture.database, m1, false).unwrap();
+    fixture.later();
+    fixture.history("10", "20", json!([]));
+    fixture.history("20", "20", json!([]));
+    let read = json!({ "ids": ["m1"], "addLabelIds": [], "removeLabelIds": ["UNREAD"] });
+    fixture.change_labels(204, &read, json!(""));
+    fixture.sync().unwrap();
+
+    mark(&mut fixture.database, m1, true).unwrap();
+    fixture.later();
+    fixture.history(
+        "20",
+        "30",
+        json!([{ "labelsRemoved": [{ "message": { "id": "m1" }, "labelIds": ["UNREAD"] }] }]),
+    );
+    fixture.history("30", "30", json!([]));
+    let unread = json!({ "ids": ["m1"], "addLabelIds": ["UNREAD"], "removeLabelIds": [] });
+    let sent = fixture.change_labels(204, &unread, json!(""));
+    fixture.sync().unwrap();
+
+    sent.assert();
+    assert!(fixture.changes_left().is_empty());
+    assert_eq!(fixture.labels_of("m1"), ["INBOX", "UNREAD"]);
+}
+
+#[test]
+fn marks_the_whole_conversation_read() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1", "m2"]);
+    fixture.message("m1", &["INBOX", "UNREAD"]);
+    fixture.message("m2", &["INBOX", "UNREAD"]);
+    fixture.history("10", "10", json!([]));
+    fixture.sync().unwrap();
+    let m2 = fixture.id_of("m2");
+    let account = fixture.account;
+
+    assert_eq!(
+        mark_conversation_read(&mut fixture.database, m2).unwrap(),
+        Some(account)
+    );
+
+    assert_eq!(fixture.labels_of("m1"), ["INBOX"]);
+    assert_eq!(fixture.labels_of("m2"), ["INBOX"]);
+    assert_eq!(fixture.changes_left(), ["m1 0", "m2 0"]);
+    assert_eq!(
+        mark_conversation_read(&mut fixture.database, m2).unwrap(),
+        None
+    );
 }

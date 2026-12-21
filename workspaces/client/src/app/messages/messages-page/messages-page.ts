@@ -144,7 +144,7 @@ export class MessagesPage {
     source: () => (this.search.hasValue() ? this.search.value() : undefined),
     computation: (found, previous) => found ?? previous?.value,
   });
-  /** Opening marks a message read once: marked unread again, it stays so while it is open. */
+  /** Opening marks the conversation read once: marked unread again, it stays so while open. */
   private markedOnOpening: number | null = null;
   protected readonly message = resource({
     params: () => this.selected() ?? undefined,
@@ -205,12 +205,12 @@ export class MessagesPage {
 
   private async readOnOpening(id: number): Promise<MessageDetail | null> {
     const message = await this.desktop.readMessage(id);
-    if (!message?.unread || this.markedOnOpening === id) {
+    if (!message || this.markedOnOpening === id) {
       return message;
     }
     this.markedOnOpening = id;
     try {
-      await this.desktop.markRead(id, false);
+      if (!(await this.desktop.markConversationRead(id))) return message;
     } catch (error) {
       this.error.set(errorCode(error));
       return message;
