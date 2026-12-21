@@ -79,8 +79,9 @@ a:hover {
 }
 
 a.active {
-  background: color-mix(in srgb, var(--tui-background-accent-1) 16%, transparent);
-  color: var(--tui-text-action);
+  border-radius: 0 var(--tui-radius-m) var(--tui-radius-m) 0;
+  box-shadow: inset 3px 0 var(--tui-background-accent-1);
+  color: var(--app-current-text);
   font-weight: 600;
 }
 

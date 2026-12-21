@@ -31,7 +31,7 @@ button,
 }
 
 .parent {
-  color: var(--tui-text-tertiary);
+  color: var(--tui-text-secondary);
   font-size: 0.875rem;
 }
 
@@ -40,8 +40,9 @@ button:hover {
 }
 
 button[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--tui-background-accent-1) 16%, transparent);
-  color: var(--tui-text-action);
+  border-radius: 0 var(--tui-radius-m) var(--tui-radius-m) 0;
+  box-shadow: inset 3px 0 var(--tui-background-accent-1);
+  color: var(--app-current-text);
   font-weight: 600;
 }
 

@@ -10,6 +10,10 @@ body {
 }
 
 :root {
+  // more contrast than Taiga's light theme: secondary text at about 8:1, borders that show
+  --tui-text-secondary: rgba(27, 31, 59, 0.8);
+  --tui-border-normal: rgba(0, 0, 0, 0.24);
+  --app-current-text: #2f4699;
   --tui-font-text: system-ui, sans-serif;
   --tui-font-heading: system-ui, sans-serif;
   --tui-typography-family-text: system-ui, sans-serif;
