@@ -851,6 +851,11 @@
         <source>Sections</source>
       </segment>
     </unit>
+    <unit id="shell.semantic">
+      <segment>
+        <source>Search by meaning</source>
+      </segment>
+    </unit>
     <unit id="shell.sidebar">
       <segment>
         <source> Sidebar </source>

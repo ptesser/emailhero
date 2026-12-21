@@ -1020,6 +1020,12 @@
         <target>Sezioni</target>
       </segment>
     </unit>
+    <unit id="shell.semantic">
+      <segment state="translated">
+        <source>Search by meaning</source>
+        <target>Ricerca per significato</target>
+      </segment>
+    </unit>
     <unit id="shell.sidebar">
       <segment state="translated">
         <source> Sidebar </source>

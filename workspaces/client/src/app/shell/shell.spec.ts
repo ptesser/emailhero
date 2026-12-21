@@ -25,7 +25,14 @@ async function render(available: boolean) {
 it('starts with the dashboard and keeps the names of the sections when it is closed', async () => {
   const { fixture, shell } = await render(true);
   const names = () => [...shell.querySelectorAll('nav a')].map((a) => a.getAttribute('aria-label'));
-  expect(names()).toEqual(['Dashboard', 'Messages', 'Tags', 'Accounts', 'Status']);
+  expect(names()).toEqual([
+    'Dashboard',
+    'Messages',
+    'Tags',
+    'Search by meaning',
+    'Accounts',
+    'Status',
+  ]);
   expect(shell.querySelector('nav')?.textContent).toContain('Dashboard');
 
   shell.querySelector<HTMLElement>('.toggle')!.click();

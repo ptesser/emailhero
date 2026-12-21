@@ -45,6 +45,11 @@ export class Shell {
     },
     { path: '/messages', icon: '@tui.mail', name: $localize`:@@shell.messages:Messages` },
     { path: '/tags', icon: '@tui.tag', name: $localize`:@@shell.tags:Tags` },
+    {
+      path: '/semantic',
+      icon: '@tui.sparkles',
+      name: $localize`:@@shell.semantic:Search by meaning`,
+    },
     { path: '/accounts', icon: '@tui.user', name: $localize`:@@shell.accounts:Accounts` },
     { path: '/status', icon: '@tui.info', name: $localize`:@@shell.status:Status` },
   ];
