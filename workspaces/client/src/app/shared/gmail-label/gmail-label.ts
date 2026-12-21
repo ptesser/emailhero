@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TuiIcon } from '@taiga-ui/core';
 import { GmailLabel } from '../../core/desktop';
+import { readableText } from './readable-text';
 
 @Component({
   selector: 'app-gmail-label',
@@ -10,12 +11,17 @@ import { GmailLabel } from '../../core/desktop';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.background]': 'label().background',
-    '[style.color]': 'label().text',
+    '[style.color]': 'text()',
     '[class.coloured]': 'label().background !== null',
   },
 })
 export class GmailLabelView {
   readonly label = input.required<GmailLabel>();
+
+  protected readonly text = computed(() => {
+    const { background, text } = this.label();
+    return background ? readableText(background, text) : null;
+  });
 
   /** Gmail nests a label under another with a slash in its name. */
   protected readonly parent = computed(() => {
