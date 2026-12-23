@@ -1,0 +1,47 @@
+@if (shown() !== null) {
+  <div
+    class="notice"
+    role="status"
+    tuiTheme="dark"
+    (mouseenter)="held.set(true)"
+    (mouseleave)="held.set(false)"
+    (focusin)="held.set(true)"
+    (focusout)="held.set(false)"
+  >
+    <div class="line">
+      <tui-icon [icon]="icon()" />
+      <span class="text"><ng-content /></span>
+      @if (reduced()) {
+        <span class="seconds" i18n="@@undo-notice.seconds">{{ seconds() }} s</span>
+      }
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="flat"
+        class="undo"
+        (click)="undone.emit()"
+        i18n="@@undo-notice.undo"
+      >
+        Undo
+      </button>
+      <button
+        tuiIconButton
+        type="button"
+        size="s"
+        appearance="flat"
+        iconStart="@tui.x"
+        class="close"
+        (click)="closed.emit()"
+        i18n="@@undo-notice.close"
+      >
+        Close
+      </button>
+    </div>
+    @if (!reduced()) {
+      <div class="time" aria-hidden="true">
+        <div class="left" [style.inline-size.%]="share()"></div>
+      </div>
+    }
+  </div>
+}

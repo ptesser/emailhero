@@ -1031,7 +1031,7 @@
         <source>Topics</source>
       </segment>
     </unit>
-    <unit id="trash-notice.close">
+    <unit id="undo-notice.close">
       <segment>
         <source> Close </source>
       </segment>
@@ -1046,12 +1046,12 @@
         <source>Message moved to the trash.</source>
       </segment>
     </unit>
-    <unit id="trash-notice.seconds">
+    <unit id="undo-notice.seconds">
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ seconds() }}"/> s</source>
       </segment>
     </unit>
-    <unit id="trash-notice.undo">
+    <unit id="undo-notice.undo">
       <segment>
         <source> Undo </source>
       </segment>

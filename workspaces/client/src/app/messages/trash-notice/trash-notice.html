@@ -1,56 +1,17 @@
-@if (trashed(); as view) {
-  <div
-    class="notice"
-    role="status"
-    tuiTheme="dark"
-    (mouseenter)="held.set(true)"
-    (mouseleave)="held.set(false)"
-    (focusin)="held.set(true)"
-    (focusout)="held.set(false)"
-  >
-    <div class="line">
-      <tui-icon icon="@tui.trash-2" />
-      <span class="text">
-        @if (view.conversation) {
-          <ng-container i18n="@@trash-notice.conversation">{view.messages, plural,
-            =1 {Conversation moved to the trash.}
-            other {Conversation of {{ view.messages }} messages moved to the trash.}
-          }</ng-container>
-        } @else {
-          <ng-container i18n="@@trash-notice.message">Message moved to the trash.</ng-container>
-        }
-      </span>
-      @if (reduced()) {
-        <span class="seconds" i18n="@@trash-notice.seconds">{{ seconds() }} s</span>
-      }
-      <button
-        tuiButton
-        type="button"
-        size="s"
-        appearance="flat"
-        class="undo"
-        (click)="undone.emit()"
-        i18n="@@trash-notice.undo"
-      >
-        Undo
-      </button>
-      <button
-        tuiIconButton
-        type="button"
-        size="s"
-        appearance="flat"
-        iconStart="@tui.x"
-        class="close"
-        (click)="closed.emit()"
-        i18n="@@trash-notice.close"
-      >
-        Close
-      </button>
-    </div>
-    @if (!reduced()) {
-      <div class="time" aria-hidden="true">
-        <div class="left" [style.inline-size.%]="share()"></div>
-      </div>
-    }
-  </div>
-}
+<app-undo-notice
+  icon="@tui.trash-2"
+  [shown]="trashed()"
+  [duration]="shownFor"
+  (undone)="undone.emit()"
+  (closed)="closed.emit()"
+  (elapsed)="closed.emit()"
+>
+  @if (trashed()?.conversation) {
+    <ng-container i18n="@@trash-notice.conversation">{trashed()?.messages, plural,
+      =1 {Conversation moved to the trash.}
+      other {Conversation of {{ trashed()?.messages }} messages moved to the trash.}
+    }</ng-container>
+  } @else {
+    <ng-container i18n="@@trash-notice.message">Message moved to the trash.</ng-container>
+  }
+</app-undo-notice>

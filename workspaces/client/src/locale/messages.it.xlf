@@ -1236,7 +1236,7 @@
         <target>Temi</target>
       </segment>
     </unit>
-    <unit id="trash-notice.close">
+    <unit id="undo-notice.close">
       <segment state="translated">
         <source> Close </source>
         <target> Chiudi </target>
@@ -1254,13 +1254,13 @@
         <target>Messaggio spostato nel cestino.</target>
       </segment>
     </unit>
-    <unit id="trash-notice.seconds">
+    <unit id="undo-notice.seconds">
       <segment state="translated">
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ seconds() }}"/> s</source>
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ seconds() }}"/> s</target>
       </segment>
     </unit>
-    <unit id="trash-notice.undo">
+    <unit id="undo-notice.undo">
       <segment state="translated">
         <source> Undo </source>
         <target> Annulla </target>
