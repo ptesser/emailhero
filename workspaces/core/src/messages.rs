@@ -28,6 +28,8 @@ pub struct MessageSummary {
     pub labels: Vec<GmailLabel>,
     pub starred: bool,
     pub important: bool,
+    /// The message in Gmail.
+    pub url: String,
 }
 
 /// A label the user made in Gmail, with the colours chosen there as `#rrggbb`.
@@ -75,8 +77,6 @@ pub struct MessageDetail {
     pub recipients: Vec<Recipient>,
     pub attachments: Vec<Attachment>,
     pub notes: Vec<Note>,
-    /// The message in Gmail.
-    pub url: String,
     /// False when the account was connected to read only.
     pub can_change_mail: bool,
     /// Read or unread was changed here and Gmail does not have it yet.
@@ -104,7 +104,8 @@ const SUMMARY: &str = "m.id, a.email, m.sender_name, m.sender_address, m.subject
     EXISTS (SELECT 1 FROM cache.message_labels l
             WHERE l.message_id = m.id AND l.remote_label_id = 'STARRED'),
     EXISTS (SELECT 1 FROM cache.message_labels l
-            WHERE l.message_id = m.id AND l.remote_label_id = 'IMPORTANT')";
+            WHERE l.message_id = m.id AND l.remote_label_id = 'IMPORTANT'),
+    m.remote_message_id";
 /// A message without a conversation is one of its own.
 pub(crate) const THREAD: &str = "coalesce(m.remote_thread_id, m.remote_message_id)";
 /// Not moved to the trash in the app: such a message is hidden until Gmail's history drops it.
@@ -205,26 +206,19 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
     let found = connection
         .query_row(
             &format!(
-                "SELECT {SUMMARY}, m.body_text, m.body_html, m.remote_message_id, a.can_change_mail,
+                "SELECT {SUMMARY}, m.body_text, m.body_html, a.can_change_mail,
                      EXISTS (SELECT 1 FROM cache.label_changes c WHERE c.account_id = m.account_id
                              AND c.remote_message_id = m.remote_message_id)
                  FROM {SOURCE} WHERE m.id = ?1"
             ),
             [id],
             |row| {
-                let remote_id: String = row.get(16)?;
                 let state = (row.get(17)?, row.get(18)?);
-                Ok((
-                    read_summary(row)?,
-                    row.get(14)?,
-                    row.get(15)?,
-                    remote_id,
-                    state,
-                ))
+                Ok((read_summary(row)?, row.get(15)?, row.get(16)?, state))
             },
         )
         .optional()?;
-    let Some((summary, text, html, remote_id, (can_change_mail, change_pending))) = found else {
+    let Some((summary, text, html, (can_change_mail, change_pending))) = found else {
         return Ok(None);
     };
     let recipients = connection
@@ -246,7 +240,6 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
         recipients,
         attachments: gmail::attachments(database, id)?,
         notes: annotations::notes(database, id)?,
-        url: gmail::message_url(&summary.account, &remote_id),
         can_change_mail,
         change_pending,
         summary,
@@ -291,9 +284,12 @@ fn json_column<T: DeserializeOwned>(row: &Row, index: usize) -> rusqlite::Result
 }
 
 fn read_summary(row: &Row) -> rusqlite::Result<MessageSummary> {
+    let account: String = row.get(1)?;
+    let remote_id: String = row.get(14)?;
     Ok(MessageSummary {
         id: row.get(0)?,
-        account: row.get(1)?,
+        url: gmail::message_url(&account, &remote_id),
+        account,
         sender_name: row.get(2)?,
         sender_address: row.get(3)?,
         subject: row.get(4)?,
@@ -415,7 +411,7 @@ mod tests {
         assert_eq!(message.text, "Perché pagare");
         assert_eq!(message.recipients.len(), 2);
         assert_eq!(message.attachments[0].file_name, "a.pdf");
-        assert!(message.url.ends_with("#all/r1"));
+        assert!(message.summary.url.ends_with("#all/r1"));
         assert_eq!(read(&database, 99).unwrap(), None);
     }
 
