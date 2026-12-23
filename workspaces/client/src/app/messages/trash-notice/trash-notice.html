@@ -1,0 +1,16 @@
+<ng-template
+  [tuiNotification]="trashed() !== null"
+  [tuiNotificationOptions]="options()"
+  (tuiNotificationChange)="changed($event)"
+>
+  <button
+    tuiButton
+    type="button"
+    size="s"
+    appearance="secondary"
+    (click)="undone.emit()"
+    i18n="@@trash-notice.undo"
+  >
+    Undo
+  </button>
+</ng-template>

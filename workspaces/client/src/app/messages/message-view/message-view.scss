@@ -30,6 +30,11 @@ strong {
   gap: 0.5rem 1rem;
 }
 
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 header {
   flex-shrink: 0;
   max-block-size: 45%;

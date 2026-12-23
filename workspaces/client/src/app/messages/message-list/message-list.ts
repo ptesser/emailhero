@@ -5,6 +5,13 @@ import { Layout } from '../../core/view-settings';
 import { MessageRow } from '../message-row/message-row';
 import { threadCover } from './thread';
 
+/** A message to move to the trash, or its conversation, with the messages of the list that go. */
+export interface TrashRequest {
+  id: number;
+  conversation: boolean;
+  messages: readonly number[];
+}
+
 @Component({
   selector: 'app-message-list',
   imports: [MessageRow, TuiButton],
@@ -22,6 +29,7 @@ export class MessageList {
   readonly showAccount = input(false);
   readonly opened = output<number>();
   readonly moreAsked = output();
+  readonly trashed = output<TrashRequest>();
 
   private readonly expanded = signal<ReadonlySet<number>>(new Set());
   protected readonly items = computed(() =>
@@ -40,6 +48,19 @@ export class MessageList {
       }
       return next;
     });
+  }
+
+  /** The conversation from its cover, unless it is a message of its own. */
+  protected trashThread(messages: readonly MessageSummary[]): void {
+    this.trashed.emit({
+      id: messages[0].id,
+      conversation: messages.length > 1,
+      messages: messages.map((message) => message.id),
+    });
+  }
+
+  protected trashMessage(id: number): void {
+    this.trashed.emit({ id, conversation: false, messages: [id] });
   }
 
   protected open(key: number, message: MessageSummary): void {

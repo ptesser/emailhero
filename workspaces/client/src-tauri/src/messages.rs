@@ -1,6 +1,6 @@
 use email_enhancer_core::{
     accounts::now,
-    gmail,
+    gmail::{self, Trashed},
     messages::{self, Found, FoundThreads, LabelCount, MessageDetail},
     search::Filters,
 };
@@ -68,4 +68,37 @@ pub fn mark_conversation_read(app: AppHandle, id: i64) -> Result<bool, CommandEr
         sync::start(&app, account);
     }
     Ok(account.is_some())
+}
+
+/// Moves a message, or its whole conversation, to the trash here at once, then on Gmail with a
+/// sync of its account. Returns what moved, to take it back; None when the message is gone.
+#[tauri::command(async)]
+pub fn trash_messages(
+    app: AppHandle,
+    id: i64,
+    conversation: bool,
+) -> Result<Option<Trashed>, CommandError> {
+    let moved = app.state::<Data>().with(|database| {
+        Ok(if conversation {
+            gmail::trash_conversation(database, id)?
+        } else {
+            gmail::trash_message(database, id)?
+        })
+    })?;
+    Ok(moved.map(|(account, trashed)| {
+        sync::start(&app, account);
+        trashed
+    }))
+}
+
+/// Takes back out of the trash what `trash_messages` moved there.
+#[tauri::command(async)]
+pub fn untrash_messages(app: AppHandle, trashed: Trashed) -> Result<(), CommandError> {
+    let account = app
+        .state::<Data>()
+        .with(|database| Ok(gmail::untrash(database, &trashed)?))?;
+    if let Some(account) = account {
+        sync::start(&app, account);
+    }
+    Ok(())
 }

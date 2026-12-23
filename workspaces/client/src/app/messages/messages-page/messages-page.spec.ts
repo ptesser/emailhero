@@ -1,6 +1,8 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, Params, provideRouter } from '@angular/router';
-import { provideTaiga } from '@taiga-ui/core';
+import { provideTaiga, TuiRoot } from '@taiga-ui/core';
 import {
   Account,
   Desktop,
@@ -11,6 +13,7 @@ import {
 import { MailFilters } from '../../core/mail-filters';
 import { choose, menu } from '../../shared/choice-select/choice-select.testing';
 import { labelMenus, pickLabel } from '../../shared/label-select/label-select.testing';
+import { TrashNotice } from '../trash-notice/trash-notice';
 import { MessagesPage } from './messages-page';
 
 const ada: Account = {
@@ -50,6 +53,13 @@ const detail = (id: number): MessageDetail => ({
   changePending: false,
 });
 
+/** The trash notice needs the root of Taiga. */
+@Component({
+  imports: [MessagesPage, TuiRoot],
+  template: '<tui-root><app-messages-page /></tui-root>',
+})
+class Host {}
+
 const inbox = { accountId: null, place: 'inbox', label: null, months: 12 };
 
 beforeEach(() => localStorage.clear());
@@ -84,7 +94,7 @@ async function render(desktop: Partial<Desktop> = {}, queryParams: Params = {}) 
       },
     ],
   });
-  const fixture = TestBed.createComponent(MessagesPage);
+  const fixture = TestBed.createComponent(Host);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
   const click = async (selector: string) => {
@@ -271,4 +281,38 @@ it('marks the conversation read once on opening, and lets the message be unread 
   expect(markRead).toHaveBeenCalledExactlyOnceWith(0, true);
   expect(markConversationRead).toHaveBeenCalledTimes(1);
   expect(page.querySelector('app-read-state p')?.textContent).toContain('Unread.');
+});
+
+it('moves the open message to the trash, closes it and takes it back', async () => {
+  const trashed = { account: 1, messages: ['r0'] };
+  const trash = vi.fn(async () => trashed);
+  const untrash = vi.fn(async () => undefined);
+  const { page, click, fixture, findMessages } = await render({ trash, untrash });
+  await click('app-message-row button');
+  const searches = findMessages.mock.calls.length;
+
+  await click('app-message-view .trash');
+
+  expect(trash).toHaveBeenCalledExactlyOnceWith(0, false);
+  expect(page.querySelector('app-message-view')).toBeNull();
+  expect(findMessages.mock.calls.length).toBeGreaterThan(searches);
+  const notice = fixture.debugElement.query(By.directive(TrashNotice));
+  expect(notice.componentInstance.trashed()).toBe('message');
+
+  notice.componentInstance.undone.emit();
+  await fixture.whenStable();
+  expect(untrash).toHaveBeenCalledExactlyOnceWith(trashed);
+  expect(notice.componentInstance.trashed()).toBeNull();
+});
+
+it('moves a whole conversation from the list to the trash', async () => {
+  const trash = vi.fn(async () => ({ account: 1, messages: ['r1', 'r2'] }));
+  const { fixture, click } = await render({ trash });
+  await click('.views app-choice-group:last-of-type button:last-of-type');
+
+  await click('.thread .trash button');
+
+  expect(trash).toHaveBeenCalledExactlyOnceWith(1, true);
+  const notice = fixture.debugElement.query(By.directive(TrashNotice));
+  expect(notice.componentInstance.trashed()).toBe('conversation');
 });

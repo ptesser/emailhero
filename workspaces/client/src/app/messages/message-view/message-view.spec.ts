@@ -81,3 +81,17 @@ it('gives the whole width to the message when the notes are closed, and still co
   toggle.click();
   expect(toggled).toHaveBeenCalledOnce();
 });
+
+it('moves the message to the trash', async () => {
+  const fixture = TestBed.createComponent(MessageView);
+  fixture.componentRef.setInput('message', message);
+  fixture.componentRef.setInput('allTags', []);
+  fixture.componentRef.setInput('notesOpen', false);
+  const trashed = vi.fn();
+  fixture.componentInstance.trashed.subscribe(trashed);
+  await fixture.whenStable();
+
+  (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.trash')!.click();
+
+  expect(trashed).toHaveBeenCalledOnce();
+});

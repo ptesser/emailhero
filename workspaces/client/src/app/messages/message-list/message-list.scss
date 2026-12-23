@@ -8,6 +8,30 @@ li {
   border-block-end: 1px solid var(--tui-border-normal);
 }
 
+.thread,
+.nested li {
+  position: relative;
+}
+
+// over the time of the row, which it hides while the row is under the pointer
+.trash {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  border-radius: var(--tui-radius-m);
+  // the colour of the row under the pointer, opaque
+  background:
+    linear-gradient(var(--tui-background-neutral-1), var(--tui-background-neutral-1)),
+    var(--tui-background-base);
+  opacity: 0;
+}
+
+.thread:hover > .trash,
+.nested li:hover > .trash,
+.trash:focus-within {
+  opacity: 1;
+}
+
 .replies {
   margin: 0 0 0.5rem 0.25rem;
 }

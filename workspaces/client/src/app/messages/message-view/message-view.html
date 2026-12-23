@@ -82,22 +82,36 @@
           i18n="@@message-view.gmail"
           >Open in Gmail</a
         >
-        <button
-          tuiButton
-          type="button"
-          size="s"
-          appearance="secondary"
-          iconStart="@tui.sticky-note"
-          class="notes-toggle"
-          [attr.aria-expanded]="notesOpen()"
-          (click)="notesToggled.emit()"
-        >
-          <ng-container i18n="@@message-view.notes">{mail.notes.length, plural,
-            =0 {Notes}
-            =1 {1 note}
-            other {{{ mail.notes.length }} notes}
-          }</ng-container>
-        </button>
+        <div class="actions">
+          <button
+            tuiButton
+            type="button"
+            size="s"
+            appearance="secondary"
+            iconStart="@tui.trash-2"
+            class="trash"
+            (click)="trashed.emit()"
+            i18n="@@message-view.trash"
+          >
+            Delete
+          </button>
+          <button
+            tuiButton
+            type="button"
+            size="s"
+            appearance="secondary"
+            iconStart="@tui.sticky-note"
+            class="notes-toggle"
+            [attr.aria-expanded]="notesOpen()"
+            (click)="notesToggled.emit()"
+          >
+            <ng-container i18n="@@message-view.notes">{mail.notes.length, plural,
+              =0 {Notes}
+              =1 {1 note}
+              other {{{ mail.notes.length }} notes}
+            }</ng-container>
+          </button>
+        </div>
       </div>
     </header>
     <app-message-tags

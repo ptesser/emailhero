@@ -77,6 +77,7 @@
           [showAccount]="chosen().accountId === null && (accounts()?.length ?? 0) > 1"
           (opened)="open($event)"
           (moreAsked)="showMore()"
+          (trashed)="trash($event)"
         />
       } @else {
         <tui-loader />
@@ -120,6 +121,7 @@
             (noteUpdated)="updateNote($event)"
             (noteDeleted)="deleteNote($event)"
             (readChanged)="markRead(open.id, $event)"
+            (trashed)="trash({ id: open.id, conversation: false, messages: [open.id] })"
           />
         } @else {
           <p i18n="@@messages.gone">This message is no longer here.</p>
@@ -132,3 +134,4 @@
     </section>
   </div>
 }
+<app-trash-notice [trashed]="trashedKind()" (undone)="untrash()" (closed)="lastTrash.set(null)" />

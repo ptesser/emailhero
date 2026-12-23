@@ -49,6 +49,24 @@ it('calls the export commands with the arguments they expect', async () => {
   ]);
 });
 
+it('calls the trash commands with the arguments they expect', async () => {
+  const calls: [string, unknown][] = [];
+  const trashed = { account: 1, messages: ['m1', 'm2'] };
+  mockIPC((command, args) => {
+    calls.push([command, args]);
+    return command === 'trash_messages' ? trashed : undefined;
+  });
+  const desktop = TestBed.inject(Desktop);
+
+  expect(await desktop.trash(7, true)).toEqual(trashed);
+  await desktop.untrash(trashed);
+
+  expect(calls).toEqual([
+    ['trash_messages', { id: 7, conversation: true }],
+    ['untrash_messages', { trashed }],
+  ]);
+});
+
 it('is not available in a plain browser', () => {
   expect(TestBed.inject(Desktop).available).toBe(false);
 });

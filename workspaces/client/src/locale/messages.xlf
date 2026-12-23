@@ -761,6 +761,21 @@
         <source> <ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messages </source>
       </segment>
     </unit>
+    <unit id="message-list.trash-conversation">
+      <segment>
+        <source>Delete the conversation</source>
+      </segment>
+    </unit>
+    <unit id="message-list.trash-message">
+      <segment>
+        <source>Delete the message</source>
+      </segment>
+    </unit>
+    <unit id="message-list.trash-reply">
+      <segment>
+        <source>Delete the message</source>
+      </segment>
+    </unit>
     <unit id="message-list.unread">
       <segment>
         <source>Unread</source>
@@ -876,6 +891,11 @@
         <source>To:</source>
       </segment>
     </unit>
+    <unit id="message-view.trash">
+      <segment>
+        <source> Delete </source>
+      </segment>
+    </unit>
     <unit id="message.important">
       <segment>
         <source>Important</source>
@@ -989,6 +1009,21 @@
     <unit id="topics.title">
       <segment>
         <source>Topics</source>
+      </segment>
+    </unit>
+    <unit id="trash-notice.conversation">
+      <segment>
+        <source>Conversation moved to the trash.</source>
+      </segment>
+    </unit>
+    <unit id="trash-notice.message">
+      <segment>
+        <source>Message moved to the trash.</source>
+      </segment>
+    </unit>
+    <unit id="trash-notice.undo">
+      <segment>
+        <source> Undo </source>
       </segment>
     </unit>
     <unit id="messages.semantic-on">

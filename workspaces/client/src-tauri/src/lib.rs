@@ -48,6 +48,8 @@ pub fn run() {
             messages::gmail_labels,
             messages::mark_read,
             messages::mark_conversation_read,
+            messages::trash_messages,
+            messages::untrash_messages,
             annotations::list_tags,
             annotations::create_tag,
             annotations::update_tag,

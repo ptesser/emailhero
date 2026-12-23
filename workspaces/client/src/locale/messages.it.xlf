@@ -912,6 +912,24 @@
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messaggi</target>
       </segment>
     </unit>
+    <unit id="message-list.trash-conversation">
+      <segment state="translated">
+        <source>Delete the conversation</source>
+        <target>Elimina la conversazione</target>
+      </segment>
+    </unit>
+    <unit id="message-list.trash-message">
+      <segment state="translated">
+        <source>Delete the message</source>
+        <target>Elimina il messaggio</target>
+      </segment>
+    </unit>
+    <unit id="message-list.trash-reply">
+      <segment state="translated">
+        <source>Delete the message</source>
+        <target>Elimina il messaggio</target>
+      </segment>
+    </unit>
     <unit id="message-list.unread">
       <segment state="translated">
         <source>Unread</source>
@@ -1050,6 +1068,12 @@
         <target>A:</target>
       </segment>
     </unit>
+    <unit id="message-view.trash">
+      <segment state="translated">
+        <source> Delete </source>
+        <target> Elimina </target>
+      </segment>
+    </unit>
     <unit id="message.important">
       <segment state="translated">
         <source>Important</source>
@@ -1186,6 +1210,24 @@
       <segment state="translated">
         <source>Topics</source>
         <target>Temi</target>
+      </segment>
+    </unit>
+    <unit id="trash-notice.conversation">
+      <segment state="translated">
+        <source>Conversation moved to the trash.</source>
+        <target>Conversazione spostata nel cestino.</target>
+      </segment>
+    </unit>
+    <unit id="trash-notice.message">
+      <segment state="translated">
+        <source>Message moved to the trash.</source>
+        <target>Messaggio spostato nel cestino.</target>
+      </segment>
+    </unit>
+    <unit id="trash-notice.undo">
+      <segment state="translated">
+        <source> Undo </source>
+        <target> Annulla </target>
       </segment>
     </unit>
     <unit id="messages.semantic-on">

@@ -19,17 +19,19 @@ import {
   FoundThreads,
   MessageDetail,
   MessageFilters,
+  Trashed,
 } from '../../core/desktop';
 import { MailFilters } from '../../core/mail-filters';
 import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
 import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
 import { CommandError } from '../../shared/command-error/command-error';
 import { FilterBar } from '../../shared/filter-bar/filter-bar';
-import { MessageList } from '../message-list/message-list';
+import { MessageList, TrashRequest } from '../message-list/message-list';
 import { MessageSearch } from '../message-search/message-search';
 import { MessageView } from '../message-view/message-view';
 import { ReconnectNote } from '../reconnect-note/reconnect-note';
 import { TagFilter } from '../tag-filter/tag-filter';
+import { TrashNotice } from '../trash-notice/trash-notice';
 
 const pageSize = 50;
 const typingPause = 250;
@@ -61,6 +63,7 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
     ReconnectNote,
     RouterLink,
     TagFilter,
+    TrashNotice,
     TuiButton,
     TuiLink,
     TuiLoader,
@@ -153,6 +156,12 @@ export class MessagesPage {
   private readonly tagList = resource({ loader: () => this.desktop.tags() });
   protected readonly tags = computed(() => (this.tagList.hasValue() ? this.tagList.value() : []));
   protected readonly error = signal<string | null>(null);
+  /** The last deletion, while it can be taken back. */
+  protected readonly lastTrash = signal<{ trashed: Trashed; conversation: boolean } | null>(null);
+  protected readonly trashedKind = computed(() => {
+    const last = this.lastTrash();
+    return last && (last.conversation ? 'conversation' : 'message');
+  });
 
   protected readonly listShown = computed(
     () => this.view.layout() === 'panes' || this.selected() === null,
@@ -192,6 +201,24 @@ export class MessagesPage {
 
   protected markRead(message: number, unread: boolean): Promise<void> {
     return this.run(() => this.desktop.markRead(message, unread));
+  }
+
+  protected async trash({ id, conversation, messages }: TrashRequest): Promise<void> {
+    if (messages.includes(this.selected() ?? -1)) {
+      this.open(null);
+    }
+    await this.run(async () => {
+      const trashed = await this.desktop.trash(id, conversation);
+      this.lastTrash.set(trashed && { trashed, conversation });
+    });
+  }
+
+  protected async untrash(): Promise<void> {
+    const last = this.lastTrash();
+    this.lastTrash.set(null);
+    if (last) {
+      await this.run(() => this.desktop.untrash(last.trashed));
+    }
   }
 
   protected open(message: number | null): void {
@@ -237,5 +264,6 @@ export class MessagesPage {
     this.message.reload();
     this.search.reload();
     this.tagList.reload();
+    this.labelList.reload();
   }
 }

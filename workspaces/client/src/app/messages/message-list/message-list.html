@@ -9,6 +9,24 @@
           [showAccount]="showAccount()"
           (opened)="open(item.key, item.cover)"
         />
+        <span class="trash">
+          <button
+            tuiIconButton
+            type="button"
+            size="xs"
+            appearance="flat"
+            iconStart="@tui.trash-2"
+            (click)="trashThread(item.messages)"
+          >
+            @if (item.messages.length > 1) {
+              <ng-container i18n="@@message-list.trash-conversation"
+                >Delete the conversation</ng-container
+              >
+            } @else {
+              <ng-container i18n="@@message-list.trash-message">Delete the message</ng-container>
+            }
+          </button>
+        </span>
         @if (item.messages.length > 1) {
           <button
             tuiButton
@@ -36,6 +54,18 @@
                 [nested]="true"
                 (opened)="opened.emit(message.id)"
               />
+              <span class="trash">
+                <button
+                  tuiIconButton
+                  type="button"
+                  size="xs"
+                  appearance="flat"
+                  iconStart="@tui.trash-2"
+                  (click)="trashMessage(message.id)"
+                >
+                  <ng-container i18n="@@message-list.trash-reply">Delete the message</ng-container>
+                </button>
+              </span>
             </li>
           }
         </ul>

@@ -133,7 +133,10 @@ days; deleting for good would need the full Gmail scope. The app hides it at onc
 `cache.trash_changes`, by Gmail id, and starts a sync, which sends `messages.trash`. The message stays
 hidden until Gmail's history drops it from `cache.db`. Undoing forgets a change Gmail has not had yet,
 or sends `messages.untrash`; the history then brings the message back. Tags and notes stay in
-`workspace.db`, ready for the message if it comes back from the trash.
+`workspace.db`, ready for the message if it comes back from the trash. In the list, each row shows
+a trash button under the pointer: a conversation's goes with all its messages, a reply's with that
+reply only; the open message has its own. Nothing asks first: a notice offers Undo for 8 seconds,
+longer while the pointer rests on it.
 
 ## Tags and Notes
 

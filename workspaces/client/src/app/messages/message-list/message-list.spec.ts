@@ -95,3 +95,25 @@ it('opens a message and asks for more only when there are', async () => {
   await fixture.whenStable();
   expect(list.querySelector('.more')).toBeNull();
 });
+
+it('moves a conversation, or one of its messages, to the trash', async () => {
+  const reply = { ...message, id: 2 };
+  const { fixture, list } = await render([[message, reply], [{ ...message, id: 3 }]]);
+  const trashed = vi.fn();
+  fixture.componentInstance.trashed.subscribe(trashed);
+  const [conversation, single] = list.querySelectorAll<HTMLElement>('.thread .trash button');
+  expect(conversation.textContent).toContain('Delete the conversation');
+  expect(single.textContent).toContain('Delete the message');
+
+  conversation.click();
+  single.click();
+  list.querySelector<HTMLElement>('.replies')!.click();
+  await fixture.whenStable();
+  list.querySelectorAll<HTMLElement>('.nested .trash button')[1].click();
+
+  expect(trashed.mock.calls.map(([request]) => request)).toEqual([
+    { id: 1, conversation: true, messages: [1, 2] },
+    { id: 3, conversation: false, messages: [3] },
+    { id: 2, conversation: false, messages: [2] },
+  ]);
+});

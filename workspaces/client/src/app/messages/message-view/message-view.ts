@@ -39,6 +39,8 @@ export class MessageView {
   readonly noteDeleted = output<number>();
   /** Whether it becomes unread. */
   readonly readChanged = output<boolean>();
+  /** To Gmail's trash. */
+  readonly trashed = output();
 
   protected readonly to = computed(() => this.recipients('to'));
   protected readonly cc = computed(() => this.recipients('cc'));

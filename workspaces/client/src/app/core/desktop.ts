@@ -129,6 +129,12 @@ export interface Attachment {
   url: string;
 }
 
+/** What one deletion moved to Gmail's trash, to take it back. */
+export interface Trashed {
+  account: number;
+  messages: string[];
+}
+
 export interface MessageDetail extends MessageSummary {
   text: string;
   html: string | null;
@@ -321,6 +327,15 @@ export class Desktop {
   /** Here at once, then on Gmail. */
   markRead(id: number, unread: boolean): Promise<void> {
     return invoke('mark_read', { id, unread });
+  }
+
+  /** To Gmail's trash, here at once, then on Gmail; null when the message is gone. */
+  trash(id: number, conversation: boolean): Promise<Trashed | null> {
+    return invoke('trash_messages', { id, conversation });
+  }
+
+  untrash(trashed: Trashed): Promise<void> {
+    return invoke('untrash_messages', { trashed });
   }
 
   /** The figures of the mail that passes the filters. */
