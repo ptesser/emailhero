@@ -8,7 +8,10 @@ use super::*;
 use crate::{
     accounts::connect_google,
     auth::google::{Authorization, GoogleClient, GoogleCredentials},
-    gmail::{SyncStatus, attachments, mark, mark_conversation_read, status},
+    gmail::{
+        SyncStatus, Trashed, attachments, mark, mark_conversation_read, status, trash_conversation,
+        trash_message, untrash,
+    },
     secrets::testing::MemorySecrets,
 };
 
@@ -595,4 +598,158 @@ fn marks_the_whole_conversation_read() {
         mark_conversation_read(&mut fixture.database, m2).unwrap(),
         None
     );
+}
+
+impl Fixture {
+    fn trash_left(&self) -> Vec<String> {
+        self.column(
+            "SELECT remote_message_id || ' ' || trashed || ' ' || sent FROM cache.trash_changes
+             ORDER BY remote_message_id",
+        )
+    }
+
+    fn trash_call(&mut self, id: &str, action: &str, status: usize) -> Mock {
+        self.gmail
+            .mock(
+                "POST",
+                format!("/gmail/v1/users/me/messages/{id}/{action}").as_str(),
+            )
+            .with_status(status)
+            .with_body("{}")
+            .create()
+    }
+
+    fn shown(&self, id: &str) -> bool {
+        crate::messages::read(&self.database, self.id_of(id))
+            .unwrap()
+            .is_some()
+    }
+
+    /// Two messages of one conversation, downloaded.
+    fn conversation(&mut self) {
+        self.mailbox(&["m1", "m2"]);
+        self.history("10", "10", json!([]));
+        self.sync().unwrap();
+    }
+}
+
+#[test]
+fn trashes_a_message_here_at_once_and_on_gmail_at_the_sync() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let m1 = fixture.id_of("m1");
+
+    let (account, trashed) = trash_message(&mut fixture.database, m1).unwrap().unwrap();
+
+    assert_eq!(account, fixture.account);
+    assert_eq!(trashed.messages, ["m1"]);
+    assert!(!fixture.shown("m1"));
+    assert!(fixture.shown("m2"));
+    assert_eq!(
+        trash_message(&mut fixture.database, m1).unwrap(),
+        None,
+        "already hidden"
+    );
+    let sent = fixture.trash_call("m1", "trash", 200);
+    fixture.sync().unwrap();
+    sent.assert();
+    assert_eq!(
+        fixture.trash_left(),
+        ["m1 1 1"],
+        "hidden until the history drops it"
+    );
+
+    fixture.later();
+    fixture.history(
+        "10",
+        "20",
+        json!([{ "labelsAdded": [{ "message": { "id": "m1" }, "labelIds": ["TRASH"] }] }]),
+    );
+    fixture.history("20", "20", json!([]));
+    fixture.sync().unwrap();
+    assert_eq!(fixture.stored(), ["m2"]);
+    assert!(fixture.trash_left().is_empty());
+}
+
+#[test]
+fn trashes_the_whole_conversation() {
+    let mut fixture = Fixture::new();
+    fixture.mailbox(&["m1", "m2"]);
+    fixture.message("m1", &["INBOX", "Label_7"]);
+    fixture.message("m2", &["INBOX", "Label_7"]);
+    fixture.history("10", "10", json!([]));
+    fixture.sync().unwrap();
+    let m2 = fixture.id_of("m2");
+    let clienti = |database: &Database| crate::messages::labels(database).unwrap()[0].messages;
+    assert_eq!(clienti(&fixture.database), 2);
+
+    let (_, trashed) = trash_conversation(&mut fixture.database, m2)
+        .unwrap()
+        .unwrap();
+
+    let mut messages = trashed.messages;
+    messages.sort();
+    assert_eq!(messages, ["m1", "m2"]);
+    assert!(!fixture.shown("m1") && !fixture.shown("m2"));
+    assert_eq!(clienti(&fixture.database), 0);
+}
+
+#[test]
+fn takes_back_what_gmail_has_not_heard_of_yet_by_forgetting_it() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let m1 = fixture.id_of("m1");
+    let (_, trashed) = trash_message(&mut fixture.database, m1).unwrap().unwrap();
+
+    let account = untrash(&mut fixture.database, &trashed).unwrap();
+
+    assert_eq!(account, Some(fixture.account));
+    assert!(fixture.shown("m1"));
+    assert!(fixture.trash_left().is_empty());
+    let never = fixture.trash_call("m1", "trash", 200).expect(0);
+    fixture.sync().unwrap();
+    never.assert();
+}
+
+#[test]
+fn takes_out_of_gmail_trash_what_was_sent_there() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let m1 = fixture.id_of("m1");
+    let (_, trashed) = trash_message(&mut fixture.database, m1).unwrap().unwrap();
+    fixture.trash_call("m1", "trash", 200);
+    fixture.sync().unwrap();
+
+    untrash(&mut fixture.database, &trashed).unwrap();
+
+    assert!(fixture.shown("m1"));
+    assert_eq!(fixture.trash_left(), ["m1 0 0"]);
+    let sent = fixture.trash_call("m1", "untrash", 200);
+    fixture.sync().unwrap();
+    sent.assert();
+    assert!(fixture.trash_left().is_empty());
+}
+
+#[test]
+fn forgets_a_trashed_message_gmail_no_longer_has() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let m1 = fixture.id_of("m1");
+    trash_message(&mut fixture.database, m1).unwrap();
+    fixture.trash_call("m1", "trash", 404);
+
+    fixture.sync().unwrap();
+
+    assert_eq!(fixture.stored(), ["m2"]);
+    assert!(fixture.trash_left().is_empty());
+}
+
+#[test]
+fn does_not_take_back_what_belongs_to_an_account_no_longer_here() {
+    let mut fixture = Fixture::new();
+    let gone = Trashed {
+        account: 999,
+        messages: vec!["m1".into()],
+    };
+    assert_eq!(untrash(&mut fixture.database, &gone).unwrap(), None);
 }

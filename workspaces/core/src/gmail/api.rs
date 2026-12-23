@@ -212,6 +212,21 @@ impl<'a> GmailClient<'a> {
         Ok(())
     }
 
+    /// Moves a message to the trash, or takes it back out.
+    pub fn trash(&mut self, id: &str, trashed: bool) -> Result<(), SyncError> {
+        let action = if trashed { "trash" } else { "untrash" };
+        // Google refuses a POST without a length
+        let body = json!({});
+        self.call(
+            Method::POST,
+            &format!("messages/{id}/{action}"),
+            &[],
+            Some(&body),
+            5,
+        )?;
+        Ok(())
+    }
+
     fn get<T: DeserializeOwned>(
         &mut self,
         path: &str,

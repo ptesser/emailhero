@@ -107,9 +107,20 @@ const SUMMARY: &str = "m.id, a.email, m.sender_name, m.sender_address, m.subject
             WHERE l.message_id = m.id AND l.remote_label_id = 'IMPORTANT')";
 /// A message without a conversation is one of its own.
 pub(crate) const THREAD: &str = "coalesce(m.remote_thread_id, m.remote_message_id)";
-pub(crate) const SOURCE: &str = "cache.messages m
-    JOIN cache.accounts ca ON ca.id = m.account_id
-    JOIN main.accounts a ON a.provider = ca.provider AND a.fingerprint = ca.fingerprint";
+/// Not moved to the trash in the app: such a message is hidden until Gmail's history drops it.
+macro_rules! kept {
+    () => {
+        "NOT EXISTS (SELECT 1 FROM cache.trash_changes t WHERE t.account_id = m.account_id
+                     AND t.remote_message_id = m.remote_message_id AND t.trashed)"
+    };
+}
+pub(crate) const SOURCE: &str = concat!(
+    "cache.messages m
+    JOIN cache.accounts ca ON ca.id = m.account_id AND ",
+    kept!(),
+    "
+    JOIN main.accounts a ON a.provider = ca.provider AND a.fingerprint = ca.fingerprint"
+);
 
 /// The newest messages that match a search; `now` is in Unix milliseconds.
 pub fn find(
@@ -246,16 +257,19 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
 pub fn labels(database: &Database) -> rusqlite::Result<Vec<LabelCount>> {
     database
         .connection()
-        .prepare(
+        .prepare(concat!(
             "SELECT min(l.name), min(l.background_color), min(l.text_color),
                     count(DISTINCT x.message_id)
              FROM cache.labels l
              LEFT JOIN (SELECT m.account_id, ml.remote_label_id, ml.message_id
-                        FROM cache.message_labels ml JOIN cache.messages m ON m.id = ml.message_id) x
+                        FROM cache.message_labels ml JOIN cache.messages m ON m.id = ml.message_id
+                        WHERE ",
+            kept!(),
+            ") x
                ON x.account_id = l.account_id AND x.remote_label_id = l.remote_label_id
              WHERE NOT l.is_system
              GROUP BY l.name COLLATE NOCASE ORDER BY min(l.name) COLLATE NOCASE",
-        )?
+        ))?
         .query_map([], |row| {
             Ok(LabelCount {
                 label: GmailLabel {

@@ -8,6 +8,7 @@ use super::{
     message::Message,
     read_state,
     store::{self, Listing},
+    trash,
 };
 use crate::{
     accounts::{self, AccountError},
@@ -138,11 +139,26 @@ impl Mailbox<'_> {
         Ok(transaction.commit()?)
     }
 
-    /// Sends to Gmail what the user marked read or unread here.
+    /// Sends to Gmail what the user changed here: read or unread, and the trash.
     fn send_changes(&mut self) -> Result<(), SyncError> {
         if !self.can_change_mail {
             return Ok(());
         }
+        match self.send_read_state().and_then(|()| self.send_trash()) {
+            // the access was given to read only: the changes wait for a new one
+            Err(SyncError::Auth(AuthError::MissingPermission)) => {
+                self.database.connection().execute(
+                    "UPDATE main.accounts SET can_change_mail = 0 WHERE id = ?1",
+                    [self.account_id],
+                )?;
+                self.can_change_mail = false;
+                Ok(())
+            }
+            sent => sent,
+        }
+    }
+
+    fn send_read_state(&mut self) -> Result<(), SyncError> {
         let changes = read_state::changes(self.database.connection(), self.account)?;
         for (unread, ids) in [false, true].into_iter().zip(changes) {
             let (add, remove): (&[&str], &[&str]) = if unread {
@@ -151,19 +167,24 @@ impl Mailbox<'_> {
                 (&[], &["UNREAD"])
             };
             for chunk in ids.chunks(CHANGES_AT_ONCE) {
-                match self.client.change_labels(chunk, add, remove) {
-                    Ok(()) => {
-                        read_state::sent(self.database.connection(), self.account, chunk, unread)?
+                self.client.change_labels(chunk, add, remove)?;
+                read_state::sent(self.database.connection(), self.account, chunk, unread)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn send_trash(&mut self) -> Result<(), SyncError> {
+        let changes = trash::changes(self.database.connection(), self.account)?;
+        for (trashed, ids) in [false, true].into_iter().zip(changes) {
+            for id in ids {
+                let connection = self.database.connection();
+                match self.client.trash(&id, trashed) {
+                    Ok(()) => trash::sent(connection, self.account, &id, trashed)?,
+                    Err(SyncError::NotFound) if trashed => {
+                        store::remove_message(connection, self.account, &id)?
                     }
-                    // the access was given to read only: the changes wait for a new one
-                    Err(SyncError::Auth(AuthError::MissingPermission)) => {
-                        self.database.connection().execute(
-                            "UPDATE main.accounts SET can_change_mail = 0 WHERE id = ?1",
-                            [self.account_id],
-                        )?;
-                        self.can_change_mail = false;
-                        return Ok(());
-                    }
+                    Err(SyncError::NotFound) => trash::sent(connection, self.account, &id, false)?,
                     Err(error) => return Err(error),
                 }
             }

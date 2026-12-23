@@ -128,6 +128,13 @@ not tell when a change was made, so one made on Gmail shortly before marking her
 syncs, also wins. For an account connected to read only, the changes wait for it to be connected
 again.
 
+Deleting moves a message, or a whole conversation, to Gmail's trash, where Gmail keeps it for 30
+days; deleting for good would need the full Gmail scope. The app hides it at once through
+`cache.trash_changes`, by Gmail id, and starts a sync, which sends `messages.trash`. The message stays
+hidden until Gmail's history drops it from `cache.db`. Undoing forgets a change Gmail has not had yet,
+or sends `messages.untrash`; the history then brings the message back. Tags and notes stay in
+`workspace.db`, ready for the message if it comes back from the trash.
+
 ## Tags and Notes
 
 `workspaces/core/src/annotations.rs` writes them in `workspace.db`, on the stable key of the message, so

@@ -2,7 +2,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use url::Url;
 
-use super::{api::Label, message::Message};
+use super::{api::Label, message::Message, trash};
 use crate::storage::Database;
 
 // All functions take the id of the account in cache.db, unless they say otherwise.
@@ -199,7 +199,7 @@ pub fn remove_message(db: &Connection, account: i64, remote_id: &str) -> rusqlit
             params![account, remote_id],
         )?;
     }
-    Ok(())
+    trash::forget(db, account, remote_id)
 }
 
 pub fn stored_since(db: &Connection, account: i64, since: i64) -> rusqlite::Result<Vec<String>> {

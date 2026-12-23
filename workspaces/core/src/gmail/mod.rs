@@ -5,10 +5,12 @@ mod message;
 mod read_state;
 mod store;
 mod sync;
+mod trash;
 
 pub use read_state::{mark, mark_conversation_read};
 pub use store::{Attachment, SyncStatus, attachments, message_url, status};
 pub use sync::{Extension, extend, sync_account};
+pub use trash::{Trashed, trash_conversation, trash_message, untrash};
 
 use crate::{accounts::AccountError, auth::AuthError};
 use thiserror::Error;
