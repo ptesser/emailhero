@@ -1,0 +1,57 @@
+<form (submit)="$event.preventDefault(); save()">
+  <app-choice-group
+    i18n-label="@@signature.mode"
+    label="How to write it"
+    [choices]="modes"
+    [selected]="mode()"
+    (chosen)="mode.set($event)"
+  />
+  @if (mode() === 'editor') {
+    <app-rich-editor [label]="label" [html]="html()" (htmlChange)="html.set($event)" />
+  } @else {
+    <tui-textfield>
+      <label tuiLabel i18n="@@signature.source">HTML of the signature</label>
+      <textarea
+        tuiTextarea
+        name="source"
+        class="source"
+        spellcheck="false"
+        [ngModel]="html()"
+        (ngModelChange)="html.set($event)"
+      ></textarea>
+    </tui-textfield>
+    @if (!fitsTheEditor(html())) {
+      <p class="hint" i18n="@@signature.editor-loses">
+        The editor keeps only bold, italic, links and lists: stay here to keep the rest.
+      </p>
+    }
+    @if (html().trim()) {
+      <section class="preview" i18n-aria-label="@@signature.preview" aria-label="Preview">
+        <app-message-body [html]="html()" text="" />
+      </section>
+    }
+  }
+  <label class="replies">
+    <input
+      tuiCheckbox
+      type="checkbox"
+      name="onReplies"
+      [ngModel]="onReplies()"
+      (ngModelChange)="onReplies.set($event)"
+    />
+    <span i18n="@@signature.on-replies">Also in replies and forwards</span>
+  </label>
+  <div class="actions">
+    <button tuiButton type="submit" size="s" i18n="@@action.save">Save</button>
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      (click)="cancelled.emit()"
+      i18n="@@action.cancel"
+    >
+      Cancel
+    </button>
+  </div>
+</form>

@@ -412,7 +412,98 @@ export class Desktop {
   importData(path: string, strategy: MergeStrategy): Promise<ImportOutcome> {
     return invoke('import_data', { path, strategy });
   }
+
+  signature(accountId: number): Promise<Signature> {
+    return invoke('signature', { accountId });
+  }
+
+  setSignature(accountId: number, signature: Signature): Promise<void> {
+    return invoke('set_signature', { accountId, signature });
+  }
+
+  /** A new mail, or the reply to or forward of a message, from its account; not saved yet. */
+  startDraft(kind: DraftKind, messageId: number | null, accountId: number): Promise<StartedDraft> {
+    return invoke('start_draft', { kind, messageId, accountId });
+  }
+
+  /** Saves a new draft when `id` is null. */
+  saveDraft(id: number | null, accountId: number, content: DraftContent): Promise<Draft> {
+    return invoke('save_draft', { id, accountId, content });
+  }
+
+  drafts(): Promise<Draft[]> {
+    return invoke('list_drafts');
+  }
+
+  deleteDraft(id: number): Promise<void> {
+    return invoke('delete_draft', { id });
+  }
+
+  /** Copies the files the user picks; none when the dialog is closed. */
+  attachFiles(dialog: FileDialog): Promise<OutgoingFile[]> {
+    return invoke('attach_files', { dialog });
+  }
+
+  detachFile(id: string): Promise<void> {
+    return invoke('detach_file', { id });
+  }
+
+  /** `html` is the body as the reader will see it, with the signature and the quoted message. */
+  sendDraft(id: number, html: string): Promise<void> {
+    return invoke('send_draft', { id, html });
+  }
 }
+
+export interface Signature {
+  html: string;
+  /** Also in replies and forwards, not only in new mail. */
+  onReplies: boolean;
+}
+
+export type DraftKind = 'new' | 'reply' | 'replyAll' | 'forward';
+
+/** A copy of a file the user attached. */
+export interface OutgoingFile {
+  id: string;
+  name: string;
+  sizeBytes: number;
+}
+
+/** An attachment of the forwarded message that goes with it. */
+export interface ForwardedFile {
+  name: string;
+  mimeType: string;
+  sizeBytes: number | null;
+}
+
+export interface DraftContent {
+  kind: DraftKind;
+  /** The Gmail id of the message answered or forwarded. */
+  original: string | null;
+  to: string[];
+  cc: string[];
+  bcc: string[];
+  subject: string;
+  /** What the user wrote, without the signature and the quoted message. */
+  html: string;
+  signature: boolean;
+  files: OutgoingFile[];
+  forwarded: ForwardedFile[];
+}
+
+export interface StartedDraft {
+  accountId: number;
+  content: DraftContent;
+}
+
+export interface Draft extends StartedDraft {
+  id: number;
+  /** Unix milliseconds. */
+  updatedAt: number;
+}
+
+/** Gmail refuses a message whose files and text weigh more. */
+export const MAX_MAIL_BYTES = 25 * 1024 * 1024;
 
 /** What goes in the export besides tags and notes, which always do. */
 export interface ExportChoice {

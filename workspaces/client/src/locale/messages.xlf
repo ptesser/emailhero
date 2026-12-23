@@ -356,9 +356,19 @@
         <source> Sync now </source>
       </segment>
     </unit>
+    <unit id="account.add-signature">
+      <segment>
+        <source>Add a signature</source>
+      </segment>
+    </unit>
     <unit id="account.disconnected">
       <segment>
         <source>Removed: its tags and notes are kept</source>
+      </segment>
+    </unit>
+    <unit id="account.edit-signature">
+      <segment>
+        <source>Edit the signature</source>
       </segment>
     </unit>
     <unit id="account.erase-question">
@@ -1166,6 +1176,46 @@
         <source>Go to the accounts</source>
       </segment>
     </unit>
+    <unit id="rich-editor.add-link">
+      <segment>
+        <source>Add the link</source>
+      </segment>
+    </unit>
+    <unit id="rich-editor.address">
+      <segment>
+        <source>Link address</source>
+      </segment>
+    </unit>
+    <unit id="rich-editor.bold">
+      <segment>
+        <source> Bold </source>
+      </segment>
+    </unit>
+    <unit id="rich-editor.bullets">
+      <segment>
+        <source> Bulleted list </source>
+      </segment>
+    </unit>
+    <unit id="rich-editor.italic">
+      <segment>
+        <source> Italic </source>
+      </segment>
+    </unit>
+    <unit id="rich-editor.link">
+      <segment>
+        <source> Link </source>
+      </segment>
+    </unit>
+    <unit id="rich-editor.numbers">
+      <segment>
+        <source> Numbered list </source>
+      </segment>
+    </unit>
+    <unit id="rich-editor.unlink">
+      <segment>
+        <source> Remove the link </source>
+      </segment>
+    </unit>
     <unit id="semantic.enable">
       <segment>
         <source>Turn on the search by meaning</source>
@@ -1334,6 +1384,46 @@
     <unit id="shell.topics">
       <segment>
         <source>Topics</source>
+      </segment>
+    </unit>
+    <unit id="signature.editor-loses">
+      <segment>
+        <source> The editor keeps only bold, italic, links and lists: stay here to keep the rest. </source>
+      </segment>
+    </unit>
+    <unit id="signature.label">
+      <segment>
+        <source>Signature</source>
+      </segment>
+    </unit>
+    <unit id="signature.mode">
+      <segment>
+        <source>How to write it</source>
+      </segment>
+    </unit>
+    <unit id="signature.mode-editor">
+      <segment>
+        <source>Editor</source>
+      </segment>
+    </unit>
+    <unit id="signature.mode-html">
+      <segment>
+        <source>HTML</source>
+      </segment>
+    </unit>
+    <unit id="signature.on-replies">
+      <segment>
+        <source>Also in replies and forwards</source>
+      </segment>
+    </unit>
+    <unit id="signature.preview">
+      <segment>
+        <source>Preview</source>
+      </segment>
+    </unit>
+    <unit id="signature.source">
+      <segment>
+        <source>HTML of the signature</source>
       </segment>
     </unit>
     <unit id="status.error">

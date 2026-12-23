@@ -1,0 +1,102 @@
+<div class="toolbar" role="toolbar" [attr.aria-label]="label()">
+  <button
+    tuiIconButton
+    type="button"
+    size="xs"
+    iconStart="@tui.bold"
+    [appearance]="marks().bold ? 'secondary' : 'flat'"
+    [attr.aria-pressed]="marks().bold"
+    (click)="toggle('bold')"
+    i18n="@@rich-editor.bold"
+  >
+    Bold
+  </button>
+  <button
+    tuiIconButton
+    type="button"
+    size="xs"
+    iconStart="@tui.italic"
+    [appearance]="marks().italic ? 'secondary' : 'flat'"
+    [attr.aria-pressed]="marks().italic"
+    (click)="toggle('italic')"
+    i18n="@@rich-editor.italic"
+  >
+    Italic
+  </button>
+  @if (marks().link) {
+    <button
+      tuiIconButton
+      type="button"
+      size="xs"
+      iconStart="@tui.unlink"
+      appearance="secondary"
+      (click)="link()"
+      i18n="@@rich-editor.unlink"
+    >
+      Remove the link
+    </button>
+  } @else {
+    <button
+      tuiIconButton
+      type="button"
+      size="xs"
+      iconStart="@tui.link"
+      appearance="flat"
+      [attr.aria-expanded]="linking()"
+      (click)="link()"
+      i18n="@@rich-editor.link"
+    >
+      Link
+    </button>
+  }
+  <button
+    tuiIconButton
+    type="button"
+    size="xs"
+    iconStart="@tui.list"
+    [appearance]="marks().bullets ? 'secondary' : 'flat'"
+    [attr.aria-pressed]="marks().bullets"
+    (click)="toggle('bullets')"
+    i18n="@@rich-editor.bullets"
+  >
+    Bulleted list
+  </button>
+  <button
+    tuiIconButton
+    type="button"
+    size="xs"
+    iconStart="@tui.list-ordered"
+    [appearance]="marks().numbers ? 'secondary' : 'flat'"
+    [attr.aria-pressed]="marks().numbers"
+    (click)="toggle('numbers')"
+    i18n="@@rich-editor.numbers"
+  >
+    Numbered list
+  </button>
+</div>
+@if (linking()) {
+  <form class="link" (submit)="$event.preventDefault(); addLink()">
+    <tui-textfield tuiTextfieldSize="s">
+      <label tuiLabel i18n="@@rich-editor.address">Link address</label>
+      <input
+        tuiInput
+        name="address"
+        autocomplete="off"
+        [ngModel]="address()"
+        (ngModelChange)="address.set($event)"
+      />
+    </tui-textfield>
+    <button tuiButton type="submit" size="s" i18n="@@rich-editor.add-link">Add the link</button>
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      (click)="linking.set(false)"
+      i18n="@@action.cancel"
+    >
+      Cancel
+    </button>
+  </form>
+}
+<div #area class="area"></div>

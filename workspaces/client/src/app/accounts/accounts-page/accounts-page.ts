@@ -7,7 +7,14 @@ import {
   signal,
 } from '@angular/core';
 import { TuiButton, TuiLoader } from '@taiga-ui/core';
-import { Account, AccountSync, Desktop, errorCode, NewGoogleClient } from '../../core/desktop';
+import {
+  Account,
+  AccountSync,
+  Desktop,
+  errorCode,
+  NewGoogleClient,
+  Signature,
+} from '../../core/desktop';
 import { CommandError } from '../../shared/command-error/command-error';
 import { AccountItem } from '../account-item/account-item';
 import { AccountSyncView } from '../account-sync/account-sync';
@@ -31,7 +38,15 @@ export class AccountsPage {
         this.desktop.googleClient(),
         this.desktop.accounts(),
       ]);
-      return { client, accounts };
+      const signatures = new Map<number, Signature>();
+      await Promise.all(
+        accounts
+          .filter((account) => account.connected)
+          .map(async (account) =>
+            signatures.set(account.id, await this.desktop.signature(account.id)),
+          ),
+      );
+      return { client, accounts, signatures };
     },
   });
   protected readonly syncs = resource({ loader: () => this.desktop.syncStatus() });
@@ -79,6 +94,10 @@ export class AccountsPage {
 
   protected cancelSignIn(): Promise<void> {
     return this.desktop.cancelSignIn();
+  }
+
+  protected saveSignature(account: Account, signature: Signature): Promise<void> {
+    return this.run(() => this.desktop.setSignature(account.id, signature));
   }
 
   protected remove(account: Account, erase: boolean): Promise<void> {

@@ -21,6 +21,7 @@ async function render(desktop: Partial<Desktop>, client: GoogleClientInfo | null
           googleClient: async () => client,
           accounts: async () => [ada],
           syncStatus: async () => [],
+          signature: async () => ({ html: '', onReplies: false }),
           ...desktop,
         },
       },
@@ -123,4 +124,15 @@ it('shows how the sync goes and extends it on request', async () => {
   await click('.extend-all');
 
   expect(extendSync).toHaveBeenCalledWith(1, true);
+});
+
+it('writes the signature of an account', async () => {
+  const setSignature = vi.fn(async () => undefined);
+  const { page, click } = await render({ setSignature }, client);
+
+  await click('app-account-item .sign');
+  page.querySelector<HTMLButtonElement>('app-signature-form button[type="submit"]')!.click();
+  await new Promise((resolve) => setTimeout(resolve));
+
+  expect(setSignature).toHaveBeenCalledExactlyOnceWith(1, { html: '', onReplies: false });
 });

@@ -426,10 +426,22 @@
         <target>Sincronizza ora</target>
       </segment>
     </unit>
+    <unit id="account.add-signature">
+      <segment state="translated">
+        <source>Add a signature</source>
+        <target>Aggiungi una firma</target>
+      </segment>
+    </unit>
     <unit id="account.disconnected">
       <segment state="translated">
         <source>Removed: its tags and notes are kept</source>
         <target>Rimosso: tag e note sono conservati</target>
+      </segment>
+    </unit>
+    <unit id="account.edit-signature">
+      <segment state="translated">
+        <source>Edit the signature</source>
+        <target>Modifica la firma</target>
       </segment>
     </unit>
     <unit id="account.erase-question">
@@ -1398,6 +1410,54 @@
         <target>Vai agli account</target>
       </segment>
     </unit>
+    <unit id="rich-editor.add-link">
+      <segment state="translated">
+        <source>Add the link</source>
+        <target>Aggiungi il link</target>
+      </segment>
+    </unit>
+    <unit id="rich-editor.address">
+      <segment state="translated">
+        <source>Link address</source>
+        <target>Indirizzo del link</target>
+      </segment>
+    </unit>
+    <unit id="rich-editor.bold">
+      <segment state="translated">
+        <source> Bold </source>
+        <target> Grassetto </target>
+      </segment>
+    </unit>
+    <unit id="rich-editor.bullets">
+      <segment state="translated">
+        <source> Bulleted list </source>
+        <target> Elenco puntato </target>
+      </segment>
+    </unit>
+    <unit id="rich-editor.italic">
+      <segment state="translated">
+        <source> Italic </source>
+        <target> Corsivo </target>
+      </segment>
+    </unit>
+    <unit id="rich-editor.link">
+      <segment state="translated">
+        <source> Link </source>
+        <target> Link </target>
+      </segment>
+    </unit>
+    <unit id="rich-editor.numbers">
+      <segment state="translated">
+        <source> Numbered list </source>
+        <target> Elenco numerato </target>
+      </segment>
+    </unit>
+    <unit id="rich-editor.unlink">
+      <segment state="translated">
+        <source> Remove the link </source>
+        <target> Togli il link </target>
+      </segment>
+    </unit>
     <unit id="semantic.enable">
       <segment state="translated">
         <source>Turn on the search by meaning</source>
@@ -1600,6 +1660,54 @@
       <segment state="translated">
         <source>Topics</source>
         <target>Temi</target>
+      </segment>
+    </unit>
+    <unit id="signature.editor-loses">
+      <segment state="translated">
+        <source> The editor keeps only bold, italic, links and lists: stay here to keep the rest. </source>
+        <target> L’editor tiene solo grassetto, corsivo, link ed elenchi: resta qui per tenere il resto. </target>
+      </segment>
+    </unit>
+    <unit id="signature.label">
+      <segment state="translated">
+        <source>Signature</source>
+        <target>Firma</target>
+      </segment>
+    </unit>
+    <unit id="signature.mode">
+      <segment state="translated">
+        <source>How to write it</source>
+        <target>Come scriverla</target>
+      </segment>
+    </unit>
+    <unit id="signature.mode-editor">
+      <segment state="translated">
+        <source>Editor</source>
+        <target>Editor</target>
+      </segment>
+    </unit>
+    <unit id="signature.mode-html">
+      <segment state="translated">
+        <source>HTML</source>
+        <target>HTML</target>
+      </segment>
+    </unit>
+    <unit id="signature.on-replies">
+      <segment state="translated">
+        <source>Also in replies and forwards</source>
+        <target>Anche nelle risposte e negli inoltri</target>
+      </segment>
+    </unit>
+    <unit id="signature.preview">
+      <segment state="translated">
+        <source>Preview</source>
+        <target>Anteprima</target>
+      </segment>
+    </unit>
+    <unit id="signature.source">
+      <segment state="translated">
+        <source>HTML of the signature</source>
+        <target>HTML della firma</target>
       </segment>
     </unit>
     <unit id="status.error">

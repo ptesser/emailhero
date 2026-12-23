@@ -1,0 +1,43 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+  background: var(--tui-background-base);
+}
+
+.toolbar {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+
+  tui-textfield {
+    flex: 1;
+  }
+}
+
+.area ::ng-deep .ProseMirror {
+  min-block-size: 6rem;
+  padding: 0.5rem 0.75rem;
+  outline: none;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  a {
+    color: var(--tui-text-action);
+  }
+}
+
+:host:focus-within {
+  border-color: var(--tui-border-focus);
+}

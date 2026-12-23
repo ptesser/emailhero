@@ -20,6 +20,8 @@
           <app-account-item
             [account]="account"
             [busy]="signingIn()"
+            [signature]="page.value().signatures.get(account.id) ?? null"
+            (signatureSaved)="saveSignature(account, $event)"
             (reconnected)="connect()"
             (removed)="remove(account, $event.erase)"
           />

@@ -10,6 +10,24 @@
     }
   </div>
   @if (!confirming()) {
+    @if (account().connected && signature(); as current) {
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="flat"
+        iconStart="@tui.pen-line"
+        class="sign"
+        [attr.aria-expanded]="signing()"
+        (click)="signing.set(!signing())"
+      >
+        @if (current.html) {
+          <ng-container i18n="@@account.edit-signature">Edit the signature</ng-container>
+        } @else {
+          <ng-container i18n="@@account.add-signature">Add a signature</ng-container>
+        }
+      </button>
+    }
     @if (!account().connected || !account().canChangeMail) {
       <button
         tuiButton
@@ -81,4 +99,11 @@
       Cancel
     </button>
   </div>
+}
+@if (signing() && signature(); as current) {
+  <app-signature-form
+    [signature]="current"
+    (saved)="saveSignature($event)"
+    (cancelled)="signing.set(false)"
+  />
 }

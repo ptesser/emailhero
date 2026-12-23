@@ -75,3 +75,40 @@ it('reads the code of a failed command', () => {
   expect(errorCode({ code: 'denied', detail: '' })).toBe('denied');
   expect(errorCode('broken')).toBe('unknown');
 });
+
+it('calls the compose commands with the arguments they expect', async () => {
+  const calls: [string, unknown][] = [];
+  mockIPC((command, args) => void calls.push([command, args]));
+  const desktop = TestBed.inject(Desktop);
+  const signature = { html: '<b>Ada</b>', onReplies: true };
+  const content = {
+    kind: 'reply' as const,
+    original: 'r1',
+    to: ['bob@example.com'],
+    cc: [],
+    bcc: [],
+    subject: 'Re: Fattura',
+    html: '<p>Grazie</p>',
+    signature: true,
+    files: [],
+    forwarded: [],
+  };
+
+  await desktop.setSignature(1, signature);
+  await desktop.startDraft('reply', 7, 1);
+  await desktop.saveDraft(null, 1, content);
+  await desktop.attachFiles({ title: 'Attach' });
+  await desktop.detachFile('123');
+  await desktop.sendDraft(4, '<p>Grazie</p>');
+  await desktop.deleteDraft(4);
+
+  expect(calls).toEqual([
+    ['set_signature', { accountId: 1, signature }],
+    ['start_draft', { kind: 'reply', messageId: 7, accountId: 1 }],
+    ['save_draft', { id: null, accountId: 1, content }],
+    ['attach_files', { dialog: { title: 'Attach' } }],
+    ['detach_file', { id: '123' }],
+    ['send_draft', { id: 4, html: '<p>Grazie</p>' }],
+    ['delete_draft', { id: 4 }],
+  ]);
+});
