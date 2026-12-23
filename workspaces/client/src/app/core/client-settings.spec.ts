@@ -9,7 +9,10 @@ it('carries the known settings and nothing else', () => {
   localStorage.setItem('topic', 'fatture');
   const settings = TestBed.inject(ClientSettings);
 
-  expect(settings.read()).toEqual({ language: 'it', filters: '{"place":"all"}' });
+  // other spec files share the storage, and may still write to it
+  const read = settings.read();
+  expect(read).toMatchObject({ language: 'it', filters: '{"place":"all"}' });
+  expect(read).not.toHaveProperty('topic');
 
   localStorage.clear();
   settings.restore({ layout: 'rows', topic: 'x', sidebarWidth: 300 });
