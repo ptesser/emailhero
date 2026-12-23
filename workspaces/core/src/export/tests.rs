@@ -8,6 +8,7 @@ use super::*;
 use crate::{
     accounts,
     annotations::{add_note, notes, tag_message, tags},
+    compose::{Signature, set_signature, signature},
     messages::testing::mail,
     storage::Database,
 };
@@ -243,6 +244,27 @@ fn keeps_the_settings_here_unless_the_file_is_to_win() {
     let taken = import(&mut target, &file, MergeStrategy::Overwrite, dir.path()).unwrap();
     assert_eq!(taken.client_settings, Some(json!({ "language": "it" })));
     assert_eq!(model(&target), "bge-m3");
+}
+
+#[test]
+fn brings_the_signatures_and_keeps_the_ones_here() {
+    let (_dir, source) = annotated();
+    let signed = |html: &str| Signature {
+        html: html.into(),
+        on_replies: true,
+    };
+    set_signature(&source, 1, &signed("<b>Ada</b>")).unwrap();
+    set_signature(&source, 2, &signed("<i>Work</i>")).unwrap();
+    let (_out, file) = exported(&source, ALL);
+    let (dir, mut target) = mail();
+    set_signature(&target, 2, &signed("Here")).unwrap();
+
+    import(&mut target, &file, MergeStrategy::KeepNewest, dir.path()).unwrap();
+    assert_eq!(signature(&target, 1).unwrap(), signed("<b>Ada</b>"));
+    assert_eq!(signature(&target, 2).unwrap().html, "Here");
+
+    import(&mut target, &file, MergeStrategy::Overwrite, dir.path()).unwrap();
+    assert_eq!(signature(&target, 2).unwrap().html, "<i>Work</i>");
 }
 
 #[test]

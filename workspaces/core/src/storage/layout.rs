@@ -3,12 +3,15 @@ use std::path::{Path, PathBuf};
 pub const WORKSPACE_DB_FILE: &str = "workspace.db";
 pub const CACHE_DB_FILE: &str = "cache.db";
 pub const EMBEDDINGS_DB_FILE: &str = "embeddings.db";
+pub const OUTGOING_DIR: &str = "outgoing";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StorageLayout {
     pub workspace_db: PathBuf,
     pub cache_db: PathBuf,
     pub embeddings_db: PathBuf,
+    /// Copies of the files attached to drafts, until they are sent or thrown away.
+    pub outgoing: PathBuf,
 }
 
 impl StorageLayout {
@@ -18,6 +21,7 @@ impl StorageLayout {
             workspace_db: base.join(WORKSPACE_DB_FILE),
             cache_db: base.join(CACHE_DB_FILE),
             embeddings_db: base.join(EMBEDDINGS_DB_FILE),
+            outgoing: base.join(OUTGOING_DIR),
         }
     }
 }

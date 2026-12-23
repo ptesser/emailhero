@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use super::Section;
+pub(crate) use crate::compose::Signature;
 
 pub(crate) const MANIFEST: &str = "manifest.json";
 
@@ -74,6 +75,9 @@ pub(crate) struct AccountRecord {
     #[serde(flatten)]
     pub account: AccountKey,
     pub sync_since: Option<i64>,
+    /// Missing from the archives made before signatures.
+    #[serde(default)]
+    pub signature: Signature,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

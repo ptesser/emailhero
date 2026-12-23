@@ -141,6 +141,19 @@ went and offers Undo for 8 seconds, paused while the pointer rests on it, with a
 left, or the seconds when motion is reduced. A new deletion replaces the notice, and Undo takes
 back only the last one.
 
+## Writing Mail
+
+`workspaces/core/src/compose` keeps what writing needs in `workspace.db`:
+
+- A signature for each account, as HTML, which goes in new mail and, when the user says so, in replies
+  and forwards. It stays in the app, apart from the one set on Gmail.
+- Drafts, saved as the user writes, until they are sent or thrown away; each is the account and a
+  JSON document. A reply, a reply to all and a forward start from the message: its account, the
+  recipients without the account's own address, the subject with `Re:` or `Fwd:` once, and, for a
+  forward, the attachments that are not inline.
+- Files attached to a draft are copied into the `outgoing` folder of the app data, so the draft keeps
+  them when the original moves, and sending reads files from there only.
+
 ## Tags and Notes
 
 `workspaces/core/src/annotations.rs` writes them in `workspace.db`, on the stable key of the message, so
@@ -240,7 +253,7 @@ Two complementary mechanisms protect local user data (`workspaces/core/src/expor
      address) the messages that carry tags or notes, by stable key.
    - `settings.json` (optional): the `settings` table of `workspace.db` and, as an opaque value, the
      settings the window keeps in its own storage.
-   - `accounts.json` (optional): addresses and how far back to sync; never an access.
+   - `accounts.json` (optional): addresses, how far back to sync and the signatures; never an access.
    - `messages.jsonl` (optional, off by default): one downloaded message a line, as an archive; an
      import leaves it in the file.
    - **Never** includes OAuth tokens, secrets, or rebuildable embeddings.
@@ -266,4 +279,5 @@ the app opens again.
   `updated_at`), `skip` (keep the one here), `overwrite` (take the file's). A note is the same note
   when it was written at the same time on the same message.
 - Settings carry no date: those here stay unless the mode is `overwrite` or this computer has none.
+  A signature goes the same way, account by account.
 - Future `schema_version`s will be migrated on import, keyed by the manifest's version.

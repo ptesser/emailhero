@@ -8,7 +8,7 @@ use super::{
     archive::ArchiveWriter,
     records::{
         AccountKey, AccountMessages, AccountRecord, Annotations, AttachmentRecord, MailRecord,
-        MessageRecord, NoteRecord, RecipientRecord, Settings, TagRecord, TaggedRecord,
+        MessageRecord, NoteRecord, RecipientRecord, Settings, Signature, TagRecord, TaggedRecord,
     },
 };
 use crate::{accounts::now, storage::Database};
@@ -153,7 +153,10 @@ fn workspace_settings(connection: &Connection) -> rusqlite::Result<BTreeMap<Stri
 
 fn accounts(connection: &Connection) -> rusqlite::Result<Vec<AccountRecord>> {
     connection
-        .prepare("SELECT provider, fingerprint, email, sync_since FROM accounts ORDER BY id")?
+        .prepare(
+            "SELECT provider, fingerprint, email, sync_since, signature_html, signature_on_replies
+             FROM accounts ORDER BY id",
+        )?
         .query_map([], |row| {
             Ok(AccountRecord {
                 account: AccountKey {
@@ -162,6 +165,10 @@ fn accounts(connection: &Connection) -> rusqlite::Result<Vec<AccountRecord>> {
                     email: row.get(2)?,
                 },
                 sync_since: row.get(3)?,
+                signature: Signature {
+                    html: row.get(4)?,
+                    on_replies: row.get(5)?,
+                },
             })
         })?
         .collect()

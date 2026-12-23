@@ -13,7 +13,8 @@ use super::{
     ExportError, Section,
     archive::ArchiveReader,
     records::{
-        AccountKey, AccountRecord, Annotations, MessageRecord, NoteRecord, Settings, TagRecord,
+        AccountKey, AccountRecord, Annotations, MessageRecord, NoteRecord, Settings, Signature,
+        TagRecord,
     },
 };
 use crate::{accounts::now, storage::Database};
@@ -156,7 +157,8 @@ fn merge(
 ) -> Result<Merged, ExportError> {
     let mut merged = Merged::default();
     for record in &content.accounts {
-        account(transaction, &record.account, record.sync_since, &mut merged)?;
+        let id = account(transaction, &record.account, record.sync_since, &mut merged)?;
+        merge_signature(transaction, id, &record.signature, strategy)?;
     }
     for tag in &content.annotations.tags {
         merge_tag(transaction, tag, strategy, &mut merged.counts)?;
@@ -204,6 +206,29 @@ fn account(
         params![key.provider, key.fingerprint, key.email, now(), sync_since],
         |row| row.get(0),
     )
+}
+
+/// The signature here stays, unless there is none or the strategy overwrites.
+fn merge_signature(
+    transaction: &Transaction,
+    account_id: i64,
+    signature: &Signature,
+    strategy: MergeStrategy,
+) -> rusqlite::Result<()> {
+    if signature.html.is_empty() {
+        return Ok(());
+    }
+    transaction.execute(
+        "UPDATE accounts SET signature_html = ?2, signature_on_replies = ?3
+         WHERE id = ?1 AND (signature_html = '' OR ?4)",
+        params![
+            account_id,
+            signature.html,
+            signature.on_replies,
+            strategy == MergeStrategy::Overwrite
+        ],
+    )?;
+    Ok(())
 }
 
 fn takes_file(strategy: MergeStrategy, here_updated: i64, file_updated: i64) -> bool {
