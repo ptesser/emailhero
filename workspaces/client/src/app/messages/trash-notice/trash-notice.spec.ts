@@ -1,58 +1,84 @@
-import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideTaiga, TuiRoot } from '@taiga-ui/core';
-import { TrashNotice } from './trash-notice';
+import { shownFor, TrashedView, TrashNotice } from './trash-notice';
 
-@Component({
-  imports: [TrashNotice, TuiRoot],
-  template: `<tui-root>
-    <app-trash-notice [trashed]="trashed()" (undone)="undone()" (closed)="closed()" />
-  </tui-root>`,
-})
-class Host {
-  readonly trashed = signal<'message' | 'conversation' | null>(null);
-  readonly undone = vi.fn();
-  readonly closed = vi.fn();
-}
+afterEach(() => vi.useRealTimers());
 
-async function render() {
-  TestBed.configureTestingModule({ providers: [provideTaiga()] });
-  const fixture = TestBed.createComponent(Host);
-  await fixture.whenStable();
-  const show = async (trashed: 'message' | 'conversation' | null) => {
-    fixture.componentInstance.trashed.set(trashed);
-    await fixture.whenStable();
+async function render(reduced = false) {
+  vi.useFakeTimers();
+  vi.spyOn(window, 'matchMedia').mockReturnValue({
+    matches: reduced,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  } as unknown as MediaQueryList);
+  const fixture = TestBed.createComponent(TrashNotice);
+  fixture.componentRef.setInput('trashed', null);
+  const undone = vi.fn();
+  const closed = vi.fn();
+  fixture.componentInstance.undone.subscribe(undone);
+  fixture.componentInstance.closed.subscribe(closed);
+  const notice = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.notice');
+  const show = (trashed: TrashedView | null) => {
+    fixture.componentRef.setInput('trashed', trashed);
+    fixture.detectChanges();
   };
-  return { fixture, host: fixture.componentInstance, show };
+  const wait = (ms: number) => {
+    vi.advanceTimersByTime(ms);
+    fixture.detectChanges();
+  };
+  fixture.detectChanges();
+  return { notice, show, wait, undone, closed };
 }
-
-const notice = () => document.querySelector<HTMLElement>('[role=alert]');
 
 it('says nothing until mail goes to the trash', async () => {
-  await render();
+  const { notice } = await render();
   expect(notice()).toBeNull();
 });
 
-it('tells what went and takes it back', async () => {
-  const { host, show } = await render();
+it('tells how many messages went, and takes them back', async () => {
+  const { notice, show, undone } = await render();
 
-  await show('conversation');
-  expect(notice()?.textContent).toContain('Conversation moved to the trash.');
-  notice()!.querySelector<HTMLButtonElement>('button[tuiButton]')!.click();
+  show({ conversation: true, messages: 3 });
+  expect(notice()?.textContent).toContain('Conversation of 3 messages moved to the trash.');
+  notice()!.querySelector<HTMLElement>('.undo')!.click();
 
-  expect(host.undone).toHaveBeenCalled();
+  expect(undone).toHaveBeenCalledOnce();
 });
 
-it('tells about a single message', async () => {
-  const { show } = await render();
-  await show('message');
+it('closes once the time is over, and shows it running out', async () => {
+  const { notice, show, wait, closed } = await render();
+  show({ conversation: false, messages: 1 });
   expect(notice()?.textContent).toContain('Message moved to the trash.');
+
+  wait(shownFor / 2);
+  expect(notice()!.querySelector<HTMLElement>('.left')!.style.inlineSize).toBe('50%');
+  expect(closed).not.toHaveBeenCalled();
+  wait(shownFor / 2);
+
+  expect(closed).toHaveBeenCalledOnce();
 });
 
-it('tells when the notice closes on its own', async () => {
-  const { host, show } = await render();
-  await show('message');
+it('waits while the pointer rests on it, and starts again for a new deletion', async () => {
+  const { notice, show, wait, closed } = await render();
+  show({ conversation: false, messages: 1 });
+  wait(shownFor / 2);
 
-  notice()!.querySelector<HTMLButtonElement>('button[tuiIconButton]')!.click();
-  await vi.waitFor(() => expect(host.closed).toHaveBeenCalled());
+  notice()!.dispatchEvent(new Event('mouseenter'));
+  wait(shownFor);
+  expect(closed).not.toHaveBeenCalled();
+  notice()!.dispatchEvent(new Event('mouseleave'));
+  show({ conversation: true, messages: 2 });
+  wait(shownFor - 1000);
+  expect(closed).not.toHaveBeenCalled();
+  wait(1000);
+
+  expect(closed).toHaveBeenCalledOnce();
+});
+
+it('tells the seconds left instead of moving when motion is reduced', async () => {
+  const { notice, show, wait } = await render(true);
+  show({ conversation: false, messages: 1 });
+  wait(2000);
+
+  expect(notice()!.querySelector('.time')).toBeNull();
+  expect(notice()!.querySelector('.seconds')?.textContent).toBe('6 s');
 });

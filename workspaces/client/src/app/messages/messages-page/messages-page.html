@@ -78,6 +78,7 @@
           (opened)="open($event)"
           (moreAsked)="showMore()"
           (trashed)="trash($event)"
+          (readChanged)="markMany($event)"
         />
       } @else {
         <tui-loader />
@@ -134,4 +135,4 @@
     </section>
   </div>
 }
-<app-trash-notice [trashed]="trashedKind()" (undone)="untrash()" (closed)="lastTrash.set(null)" />
+<app-trash-notice [trashed]="trashedView()" (undone)="untrash()" (closed)="lastTrash.set(null)" />

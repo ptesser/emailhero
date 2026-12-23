@@ -26,12 +26,12 @@ import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
 import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
 import { CommandError } from '../../shared/command-error/command-error';
 import { FilterBar } from '../../shared/filter-bar/filter-bar';
-import { MessageList, TrashRequest } from '../message-list/message-list';
+import { MessageList, ReadRequest, TrashRequest } from '../message-list/message-list';
 import { MessageSearch } from '../message-search/message-search';
 import { MessageView } from '../message-view/message-view';
 import { ReconnectNote } from '../reconnect-note/reconnect-note';
 import { TagFilter } from '../tag-filter/tag-filter';
-import { TrashNotice } from '../trash-notice/trash-notice';
+import { TrashedView, TrashNotice } from '../trash-notice/trash-notice';
 
 const pageSize = 50;
 const typingPause = 250;
@@ -158,9 +158,10 @@ export class MessagesPage {
   protected readonly error = signal<string | null>(null);
   /** The last deletion, while it can be taken back. */
   protected readonly lastTrash = signal<{ trashed: Trashed; conversation: boolean } | null>(null);
-  protected readonly trashedKind = computed(() => {
+  /** A new deletion replaces the one before: Undo takes back only the last. */
+  protected readonly trashedView = computed<TrashedView | null>(() => {
     const last = this.lastTrash();
-    return last && (last.conversation ? 'conversation' : 'message');
+    return last && { conversation: last.conversation, messages: last.trashed.messages.length };
   });
 
   protected readonly listShown = computed(
@@ -201,6 +202,12 @@ export class MessagesPage {
 
   protected markRead(message: number, unread: boolean): Promise<void> {
     return this.run(() => this.desktop.markRead(message, unread));
+  }
+
+  protected markMany({ messages, unread }: ReadRequest): Promise<void> {
+    return this.run(async () => {
+      await Promise.all(messages.map((message) => this.desktop.markRead(message, unread)));
+    });
   }
 
   protected async trash({ id, conversation, messages }: TrashRequest): Promise<void> {

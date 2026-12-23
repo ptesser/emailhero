@@ -3,6 +3,7 @@ import { TuiButton } from '@taiga-ui/core';
 import { MessageSummary } from '../../core/desktop';
 import { Layout } from '../../core/view-settings';
 import { MessageRow } from '../message-row/message-row';
+import { RowActions } from '../row-actions/row-actions';
 import { threadCover } from './thread';
 
 /** A message to move to the trash, or its conversation, with the messages of the list that go. */
@@ -12,9 +13,15 @@ export interface TrashRequest {
   messages: readonly number[];
 }
 
+/** Messages of the list to mark read or unread. */
+export interface ReadRequest {
+  messages: readonly number[];
+  unread: boolean;
+}
+
 @Component({
   selector: 'app-message-list',
-  imports: [MessageRow, TuiButton],
+  imports: [MessageRow, RowActions, TuiButton],
   templateUrl: './message-list.html',
   styleUrl: './message-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +37,7 @@ export class MessageList {
   readonly opened = output<number>();
   readonly moreAsked = output();
   readonly trashed = output<TrashRequest>();
+  readonly readChanged = output<ReadRequest>();
 
   private readonly expanded = signal<ReadonlySet<number>>(new Set());
   protected readonly items = computed(() =>
@@ -57,6 +65,11 @@ export class MessageList {
       conversation: messages.length > 1,
       messages: messages.map((message) => message.id),
     });
+  }
+
+  /** A conversation becomes read as a whole, or unread as a whole. */
+  protected markThread(messages: readonly MessageSummary[], unread: boolean): void {
+    this.readChanged.emit({ messages: messages.map((message) => message.id), unread });
   }
 
   protected trashMessage(id: number): void {

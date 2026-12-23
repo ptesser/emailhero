@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border-radius: var(--tui-radius-m);
+  // the colour of the row under the pointer, opaque, so that it hides the time
+  background:
+    linear-gradient(var(--tui-background-neutral-1), var(--tui-background-neutral-1)),
+    var(--tui-background-base);
+}
+
+.trash {
+  color: var(--tui-text-negative);
+}

@@ -761,17 +761,27 @@
         <source> <ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messages </source>
       </segment>
     </unit>
-    <unit id="message-list.trash-conversation">
+    <unit id="row-actions.gmail">
+      <segment>
+        <source>Open in Gmail</source>
+      </segment>
+    </unit>
+    <unit id="row-actions.mark-read">
+      <segment>
+        <source>Mark as read</source>
+      </segment>
+    </unit>
+    <unit id="row-actions.mark-unread">
+      <segment>
+        <source>Mark as unread</source>
+      </segment>
+    </unit>
+    <unit id="row-actions.trash-conversation">
       <segment>
         <source>Delete the conversation</source>
       </segment>
     </unit>
-    <unit id="message-list.trash-message">
-      <segment>
-        <source>Delete the message</source>
-      </segment>
-    </unit>
-    <unit id="message-list.trash-reply">
+    <unit id="row-actions.trash-message">
       <segment>
         <source>Delete the message</source>
       </segment>
@@ -1011,14 +1021,24 @@
         <source>Topics</source>
       </segment>
     </unit>
+    <unit id="trash-notice.close">
+      <segment>
+        <source> Close </source>
+      </segment>
+    </unit>
     <unit id="trash-notice.conversation">
       <segment>
-        <source>Conversation moved to the trash.</source>
+        <source>{VAR_PLURAL, plural, =1 {Conversation moved to the trash.} other {Conversation of <ph id="0" equiv="INTERPOLATION"/> messages moved to the trash.}}</source>
       </segment>
     </unit>
     <unit id="trash-notice.message">
       <segment>
         <source>Message moved to the trash.</source>
+      </segment>
+    </unit>
+    <unit id="trash-notice.seconds">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ seconds() }}"/> s</source>
       </segment>
     </unit>
     <unit id="trash-notice.undo">

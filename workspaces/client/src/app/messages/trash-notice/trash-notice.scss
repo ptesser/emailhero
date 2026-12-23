@@ -1,0 +1,51 @@
+// above the list, in the middle of the window, as messages leave from under it
+.notice {
+  position: fixed;
+  inset-block-end: 1.5rem;
+  inset-inline-start: 50%;
+  z-index: 1;
+  inline-size: min(32rem, calc(100vw - 3rem));
+  overflow: hidden;
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  transform: translateX(-50%);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+
+tui-icon {
+  flex: none;
+  font-size: 1.125rem;
+}
+
+.text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.seconds {
+  color: var(--tui-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.undo {
+  color: var(--tui-text-action);
+  font-weight: 700;
+}
+
+.time {
+  block-size: 3px;
+  background: var(--tui-background-neutral-1);
+}
+
+.left {
+  block-size: 100%;
+  background: var(--tui-text-action);
+  transition: inline-size 0.2s linear;
+}

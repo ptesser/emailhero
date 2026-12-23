@@ -1,0 +1,42 @@
+<button
+  tuiIconButton
+  type="button"
+  size="s"
+  appearance="flat"
+  [iconStart]="unread() ? '@tui.mail-open' : '@tui.mail'"
+  class="read"
+  (click)="readChanged.emit(!unread())"
+>
+  @if (unread()) {
+    <ng-container i18n="@@row-actions.mark-read">Mark as read</ng-container>
+  } @else {
+    <ng-container i18n="@@row-actions.mark-unread">Mark as unread</ng-container>
+  }
+</button>
+<a
+  tuiIconButton
+  size="s"
+  appearance="flat"
+  iconStart="@tui.external-link"
+  target="_blank"
+  rel="noreferrer"
+  class="gmail"
+  [href]="url()"
+  i18n="@@row-actions.gmail"
+  >Open in Gmail</a
+>
+<button
+  tuiIconButton
+  type="button"
+  size="s"
+  appearance="flat"
+  iconStart="@tui.trash-2"
+  class="trash"
+  (click)="trashed.emit()"
+>
+  @if (conversation()) {
+    <ng-container i18n="@@row-actions.trash-conversation">Delete the conversation</ng-container>
+  } @else {
+    <ng-container i18n="@@row-actions.trash-message">Delete the message</ng-container>
+  }
+</button>

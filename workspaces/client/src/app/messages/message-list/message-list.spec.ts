@@ -17,6 +17,7 @@ const message: MessageSummary = {
   labels: [],
   starred: false,
   important: false,
+  url: 'https://mail.google.com/',
 };
 
 async function render(threads: MessageSummary[][], total = threads.length) {
@@ -101,7 +102,7 @@ it('moves a conversation, or one of its messages, to the trash', async () => {
   const { fixture, list } = await render([[message, reply], [{ ...message, id: 3 }]]);
   const trashed = vi.fn();
   fixture.componentInstance.trashed.subscribe(trashed);
-  const [conversation, single] = list.querySelectorAll<HTMLElement>('.thread .trash button');
+  const [conversation, single] = list.querySelectorAll<HTMLElement>('.thread .actions .trash');
   expect(conversation.textContent).toContain('Delete the conversation');
   expect(single.textContent).toContain('Delete the message');
 
@@ -109,11 +110,28 @@ it('moves a conversation, or one of its messages, to the trash', async () => {
   single.click();
   list.querySelector<HTMLElement>('.replies')!.click();
   await fixture.whenStable();
-  list.querySelectorAll<HTMLElement>('.nested .trash button')[1].click();
+  list.querySelectorAll<HTMLElement>('.nested .actions .trash')[1].click();
 
   expect(trashed.mock.calls.map(([request]) => request)).toEqual([
     { id: 1, conversation: true, messages: [1, 2] },
     { id: 3, conversation: false, messages: [3] },
     { id: 2, conversation: false, messages: [2] },
+  ]);
+});
+
+it('marks a whole conversation, or one of its messages, read or unread', async () => {
+  const reply = { ...message, id: 2, unread: true };
+  const { fixture, list } = await render([[message, reply]]);
+  const readChanged = vi.fn();
+  fixture.componentInstance.readChanged.subscribe(readChanged);
+
+  list.querySelector<HTMLElement>('.thread .actions .read')!.click();
+  list.querySelector<HTMLElement>('.replies')!.click();
+  await fixture.whenStable();
+  list.querySelectorAll<HTMLElement>('.nested .actions .read')[0].click();
+
+  expect(readChanged.mock.calls.map(([request]) => request)).toEqual([
+    { messages: [1, 2], unread: false },
+    { messages: [1], unread: true },
   ]);
 });

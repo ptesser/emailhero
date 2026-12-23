@@ -17,6 +17,7 @@ const message: MessageSummary = {
   labels: [],
   starred: false,
   important: false,
+  url: 'https://mail.google.com/',
 };
 
 function render(mail: MessageSummary): HTMLElement {

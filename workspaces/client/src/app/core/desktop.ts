@@ -75,6 +75,8 @@ export interface MessageSummary {
   labels: GmailLabel[];
   starred: boolean;
   important: boolean;
+  /** The message in Gmail. */
+  url: string;
 }
 
 /** A label the user made in Gmail, with the colours chosen there as `#rrggbb`. */
@@ -141,7 +143,6 @@ export interface MessageDetail extends MessageSummary {
   recipients: Recipient[];
   attachments: Attachment[];
   notes: Note[];
-  url: string;
   /** False when the account was connected to read only. */
   canChangeMail: boolean;
   /** Read or unread was changed here and Gmail does not have it yet. */

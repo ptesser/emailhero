@@ -912,19 +912,31 @@
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messaggi</target>
       </segment>
     </unit>
-    <unit id="message-list.trash-conversation">
+    <unit id="row-actions.gmail">
+      <segment state="translated">
+        <source>Open in Gmail</source>
+        <target>Apri in Gmail</target>
+      </segment>
+    </unit>
+    <unit id="row-actions.mark-read">
+      <segment state="translated">
+        <source>Mark as read</source>
+        <target>Segna come letto</target>
+      </segment>
+    </unit>
+    <unit id="row-actions.mark-unread">
+      <segment state="translated">
+        <source>Mark as unread</source>
+        <target>Segna come non letto</target>
+      </segment>
+    </unit>
+    <unit id="row-actions.trash-conversation">
       <segment state="translated">
         <source>Delete the conversation</source>
         <target>Elimina la conversazione</target>
       </segment>
     </unit>
-    <unit id="message-list.trash-message">
-      <segment state="translated">
-        <source>Delete the message</source>
-        <target>Elimina il messaggio</target>
-      </segment>
-    </unit>
-    <unit id="message-list.trash-reply">
+    <unit id="row-actions.trash-message">
       <segment state="translated">
         <source>Delete the message</source>
         <target>Elimina il messaggio</target>
@@ -1212,16 +1224,28 @@
         <target>Temi</target>
       </segment>
     </unit>
+    <unit id="trash-notice.close">
+      <segment state="translated">
+        <source> Close </source>
+        <target> Chiudi </target>
+      </segment>
+    </unit>
     <unit id="trash-notice.conversation">
       <segment state="translated">
-        <source>Conversation moved to the trash.</source>
-        <target>Conversazione spostata nel cestino.</target>
+        <source>{VAR_PLURAL, plural, =1 {Conversation moved to the trash.} other {Conversation of <ph id="0" equiv="INTERPOLATION"/> messages moved to the trash.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Conversazione spostata nel cestino.} other {Conversazione di <ph id="0" equiv="INTERPOLATION"/> messaggi spostata nel cestino.}}</target>
       </segment>
     </unit>
     <unit id="trash-notice.message">
       <segment state="translated">
         <source>Message moved to the trash.</source>
         <target>Messaggio spostato nel cestino.</target>
+      </segment>
+    </unit>
+    <unit id="trash-notice.seconds">
+      <segment state="translated">
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ seconds() }}"/> s</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ seconds() }}"/> s</target>
       </segment>
     </unit>
     <unit id="trash-notice.undo">

@@ -40,6 +40,7 @@ const summary = (id: number): MessageSummary => ({
   labels: [],
   starred: false,
   important: false,
+  url: 'https://mail.google.com/',
 });
 const detail = (id: number): MessageDetail => ({
   ...summary(id),
@@ -48,7 +49,6 @@ const detail = (id: number): MessageDetail => ({
   recipients: [],
   attachments: [],
   notes: [],
-  url: 'https://mail.google.com/',
   canChangeMail: true,
   changePending: false,
 });
@@ -297,7 +297,7 @@ it('moves the open message to the trash, closes it and takes it back', async () 
   expect(page.querySelector('app-message-view')).toBeNull();
   expect(findMessages.mock.calls.length).toBeGreaterThan(searches);
   const notice = fixture.debugElement.query(By.directive(TrashNotice));
-  expect(notice.componentInstance.trashed()).toBe('message');
+  expect(notice.componentInstance.trashed()).toEqual({ conversation: false, messages: 1 });
 
   notice.componentInstance.undone.emit();
   await fixture.whenStable();
@@ -310,9 +310,28 @@ it('moves a whole conversation from the list to the trash', async () => {
   const { fixture, click } = await render({ trash });
   await click('.views app-choice-group:last-of-type button:last-of-type');
 
-  await click('.thread .trash button');
+  await click('.thread .actions .trash');
 
   expect(trash).toHaveBeenCalledExactlyOnceWith(1, true);
   const notice = fixture.debugElement.query(By.directive(TrashNotice));
-  expect(notice.componentInstance.trashed()).toBe('conversation');
+  expect(notice.componentInstance.trashed()).toEqual({ conversation: true, messages: 2 });
+});
+
+it('marks a whole conversation read from the list', async () => {
+  const markRead = vi.fn(async () => undefined);
+  const { click } = await render({
+    markRead,
+    findThreads: async () => ({
+      total: 1,
+      threads: [[{ ...summary(1), unread: true }, summary(2)]],
+    }),
+  });
+  await click('.views app-choice-group:last-of-type button:last-of-type');
+
+  await click('.thread .actions .read');
+
+  expect(markRead.mock.calls).toEqual([
+    [1, false],
+    [2, false],
+  ]);
 });

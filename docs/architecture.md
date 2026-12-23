@@ -134,9 +134,12 @@ days; deleting for good would need the full Gmail scope. The app hides it at onc
 hidden until Gmail's history drops it from `cache.db`. Undoing forgets a change Gmail has not had yet,
 or sends `messages.untrash`; the history then brings the message back. Tags and notes stay in
 `workspace.db`, ready for the message if it comes back from the trash. In the list, each row shows
-a trash button under the pointer: a conversation's goes with all its messages, a reply's with that
-reply only; the open message has its own. Nothing asks first: a notice offers Undo for 8 seconds,
-longer while the pointer rests on it.
+its quick actions over the time, under the pointer or with the focus: mark read or unread, open in
+Gmail, delete. A conversation's act on all its messages, a reply's on that reply only; the open
+message has its own Delete. Nothing asks first: a dark notice at the bottom tells how many messages
+went and offers Undo for 8 seconds, paused while the pointer rests on it, with a bar for the time
+left, or the seconds when motion is reduced. A new deletion replaces the notice, and Undo takes
+back only the last one.
 
 ## Tags and Notes
 
