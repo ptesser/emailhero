@@ -3,11 +3,13 @@
 
 mod drafts;
 mod files;
+mod send;
 mod signature;
 mod start;
 
 pub use drafts::{Draft, delete_draft, draft, drafts, save_draft};
 pub use files::{attach, detach};
+pub use send::{MAX_BYTES, SendError, send};
 pub use signature::{Signature, set_signature, signature};
 pub use start::{Started, start};
 
@@ -78,5 +80,7 @@ pub struct ForwardedFile {
     pub size_bytes: Option<u64>,
 }
 
+#[cfg(test)]
+mod send_tests;
 #[cfg(test)]
 mod tests;

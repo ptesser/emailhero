@@ -2,11 +2,14 @@
 
 mod api;
 mod message;
+mod outbox;
 mod read_state;
 mod store;
 mod sync;
 mod trash;
 
+pub use api::Pace;
+pub use outbox::{Original, Outbox, original};
 pub use read_state::{mark, mark_conversation_read};
 pub use store::{Attachment, SyncStatus, attachments, message_url, status};
 pub use sync::{Extension, extend, sync_account};

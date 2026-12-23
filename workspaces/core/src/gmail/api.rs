@@ -113,6 +113,31 @@ struct HistoryPage {
     history_id: String,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SendAs {
+    send_as_email: String,
+    #[serde(default)]
+    display_name: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SendAsList {
+    #[serde(default)]
+    send_as: Vec<SendAs>,
+}
+
+#[derive(Deserialize)]
+struct AttachmentBody {
+    data: String,
+}
+
+struct Payload {
+    content_type: String,
+    bytes: Vec<u8>,
+}
+
 pub struct GmailClient<'a> {
     http: Client,
     endpoints: &'a GoogleEndpoints,
@@ -227,6 +252,48 @@ impl<'a> GmailClient<'a> {
         Ok(())
     }
 
+    /// The name Gmail shows beside an address of the account, empty when none is set.
+    pub fn display_name(&mut self, address: &str) -> Result<String, SyncError> {
+        let list: SendAsList = self.get("settings/sendAs", &[], 1)?;
+        Ok(list
+            .send_as
+            .into_iter()
+            .find(|send_as| send_as.send_as_email.eq_ignore_ascii_case(address))
+            .map(|send_as| send_as.display_name)
+            .unwrap_or_default())
+    }
+
+    /// The content of an attachment, encoded as Gmail gives it.
+    pub fn attachment(&mut self, message: &str, attachment: &str) -> Result<String, SyncError> {
+        let path = format!("messages/{message}/attachments/{attachment}");
+        Ok(self.get::<AttachmentBody>(&path, &[], 5)?.data)
+    }
+
+    /// Sends a whole message, in the conversation of `thread` when given. Never tried twice when
+    /// Gmail may already have sent it.
+    pub fn send(&mut self, raw: &[u8], thread: Option<&str>) -> Result<(), SyncError> {
+        let boundary = boundary(raw);
+        let metadata = json!({ "threadId": thread });
+        let mut bytes = format!(
+            "--{boundary}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n{metadata}\r\n\
+             --{boundary}\r\ncontent-type: message/rfc822\r\n\r\n"
+        )
+        .into_bytes();
+        bytes.extend_from_slice(raw);
+        bytes.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        let payload = Payload {
+            content_type: format!("multipart/related; boundary={boundary}"),
+            bytes,
+        };
+        let url = format!(
+            "{}/upload/gmail/v1/users/me/messages/send",
+            self.endpoints.gmail
+        );
+        let query = [("uploadType", "multipart")];
+        self.request(Method::POST, &url, &query, Some(&payload), 100, false)?;
+        Ok(())
+    }
+
     fn get<T: DeserializeOwned>(
         &mut self,
         path: &str,
@@ -237,7 +304,6 @@ impl<'a> GmailClient<'a> {
         serde_json::from_str(&body).map_err(|error| google::network(error).into())
     }
 
-    /// The body of the answer.
     fn call(
         &mut self,
         method: Method,
@@ -245,6 +311,25 @@ impl<'a> GmailClient<'a> {
         query: &[(&str, &str)],
         body: Option<&Value>,
         units: u32,
+    ) -> Result<String, SyncError> {
+        let body = body.map(|value| Payload {
+            content_type: "application/json".into(),
+            bytes: value.to_string().into_bytes(),
+        });
+        let url = format!("{}/gmail/v1/users/me/{path}", self.endpoints.gmail);
+        self.request(method, &url, query, body.as_ref(), units, true)
+    }
+
+    /// The body of the answer. Without `retry_unsure`, an answer that leaves unknown whether Gmail
+    /// did it, such as a server error, is not tried again.
+    fn request(
+        &mut self,
+        method: Method,
+        url: &str,
+        query: &[(&str, &str)],
+        body: Option<&Payload>,
+        units: u32,
+        retry_unsure: bool,
     ) -> Result<String, SyncError> {
         let query: Vec<_> = query
             .iter()
@@ -258,16 +343,13 @@ impl<'a> GmailClient<'a> {
             self.next_call = Instant::now() + self.pace.per_unit * units;
             let mut request = self
                 .http
-                .request(
-                    method.clone(),
-                    format!("{}/gmail/v1/users/me/{path}", self.endpoints.gmail),
-                )
+                .request(method.clone(), url)
                 .query(&query)
                 .bearer_auth(token);
             if let Some(body) = body {
                 request = request
-                    .header("content-type", "application/json")
-                    .body(body.to_string());
+                    .header("content-type", body.content_type.as_str())
+                    .body(body.bytes.clone());
             }
             let answer = request
                 .send()
@@ -275,6 +357,12 @@ impl<'a> GmailClient<'a> {
             attempt += 1;
             let error = match answer {
                 Ok((status, body)) if status.is_success() => return Ok(body),
+                Ok((status, _)) if status.is_server_error() && !retry_unsure => {
+                    return Err(AuthError::Network(format!("Gmail answered {status}")).into());
+                }
+                Err(error) if !retry_unsure && !error.is_connect() => {
+                    return Err(google::network(error).into());
+                }
                 Ok((StatusCode::NOT_FOUND, _)) => return Err(SyncError::NotFound),
                 Ok((StatusCode::UNAUTHORIZED, _)) if !renewed => {
                     renewed = true;
@@ -328,6 +416,17 @@ impl<'a> GmailClient<'a> {
             thread::sleep(left.min(CANCEL_POLL));
         }
     }
+}
+
+/// A boundary the message does not hold.
+fn boundary(raw: &[u8]) -> String {
+    (0_u32..)
+        .map(|n| format!("email-enhancer-{n}-{}", raw.len()))
+        .find(|candidate| {
+            !raw.windows(candidate.len())
+                .any(|window| window == candidate.as_bytes())
+        })
+        .unwrap_or_default()
 }
 
 /// The access was given for less than what was asked, such as reading only.

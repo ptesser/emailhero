@@ -38,7 +38,8 @@ content, metadata, attachments, or tokens leave the machine without explicit use
   the mail and to change its labels, such as `UNREAD`; Google describes it as able to send too, and
   the app says so where it asks. It cannot delete for good. Google has no incremental authorization
   for desktop apps, so an account connected when the app asked for `gmail.readonly` keeps reading
-  and is asked to connect again (`accounts.can_change_mail`). Archive, drafts and send stay out.
+  and is asked to connect again (`accounts.can_change_mail`). It sends the mail written in the app
+  (see Writing Mail); archive and Gmail's own drafts stay out.
 - **Gmail labels in the app**: each message carries the labels the user made, with the colours chosen
   in Gmail, and whether it is starred or important. System labels and categories (Promotions,
   Social…) are not shown. The labels of all accounts are listed together by name, with their
@@ -153,6 +154,16 @@ back only the last one.
   forward, the attachments that are not inline.
 - Files attached to a draft are copied into the `outgoing` folder of the app data, so the draft keeps
   them when the original moves, and sending reads files from there only.
+
+Sending builds the message in MIME with `lettre` (HTML with a plain text beside it, made by
+`html2text`) and uploads it to `messages.send`, in the conversation of the message it answers or
+forwards, with `In-Reply-To` and `References`. The body comes from the window as the reader will
+see it: what the user wrote, the signature and the quoted message. The sender's name is the one set
+on Gmail (`settings.sendAs`). The attachments of a forwarded message are downloaded again by name and
+size, as Gmail gives them a new id each time. Gmail's limit of 25 MB is checked before anything is
+called. A server error is never tried again, since Gmail may already have sent the message; the
+draft stays until the send succeeds. The wait to undo a send is the window's: nothing reaches Gmail
+before it ends.
 
 ## Tags and Notes
 

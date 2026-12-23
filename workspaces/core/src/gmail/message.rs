@@ -49,6 +49,17 @@ struct Header {
 struct Body {
     size: i64,
     data: Option<String>,
+    attachment_id: Option<String>,
+}
+
+/// A file a message carries, as Gmail lists it.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ApiFile {
+    pub file_name: String,
+    pub size_bytes: i64,
+    /// To download it, when its content is not given here.
+    pub attachment_id: Option<String>,
+    pub data: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -121,6 +132,19 @@ impl From<ApiMessage> for Message {
     }
 }
 
+impl ApiMessage {
+    pub fn files(&self) -> Vec<ApiFile> {
+        let mut files = Vec::new();
+        self.payload.collect_files(&mut files);
+        files
+    }
+}
+
+/// Gmail's base64, padded or not.
+pub fn decode(data: &str) -> Option<Vec<u8>> {
+    BASE64.decode(data).ok()
+}
+
 impl Message {
     fn read_part(&mut self, part: &Part) {
         if !part.filename.is_empty() {
@@ -150,6 +174,20 @@ impl Message {
 }
 
 impl Part {
+    fn collect_files(&self, files: &mut Vec<ApiFile>) {
+        if !self.filename.is_empty() {
+            files.push(ApiFile {
+                file_name: self.filename.clone(),
+                size_bytes: self.body.size,
+                attachment_id: self.body.attachment_id.clone(),
+                data: self.body.data.clone(),
+            });
+        }
+        for inner in &self.parts {
+            inner.collect_files(files);
+        }
+    }
+
     fn header(&self, name: &str) -> Option<&str> {
         self.headers
             .iter()
@@ -162,7 +200,7 @@ impl Part {
             .body
             .data
             .as_ref()
-            .and_then(|data| BASE64.decode(data).ok())
+            .and_then(|data| decode(data))
             .unwrap_or_default();
         // Gmail often converts the text but leaves the original charset in the header
         String::from_utf8(bytes).unwrap_or_else(|error| {
