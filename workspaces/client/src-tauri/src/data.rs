@@ -23,6 +23,13 @@ impl Data {
         self.database.as_ref().map_err(Clone::clone)
     }
 
+    /// A connection of its own, so long work does not hold the one the window uses.
+    pub fn connect(&self) -> Result<Database, CommandError> {
+        self.database()
+            .map_err(|error| CommandError::new("storage", error))?;
+        Database::connect(&self.layout).map_err(|error| CommandError::new("storage", error))
+    }
+
     pub fn with<T>(
         &self,
         work: impl FnOnce(&mut Database) -> Result<T, CommandError>,

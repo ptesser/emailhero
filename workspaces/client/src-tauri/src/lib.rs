@@ -1,6 +1,7 @@
 mod accounts;
 mod annotations;
 mod app_info;
+mod compose;
 mod dashboard;
 mod data;
 mod error;
@@ -42,6 +43,15 @@ pub fn run() {
             accounts::cancel_sign_in,
             accounts::remove_account,
             accounts::open_google_console,
+            compose::signature,
+            compose::set_signature,
+            compose::start_draft,
+            compose::save_draft,
+            compose::list_drafts,
+            compose::delete_draft,
+            compose::attach_files,
+            compose::detach_file,
+            compose::send_draft,
             messages::find_messages,
             messages::find_threads,
             messages::read_message,

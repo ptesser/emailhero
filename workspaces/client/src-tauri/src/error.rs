@@ -1,6 +1,12 @@
 use email_enhancer_core::{
-    accounts::AccountError, annotations::AnnotationError, auth::AuthError, export::ExportError,
-    gmail::SyncError, rusqlite, semantic::SemanticError,
+    accounts::AccountError,
+    annotations::AnnotationError,
+    auth::AuthError,
+    compose::{ComposeError, SendError},
+    export::ExportError,
+    gmail::SyncError,
+    rusqlite,
+    semantic::SemanticError,
 };
 use serde::Serialize;
 
@@ -99,6 +105,33 @@ impl From<ExportError> for CommandError {
             ExportError::Damaged(_) | ExportError::Json(_) => "damaged-export",
             ExportError::Io(_) | ExportError::Zip(_) => "file",
             ExportError::Database(_) => "storage",
+        };
+        Self::new(code, error)
+    }
+}
+
+impl From<ComposeError> for CommandError {
+    fn from(error: ComposeError) -> Self {
+        let code = match error {
+            ComposeError::UnknownAccount | ComposeError::Json(_) => "unknown",
+            ComposeError::UnknownDraft => "gone",
+            ComposeError::File(_) => "file",
+            ComposeError::Database(_) => "storage",
+        };
+        Self::new(code, error)
+    }
+}
+
+impl From<SendError> for CommandError {
+    fn from(error: SendError) -> Self {
+        let code = match error {
+            SendError::Compose(error) => return error.into(),
+            SendError::Gmail(error) => return error.into(),
+            SendError::NoRecipient => "no-recipient",
+            SendError::InvalidAddress(_) => "invalid-address",
+            SendError::TooLarge => "too-large",
+            SendError::MissingFile(_) => "missing-file",
+            SendError::Mime(_) => "unknown",
         };
         Self::new(code, error)
     }

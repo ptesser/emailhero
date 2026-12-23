@@ -1,8 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use email_enhancer_core::{
-    export::{self, ExportChoice, ExportEstimate, ImportOutcome, ImportPreview, MergeStrategy},
-    storage::Database,
+use email_enhancer_core::export::{
+    self, ExportChoice, ExportEstimate, ImportOutcome, ImportPreview, MergeStrategy,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
@@ -14,8 +13,8 @@ use crate::{data::Data, error::CommandError};
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FileDialog {
-    title: String,
-    file_name: Option<String>,
+    pub title: String,
+    pub file_name: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -28,7 +27,7 @@ pub struct ImportFile {
 
 #[tauri::command(async)]
 pub fn export_estimate(data: State<'_, Data>) -> Result<ExportEstimate, CommandError> {
-    Ok(export::estimate(&own_connection(&data)?)?)
+    Ok(export::estimate(&data.connect()?)?)
 }
 
 /// None when the user closes the dialog without a file.
@@ -53,13 +52,7 @@ pub fn export_data(
     };
     let target = local(target.into_path())?;
     let version = app.package_info().version.to_string();
-    export::export(
-        &own_connection(&data)?,
-        &target,
-        choice,
-        client_settings,
-        &version,
-    )?;
+    export::export(&data.connect()?, &target, choice, client_settings, &version)?;
     Ok(Some(target.display().to_string()))
 }
 
@@ -79,7 +72,7 @@ pub fn choose_import(
         return Ok(None);
     };
     let path = local(file.into_path())?;
-    let preview = export::preview(&mut own_connection(&data)?, &path)?;
+    let preview = export::preview(&mut data.connect()?, &path)?;
     Ok(Some(ImportFile {
         name: file_name(&path),
         path: path.display().to_string(),
@@ -94,7 +87,7 @@ pub fn import_data(
     strategy: MergeStrategy,
 ) -> Result<ImportOutcome, CommandError> {
     Ok(export::import(
-        &mut own_connection(&data)?,
+        &mut data.connect()?,
         Path::new(&path),
         strategy,
         &backups(&data)?,
@@ -110,14 +103,7 @@ fn backups(data: &Data) -> Result<PathBuf, CommandError> {
         .ok_or_else(|| CommandError::new("storage", "the data folder is unknown"))
 }
 
-/// A connection of its own, so a long export does not hold the one the window uses.
-fn own_connection(data: &Data) -> Result<Database, CommandError> {
-    data.database()
-        .map_err(|error| CommandError::new("storage", error))?;
-    Database::connect(&data.layout).map_err(|error| CommandError::new("storage", error))
-}
-
-fn local<E: ToString>(path: Result<PathBuf, E>) -> Result<PathBuf, CommandError> {
+pub(crate) fn local<E: ToString>(path: Result<PathBuf, E>) -> Result<PathBuf, CommandError> {
     path.map_err(|error| CommandError::new("file", error))
 }
 
@@ -137,7 +123,7 @@ mod tests {
         let data = Data::open(dir.path());
 
         assert_eq!(backups(&data).unwrap(), dir.path().join("backups"));
-        assert!(export::estimate(&own_connection(&data).unwrap()).is_ok());
+        assert!(export::estimate(&data.connect().unwrap()).is_ok());
     }
 
     #[test]
