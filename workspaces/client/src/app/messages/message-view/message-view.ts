@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TuiButton, TuiIcon, TuiLink } from '@taiga-ui/core';
-import { MessageDetail, Recipient, Tag } from '../../core/desktop';
+import { DraftKind, MessageDetail, Recipient, Tag } from '../../core/desktop';
 import { GmailLabelView } from '../../shared/gmail-label/gmail-label';
 import { FileSizePipe } from '../file-size/file-size';
 import { MessageBody } from '../message-body/message-body';
@@ -41,6 +41,7 @@ export class MessageView {
   readonly readChanged = output<boolean>();
   /** To Gmail's trash. */
   readonly trashed = output();
+  readonly composeAsked = output<Exclude<DraftKind, 'new'>>();
 
   protected readonly to = computed(() => this.recipients('to'));
   protected readonly cc = computed(() => this.recipients('cc'));

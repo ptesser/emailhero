@@ -1,0 +1,159 @@
+<section class="composer" [attr.aria-label]="title()">
+  <header>
+    <h3>{{ title() }}</h3>
+    @if (savedAt(); as at) {
+      <span class="state" i18n="@@compose.saved">Draft saved at {{ at | date: 'shortTime' }}</span>
+    }
+    <button
+      tuiIconButton
+      type="button"
+      size="s"
+      appearance="flat"
+      iconStart="@tui.x"
+      class="close"
+      (click)="close()"
+      i18n="@@compose.close"
+    >
+      Close, keeping the draft
+    </button>
+  </header>
+  @if (error(); as code) {
+    <app-command-error [code]="code" />
+  }
+  @if (content(); as mail) {
+    <form (submit)="$event.preventDefault(); send()">
+      @if (accounts().length > 1) {
+        <app-choice-select
+          [label]="fromLabel"
+          [choices]="accountChoices()"
+          [selected]="accountId()"
+          (chosen)="changeAccount($event)"
+        />
+      } @else {
+        <p class="from">{{ fromLabel }}: {{ from() }}</p>
+      }
+      <app-recipient-fields [recipients]="recipients()" (changed)="update($event)" />
+      <tui-textfield tuiTextfieldSize="m">
+        <label tuiLabel i18n="@@compose.subject">Subject</label>
+        <input
+          tuiInput
+          name="subject"
+          autocomplete="off"
+          [ngModel]="mail.subject"
+          (ngModelChange)="update({ subject: $event })"
+        />
+      </tui-textfield>
+      <app-rich-editor
+        [label]="editorLabel"
+        [html]="mail.html"
+        (htmlChange)="update({ html: $event })"
+      />
+      @if (signature()) {
+        @if (mail.signature) {
+          <div class="signature">
+            <app-message-body [html]="signature()" text="" />
+            <button
+              tuiButton
+              type="button"
+              size="xs"
+              appearance="flat"
+              (click)="update({ signature: false })"
+              i18n="@@compose.drop-signature"
+            >
+              Remove the signature
+            </button>
+          </div>
+        } @else {
+          <button
+            tuiButton
+            type="button"
+            size="xs"
+            appearance="flat"
+            class="add-signature"
+            (click)="update({ signature: true })"
+            i18n="@@compose.add-signature"
+          >
+            Add the signature
+          </button>
+        }
+      }
+      @if (quote()) {
+        <details class="quote">
+          <summary i18n="@@compose.quote">Quoted message</summary>
+          <app-message-body [html]="quote()" text="" />
+        </details>
+      }
+      <app-outgoing-files
+        [files]="mail.files"
+        [forwarded]="mail.forwarded"
+        (removed)="detach($event)"
+        (forwardRemoved)="dropForwarded($event)"
+      />
+      <div class="actions">
+        <button
+          tuiButton
+          type="submit"
+          size="m"
+          iconStart="@tui.send"
+          class="send"
+          [disabled]="tooLarge()"
+          i18n="@@compose.send"
+        >
+          Send
+        </button>
+        <button
+          tuiButton
+          type="button"
+          size="m"
+          appearance="secondary"
+          iconStart="@tui.paperclip"
+          class="attach"
+          (click)="attach()"
+          i18n="@@compose.attach"
+        >
+          Attach files
+        </button>
+        <span class="spacer"></span>
+        @if (discarding()) {
+          <span class="question" i18n="@@compose.discard-question">Delete this draft?</span>
+          <button
+            tuiButton
+            type="button"
+            size="s"
+            appearance="secondary-destructive"
+            class="discard-yes"
+            (click)="discard()"
+            i18n="@@compose.discard-yes"
+          >
+            Delete
+          </button>
+          <button
+            tuiButton
+            type="button"
+            size="s"
+            appearance="flat"
+            (click)="discarding.set(false)"
+            i18n="@@action.cancel"
+          >
+            Cancel
+          </button>
+        } @else {
+          <button
+            tuiButton
+            type="button"
+            size="s"
+            appearance="flat"
+            iconStart="@tui.trash-2"
+            class="discard"
+            (click)="discarding.set(true)"
+            i18n="@@compose.discard"
+          >
+            Delete the draft
+          </button>
+        }
+      </div>
+    </form>
+  } @else {
+    <tui-loader />
+  }
+</section>

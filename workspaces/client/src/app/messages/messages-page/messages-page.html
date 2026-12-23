@@ -25,7 +25,21 @@
   }
   <div class="panes">
     <section class="results" [class.wide]="view.layout() !== 'panes'" [hidden]="!listShown()">
-      <app-message-search [(query)]="query" />
+      <div class="search">
+        <button
+          tuiButton
+          type="button"
+          size="m"
+          iconStart="@tui.pen-line"
+          class="write"
+          [disabled]="!senders().length"
+          (click)="compose('new')"
+          i18n="@@messages.write"
+        >
+          Write
+        </button>
+        <app-message-search [(query)]="query" />
+      </div>
       @if (tags().length) {
         <app-tag-filter [tags]="tags()" [(query)]="query" />
       }
@@ -88,7 +102,8 @@
       class="reading"
       aria-label="Open message"
       i18n-aria-label="@@messages.reading"
-      [hidden]="!messageShown()"
+      [class.composing]="composing() !== null"
+      [hidden]="!messageShown() && composing() === null"
     >
       @if (view.layout() !== 'panes') {
         <button
@@ -107,7 +122,15 @@
       @if (error(); as code) {
         <app-command-error [code]="code" />
       }
-      @if (message.error(); as failure) {
+      @let writing = composing();
+      @if (writing && !writing.original) {
+        <app-compose-panel
+          [opening]="writing.opening"
+          [accounts]="senders()"
+          (sendAsked)="askSend($event)"
+          (closed)="composing.set(null)"
+        />
+      } @else if (message.error(); as failure) {
         <app-command-error [code]="codeOf(failure)" />
       } @else if (message.hasValue()) {
         @if (message.value(); as open) {
@@ -123,7 +146,17 @@
             (noteDeleted)="deleteNote($event)"
             (readChanged)="markRead(open.id, $event)"
             (trashed)="trash({ id: open.id, conversation: false, messages: [open.id] })"
+            (composeAsked)="compose($event, open)"
           />
+          @if (writing && writing.original?.id === open.id) {
+            <app-compose-panel
+              [opening]="writing.opening"
+              [accounts]="senders()"
+              [original]="writing.original"
+              (sendAsked)="askSend($event)"
+              (closed)="composing.set(null)"
+            />
+          }
         } @else {
           <p i18n="@@messages.gone">This message is no longer here.</p>
         }
@@ -135,4 +168,14 @@
     </section>
   </div>
 }
+<app-undo-notice
+  icon="@tui.send"
+  [shown]="pendingSend()"
+  [duration]="sendDelay"
+  [closable]="false"
+  (undone)="undoSend()"
+  (elapsed)="sendNow()"
+>
+  <ng-container i18n="@@messages.sending">The mail leaves in a few seconds.</ng-container>
+</app-undo-notice>
 <app-trash-notice [trashed]="trashedView()" (undone)="untrash()" (closed)="lastTrash.set(null)" />

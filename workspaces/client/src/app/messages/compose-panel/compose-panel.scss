@@ -1,0 +1,77 @@
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-background-base);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.state,
+.from,
+.question {
+  color: var(--tui-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.from {
+  margin: 0;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.signature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+
+  app-message-body {
+    align-self: stretch;
+    block-size: 6rem;
+  }
+}
+
+.add-signature {
+  align-self: flex-start;
+}
+
+.quote {
+  summary {
+    color: var(--tui-text-secondary);
+    cursor: pointer;
+  }
+
+  app-message-body {
+    block-size: 16rem;
+    margin-block-start: 0.5rem;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.spacer {
+  flex: 1;
+}

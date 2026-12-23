@@ -83,6 +83,44 @@
           >Open in Gmail</a
         >
         <div class="actions">
+          @if (mail.canChangeMail) {
+            <button
+              tuiButton
+              type="button"
+              size="s"
+              appearance="secondary"
+              iconStart="@tui.reply"
+              class="reply"
+              (click)="composeAsked.emit('reply')"
+              i18n="@@message-view.reply"
+            >
+              Reply
+            </button>
+            <button
+              tuiButton
+              type="button"
+              size="s"
+              appearance="secondary"
+              iconStart="@tui.reply-all"
+              class="reply-all"
+              (click)="composeAsked.emit('replyAll')"
+              i18n="@@message-view.reply-all"
+            >
+              Reply to all
+            </button>
+            <button
+              tuiButton
+              type="button"
+              size="s"
+              appearance="secondary"
+              iconStart="@tui.forward"
+              class="forward"
+              (click)="composeAsked.emit('forward')"
+              i18n="@@message-view.forward"
+            >
+              Forward
+            </button>
+          }
           <button
             tuiButton
             type="button"

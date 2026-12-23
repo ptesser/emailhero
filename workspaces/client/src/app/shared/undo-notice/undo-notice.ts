@@ -31,6 +31,8 @@ export class UndoNotice {
   readonly icon = input.required<string>();
   /** Milliseconds. */
   readonly duration = input.required<number>();
+  /** Without the close button, when closing would mean something else than Undo or waiting. */
+  readonly closable = input(true);
   readonly undone = output();
   /** Closed by the user. */
   readonly closed = output();

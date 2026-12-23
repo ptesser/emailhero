@@ -1,0 +1,50 @@
+<div class="line">
+  <tui-textfield multi tuiTextfieldSize="m">
+    <label tuiLabel i18n="@@recipients.to">To</label>
+    <input
+      tuiInputChip
+      name="to"
+      autocomplete="email"
+      [ngModel]="recipients().to"
+      (ngModelChange)="change('to', $event)"
+    />
+    <tui-input-chip *tuiItem />
+  </tui-textfield>
+  @if (!copies()) {
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      class="copies"
+      (click)="copies.set(true)"
+      i18n="@@recipients.copies"
+    >
+      Cc, Bcc
+    </button>
+  }
+</div>
+@if (copies()) {
+  <tui-textfield multi tuiTextfieldSize="m">
+    <label tuiLabel i18n="@@recipients.cc">Cc</label>
+    <input
+      tuiInputChip
+      name="cc"
+      autocomplete="email"
+      [ngModel]="recipients().cc"
+      (ngModelChange)="change('cc', $event)"
+    />
+    <tui-input-chip *tuiItem />
+  </tui-textfield>
+  <tui-textfield multi tuiTextfieldSize="m">
+    <label tuiLabel i18n="@@recipients.bcc">Bcc</label>
+    <input
+      tuiInputChip
+      name="bcc"
+      autocomplete="email"
+      [ngModel]="recipients().bcc"
+      (ngModelChange)="change('bcc', $event)"
+    />
+    <tui-input-chip *tuiItem />
+  </tui-textfield>
+}

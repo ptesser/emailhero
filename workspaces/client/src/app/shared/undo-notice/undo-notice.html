@@ -25,18 +25,20 @@
       >
         Undo
       </button>
-      <button
-        tuiIconButton
-        type="button"
-        size="s"
-        appearance="flat"
-        iconStart="@tui.x"
-        class="close"
-        (click)="closed.emit()"
-        i18n="@@undo-notice.close"
-      >
-        Close
-      </button>
+      @if (closable()) {
+        <button
+          tuiIconButton
+          type="button"
+          size="s"
+          appearance="flat"
+          iconStart="@tui.x"
+          class="close"
+          (click)="closed.emit()"
+          i18n="@@undo-notice.close"
+        >
+          Close
+        </button>
+      }
     </div>
     @if (!reduced()) {
       <div class="time" aria-hidden="true">

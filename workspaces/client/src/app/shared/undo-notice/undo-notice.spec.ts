@@ -10,10 +10,11 @@ import { UndoNotice } from './undo-notice';
     [duration]="1000"
     (closed)="closed()"
     (elapsed)="elapsed()"
-    >Sending</app-undo-notice
+    >{{ text }}</app-undo-notice
   >`,
 })
 class Host {
+  readonly text = 'Sending';
   readonly shown = signal<unknown>(null);
   readonly closed = vi.fn();
   readonly elapsed = vi.fn();

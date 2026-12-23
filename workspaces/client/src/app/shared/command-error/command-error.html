@@ -105,6 +105,27 @@
         >The file could not be read or written. Check where it is and try again.</ng-container
       >
     }
+    @case ('no-recipient') {
+      <ng-container i18n="@@command-error.no-recipient"
+        >Add at least one recipient to send the mail.</ng-container
+      >
+    }
+    @case ('invalid-address') {
+      <ng-container i18n="@@command-error.invalid-address"
+        >One of the recipients is not a valid address. Correct it and send again.</ng-container
+      >
+    }
+    @case ('too-large') {
+      <ng-container i18n="@@command-error.too-large"
+        >The mail weighs more than the 25 MB Gmail accepts. Remove a file and send
+        again.</ng-container
+      >
+    }
+    @case ('missing-file') {
+      <ng-container i18n="@@command-error.missing-file"
+        >A file of the mail is gone, here or in Gmail. Remove it and send again.</ng-container
+      >
+    }
     @default {
       <ng-container i18n="@@command-error.unknown">Something went wrong. Try again.</ng-container>
     }

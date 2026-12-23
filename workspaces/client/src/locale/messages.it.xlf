@@ -42,10 +42,22 @@
         <target>È stato rimosso nel frattempo. Riapri la pagina.</target>
       </segment>
     </unit>
+    <unit id="command-error.invalid-address">
+      <segment state="translated">
+        <source>One of the recipients is not a valid address. Correct it and send again.</source>
+        <target>Uno dei destinatari non è un indirizzo valido. Correggilo e invia di nuovo.</target>
+      </segment>
+    </unit>
     <unit id="command-error.keychain">
       <segment state="translated">
         <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
         <target>Impossibile usare il portachiavi del sistema. Sbloccalo e consenti l&apos;accesso.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.missing-file">
+      <segment state="translated">
+        <source>A file of the mail is gone, here or in Gmail. Remove it and send again.</source>
+        <target>Un file della mail non c’è più, qui o su Gmail. Toglilo e invia di nuovo.</target>
       </segment>
     </unit>
     <unit id="command-error.missing-permission">
@@ -64,6 +76,12 @@
       <segment state="translated">
         <source>This file was exported by a newer version of Email Enhancer. Update the app and try again.</source>
         <target>Questo file è stato esportato da una versione più recente di Email Enhancer. Aggiorna l’app e riprova.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.no-recipient">
+      <segment state="translated">
+        <source>Add at least one recipient to send the mail.</source>
+        <target>Aggiungi almeno un destinatario per inviare la mail.</target>
       </segment>
     </unit>
     <unit id="command-error.not-an-export">
@@ -120,10 +138,160 @@
         <target>L&apos;accesso non è stato completato in tempo. Riprova.</target>
       </segment>
     </unit>
+    <unit id="command-error.too-large">
+      <segment state="translated">
+        <source>The mail weighs more than the 25 MB Gmail accepts. Remove a file and send again.</source>
+        <target>La mail pesa più dei 25 MB che Gmail accetta. Togli un file e invia di nuovo.</target>
+      </segment>
+    </unit>
     <unit id="command-error.unknown">
       <segment state="translated">
         <source>Something went wrong. Try again.</source>
         <target>Qualcosa è andato storto. Riprova.</target>
+      </segment>
+    </unit>
+    <unit id="compose.add-signature">
+      <segment state="translated">
+        <source> Add the signature </source>
+        <target> Aggiungi la firma </target>
+      </segment>
+    </unit>
+    <unit id="compose.attach">
+      <segment state="translated">
+        <source> Attach files </source>
+        <target> Allega file </target>
+      </segment>
+    </unit>
+    <unit id="compose.attach-title">
+      <segment state="translated">
+        <source>Attach files</source>
+        <target>Allega file</target>
+      </segment>
+    </unit>
+    <unit id="compose.close">
+      <segment state="translated">
+        <source> Close, keeping the draft </source>
+        <target> Chiudi, tenendo la bozza </target>
+      </segment>
+    </unit>
+    <unit id="compose.discard">
+      <segment state="translated">
+        <source> Delete the draft </source>
+        <target> Elimina la bozza </target>
+      </segment>
+    </unit>
+    <unit id="compose.discard-question">
+      <segment state="translated">
+        <source>Delete this draft?</source>
+        <target>Eliminare questa bozza?</target>
+      </segment>
+    </unit>
+    <unit id="compose.discard-yes">
+      <segment state="translated">
+        <source> Delete </source>
+        <target> Elimina </target>
+      </segment>
+    </unit>
+    <unit id="compose.drop-signature">
+      <segment state="translated">
+        <source> Remove the signature </source>
+        <target> Togli la firma </target>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded">
+      <segment state="translated">
+        <source>Forwarded message</source>
+        <target>Messaggio inoltrato</target>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded-date">
+      <segment state="translated">
+        <source>Date:</source>
+        <target>Data:</target>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded-from">
+      <segment state="translated">
+        <source>From:</source>
+        <target>Da:</target>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded-subject">
+      <segment state="translated">
+        <source>Subject:</source>
+        <target>Oggetto:</target>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded-to">
+      <segment state="translated">
+        <source>To:</source>
+        <target>A:</target>
+      </segment>
+    </unit>
+    <unit id="compose.from">
+      <segment state="translated">
+        <source>From</source>
+        <target>Da</target>
+      </segment>
+    </unit>
+    <unit id="compose.quote">
+      <segment state="translated">
+        <source>Quoted message</source>
+        <target>Messaggio citato</target>
+      </segment>
+    </unit>
+    <unit id="compose.quote-header">
+      <segment state="translated">
+        <source>On <ph id="0" equiv="date" disp="date"/>, <ph id="1" equiv="sender" disp="from"/> wrote:</source>
+        <target>Il giorno <ph id="0" equiv="date" disp="date"/> <ph id="1" equiv="sender" disp="from"/> ha scritto:</target>
+      </segment>
+    </unit>
+    <unit id="compose.saved">
+      <segment state="translated">
+        <source>Draft saved at <ph id="0" equiv="INTERPOLATION" disp="{{ at | date: &apos;shortTime&apos; }}"/></source>
+        <target>Bozza salvata alle <ph id="0" equiv="INTERPOLATION" disp="{{ at | date: &apos;shortTime&apos; }}"/></target>
+      </segment>
+    </unit>
+    <unit id="compose.send">
+      <segment state="translated">
+        <source> Send </source>
+        <target> Invia </target>
+      </segment>
+    </unit>
+    <unit id="compose.subject">
+      <segment state="translated">
+        <source>Subject</source>
+        <target>Oggetto</target>
+      </segment>
+    </unit>
+    <unit id="compose.text">
+      <segment state="translated">
+        <source>Text of the mail</source>
+        <target>Testo della mail</target>
+      </segment>
+    </unit>
+    <unit id="compose.title-forward">
+      <segment state="translated">
+        <source>Forward</source>
+        <target>Inoltra</target>
+      </segment>
+    </unit>
+    <unit id="compose.title-new">
+      <segment state="translated">
+        <source>New mail</source>
+        <target>Nuova mail</target>
+      </segment>
+    </unit>
+    <unit id="compose.title-reply">
+      <segment state="translated">
+        <source>Reply</source>
+        <target>Rispondi</target>
+      </segment>
+    </unit>
+    <unit id="compose.title-reply-all">
+      <segment state="translated">
+        <source>Reply to all</source>
+        <target>Rispondi a tutti</target>
       </segment>
     </unit>
     <unit id="dashboard.a-day">
@@ -1068,6 +1236,12 @@
         <target>Cc:</target>
       </segment>
     </unit>
+    <unit id="message-view.forward">
+      <segment state="translated">
+        <source> Forward </source>
+        <target> Inoltra </target>
+      </segment>
+    </unit>
     <unit id="message-view.gmail">
       <segment state="translated">
         <source>Open in Gmail</source>
@@ -1084,6 +1258,18 @@
       <segment state="translated">
         <source>{VAR_PLURAL, plural, =0 {Notes} =1 {1 note} other {<ph id="0" equiv="INTERPOLATION"/> notes}}</source>
         <target>{VAR_PLURAL, plural, =0 {Note} =1 {1 nota} other {<ph id="0" equiv="INTERPOLATION"/> note}}</target>
+      </segment>
+    </unit>
+    <unit id="message-view.reply">
+      <segment state="translated">
+        <source> Reply </source>
+        <target> Rispondi </target>
+      </segment>
+    </unit>
+    <unit id="message-view.reply-all">
+      <segment state="translated">
+        <source> Reply to all </source>
+        <target> Rispondi a tutti </target>
       </segment>
     </unit>
     <unit id="message-view.to">
@@ -1272,6 +1458,12 @@
         <target>Attivala</target>
       </segment>
     </unit>
+    <unit id="messages.sending">
+      <segment state="translated">
+        <source>The mail leaves in a few seconds.</source>
+        <target>La mail parte tra pochi secondi.</target>
+      </segment>
+    </unit>
     <unit id="messages.single">
       <segment state="translated">
         <source>Single messages</source>
@@ -1338,6 +1530,12 @@
         <target>{VAR_PLURAL, plural, =1 {1 conversazione} other {<ph id="0" equiv="INTERPOLATION"/> conversazioni}}</target>
       </segment>
     </unit>
+    <unit id="messages.write">
+      <segment state="translated">
+        <source> Write </source>
+        <target> Scrivi </target>
+      </segment>
+    </unit>
     <unit id="month-chart.figures">
       <segment state="translated">
         <source><ph id="0" equiv="received" disp="receivedCount"/> received, <ph id="1" equiv="sent" disp="sentCount"/> sent</source>
@@ -1354,6 +1552,36 @@
       <segment state="translated">
         <source>Sent</source>
         <target>Inviati</target>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.label">
+      <segment state="translated">
+        <source>Attached files</source>
+        <target>File allegati</target>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.remove">
+      <segment state="translated">
+        <source> Remove </source>
+        <target> Togli </target>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.remove-forwarded">
+      <segment state="translated">
+        <source> Remove </source>
+        <target> Togli </target>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.too-large">
+      <segment state="translated">
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ total() | fileSize }}"/>: more than the 25 MB Gmail accepts. Remove a file to send.</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ total() | fileSize }}"/>: più dei 25 MB che Gmail accetta. Togli un file per inviare.</target>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.total">
+      <segment state="translated">
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ total() | fileSize }}"/> of 25 MB</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ total() | fileSize }}"/> di 25 MB</target>
       </segment>
     </unit>
     <unit id="read-state.mark-read">
@@ -1396,6 +1624,30 @@
       <segment state="translated">
         <source>Unread.</source>
         <target>Non letto.</target>
+      </segment>
+    </unit>
+    <unit id="recipients.bcc">
+      <segment state="translated">
+        <source>Bcc</source>
+        <target>Ccn</target>
+      </segment>
+    </unit>
+    <unit id="recipients.cc">
+      <segment state="translated">
+        <source>Cc</source>
+        <target>Cc</target>
+      </segment>
+    </unit>
+    <unit id="recipients.copies">
+      <segment state="translated">
+        <source> Cc, Bcc </source>
+        <target> Cc, Ccn </target>
+      </segment>
+    </unit>
+    <unit id="recipients.to">
+      <segment state="translated">
+        <source>To</source>
+        <target>A</target>
       </segment>
     </unit>
     <unit id="reconnect-note.text">

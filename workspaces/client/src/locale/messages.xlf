@@ -36,9 +36,19 @@
         <source>It was removed in the meantime. Open the page again.</source>
       </segment>
     </unit>
+    <unit id="command-error.invalid-address">
+      <segment>
+        <source>One of the recipients is not a valid address. Correct it and send again.</source>
+      </segment>
+    </unit>
     <unit id="command-error.keychain">
       <segment>
         <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.missing-file">
+      <segment>
+        <source>A file of the mail is gone, here or in Gmail. Remove it and send again.</source>
       </segment>
     </unit>
     <unit id="command-error.missing-permission">
@@ -54,6 +64,11 @@
     <unit id="command-error.newer-export">
       <segment>
         <source>This file was exported by a newer version of Email Enhancer. Update the app and try again.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.no-recipient">
+      <segment>
+        <source>Add at least one recipient to send the mail.</source>
       </segment>
     </unit>
     <unit id="command-error.not-an-export">
@@ -101,9 +116,134 @@
         <source>The sign-in was not completed in time. Try again.</source>
       </segment>
     </unit>
+    <unit id="command-error.too-large">
+      <segment>
+        <source>The mail weighs more than the 25 MB Gmail accepts. Remove a file and send again.</source>
+      </segment>
+    </unit>
     <unit id="command-error.unknown">
       <segment>
         <source>Something went wrong. Try again.</source>
+      </segment>
+    </unit>
+    <unit id="compose.add-signature">
+      <segment>
+        <source> Add the signature </source>
+      </segment>
+    </unit>
+    <unit id="compose.attach">
+      <segment>
+        <source> Attach files </source>
+      </segment>
+    </unit>
+    <unit id="compose.attach-title">
+      <segment>
+        <source>Attach files</source>
+      </segment>
+    </unit>
+    <unit id="compose.close">
+      <segment>
+        <source> Close, keeping the draft </source>
+      </segment>
+    </unit>
+    <unit id="compose.discard">
+      <segment>
+        <source> Delete the draft </source>
+      </segment>
+    </unit>
+    <unit id="compose.discard-question">
+      <segment>
+        <source>Delete this draft?</source>
+      </segment>
+    </unit>
+    <unit id="compose.discard-yes">
+      <segment>
+        <source> Delete </source>
+      </segment>
+    </unit>
+    <unit id="compose.drop-signature">
+      <segment>
+        <source> Remove the signature </source>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded">
+      <segment>
+        <source>Forwarded message</source>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded-date">
+      <segment>
+        <source>Date:</source>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded-from">
+      <segment>
+        <source>From:</source>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded-subject">
+      <segment>
+        <source>Subject:</source>
+      </segment>
+    </unit>
+    <unit id="compose.forwarded-to">
+      <segment>
+        <source>To:</source>
+      </segment>
+    </unit>
+    <unit id="compose.from">
+      <segment>
+        <source>From</source>
+      </segment>
+    </unit>
+    <unit id="compose.quote">
+      <segment>
+        <source>Quoted message</source>
+      </segment>
+    </unit>
+    <unit id="compose.quote-header">
+      <segment>
+        <source>On <ph id="0" equiv="date" disp="date"/>, <ph id="1" equiv="sender" disp="from"/> wrote:</source>
+      </segment>
+    </unit>
+    <unit id="compose.saved">
+      <segment>
+        <source>Draft saved at <ph id="0" equiv="INTERPOLATION" disp="{{ at | date: &apos;shortTime&apos; }}"/></source>
+      </segment>
+    </unit>
+    <unit id="compose.send">
+      <segment>
+        <source> Send </source>
+      </segment>
+    </unit>
+    <unit id="compose.subject">
+      <segment>
+        <source>Subject</source>
+      </segment>
+    </unit>
+    <unit id="compose.text">
+      <segment>
+        <source>Text of the mail</source>
+      </segment>
+    </unit>
+    <unit id="compose.title-forward">
+      <segment>
+        <source>Forward</source>
+      </segment>
+    </unit>
+    <unit id="compose.title-new">
+      <segment>
+        <source>New mail</source>
+      </segment>
+    </unit>
+    <unit id="compose.title-reply">
+      <segment>
+        <source>Reply</source>
+      </segment>
+    </unit>
+    <unit id="compose.title-reply-all">
+      <segment>
+        <source>Reply to all</source>
       </segment>
     </unit>
     <unit id="dashboard.a-day">
@@ -891,6 +1031,11 @@
         <source>Cc:</source>
       </segment>
     </unit>
+    <unit id="message-view.forward">
+      <segment>
+        <source> Forward </source>
+      </segment>
+    </unit>
     <unit id="message-view.gmail">
       <segment>
         <source>Open in Gmail</source>
@@ -904,6 +1049,16 @@
     <unit id="message-view.notes">
       <segment>
         <source>{VAR_PLURAL, plural, =0 {Notes} =1 {1 note} other {<ph id="0" equiv="INTERPOLATION"/> notes}}</source>
+      </segment>
+    </unit>
+    <unit id="message-view.reply">
+      <segment>
+        <source> Reply </source>
+      </segment>
+    </unit>
+    <unit id="message-view.reply-all">
+      <segment>
+        <source> Reply to all </source>
       </segment>
     </unit>
     <unit id="message-view.to">
@@ -1061,6 +1216,11 @@
         <source>Turn it on</source>
       </segment>
     </unit>
+    <unit id="messages.sending">
+      <segment>
+        <source>The mail leaves in a few seconds.</source>
+      </segment>
+    </unit>
     <unit id="messages.single">
       <segment>
         <source>Single messages</source>
@@ -1116,6 +1276,11 @@
         <source>{VAR_PLURAL, plural, =1 {1 conversation} other {<ph id="0" equiv="INTERPOLATION"/> conversations}}</source>
       </segment>
     </unit>
+    <unit id="messages.write">
+      <segment>
+        <source> Write </source>
+      </segment>
+    </unit>
     <unit id="month-chart.figures">
       <segment>
         <source><ph id="0" equiv="received" disp="receivedCount"/> received, <ph id="1" equiv="sent" disp="sentCount"/> sent</source>
@@ -1129,6 +1294,31 @@
     <unit id="month-chart.sent">
       <segment>
         <source>Sent</source>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.label">
+      <segment>
+        <source>Attached files</source>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.remove">
+      <segment>
+        <source> Remove </source>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.remove-forwarded">
+      <segment>
+        <source> Remove </source>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.too-large">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ total() | fileSize }}"/>: more than the 25 MB Gmail accepts. Remove a file to send.</source>
+      </segment>
+    </unit>
+    <unit id="outgoing-files.total">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ total() | fileSize }}"/> of 25 MB</source>
       </segment>
     </unit>
     <unit id="read-state.mark-read">
@@ -1164,6 +1354,26 @@
     <unit id="read-state.unread">
       <segment>
         <source>Unread.</source>
+      </segment>
+    </unit>
+    <unit id="recipients.bcc">
+      <segment>
+        <source>Bcc</source>
+      </segment>
+    </unit>
+    <unit id="recipients.cc">
+      <segment>
+        <source>Cc</source>
+      </segment>
+    </unit>
+    <unit id="recipients.copies">
+      <segment>
+        <source> Cc, Bcc </source>
+      </segment>
+    </unit>
+    <unit id="recipients.to">
+      <segment>
+        <source>To</source>
       </segment>
     </unit>
     <unit id="reconnect-note.text">

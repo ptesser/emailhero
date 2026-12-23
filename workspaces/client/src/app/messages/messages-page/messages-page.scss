@@ -63,6 +63,27 @@ app-message-list {
   min-inline-size: 0;
 }
 
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  app-message-search {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}
+
+// the reply goes under the message, and the pane scrolls through both
+.reading.composing {
+  overflow: auto;
+
+  app-message-view {
+    flex: none;
+    min-block-size: 24rem;
+  }
+}
+
 .back {
   align-self: flex-start;
 }

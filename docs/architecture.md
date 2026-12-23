@@ -165,6 +165,12 @@ called. A server error is never tried again, since Gmail may already have sent t
 draft stays until the send succeeds. The wait to undo a send is the window's: nothing reaches Gmail
 before it ends.
 
+The window writes in the reading pane: a reply or a forward under its message, a new mail in place of
+the message. Opening a reply, a forward or a new mail again goes on with the draft kept for the same
+message, or the last new one. The editor is tiptap with the few marks mail asks for, as
+`@taiga-ui/editor` needs about forty packages of peers; the signature and the quoted message are shown
+in the isolated frame of message bodies.
+
 ## Tags and Notes
 
 `workspaces/core/src/annotations.rs` writes them in `workspace.db`, on the stable key of the message, so

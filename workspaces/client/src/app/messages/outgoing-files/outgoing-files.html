@@ -1,0 +1,52 @@
+@if (files().length || forwarded().length) {
+  <ul aria-label="Attached files" i18n-aria-label="@@outgoing-files.label">
+    @for (file of forwarded(); track file.name) {
+      <li>
+        <tui-icon icon="@tui.forward" />
+        <span class="name">{{ file.name }}</span>
+        @if (file.sizeBytes !== null) {
+          <span class="size">{{ file.sizeBytes | fileSize }}</span>
+        }
+        <button
+          tuiIconButton
+          type="button"
+          size="xs"
+          appearance="flat"
+          iconStart="@tui.x"
+          (click)="forwardRemoved.emit(file)"
+          i18n="@@outgoing-files.remove-forwarded"
+        >
+          Remove
+        </button>
+      </li>
+    }
+    @for (file of files(); track file.id) {
+      <li>
+        <tui-icon icon="@tui.paperclip" />
+        <span class="name">{{ file.name }}</span>
+        <span class="size">{{ file.sizeBytes | fileSize }}</span>
+        <button
+          tuiIconButton
+          type="button"
+          size="xs"
+          appearance="flat"
+          iconStart="@tui.x"
+          (click)="removed.emit(file)"
+          i18n="@@outgoing-files.remove"
+        >
+          Remove
+        </button>
+      </li>
+    }
+  </ul>
+  <p class="total" [class.over]="tooLarge()" [attr.role]="tooLarge() ? 'alert' : null">
+    @if (tooLarge()) {
+      <ng-container i18n="@@outgoing-files.too-large"
+        >{{ total() | fileSize }}: more than the 25 MB Gmail accepts. Remove a file to
+        send.</ng-container
+      >
+    } @else {
+      <ng-container i18n="@@outgoing-files.total">{{ total() | fileSize }} of 25 MB</ng-container>
+    }
+  </p>
+}

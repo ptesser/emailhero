@@ -335,3 +335,82 @@ it('marks a whole conversation read from the list', async () => {
     [2, false],
   ]);
 });
+
+const draftContent = {
+  kind: 'reply' as const,
+  original: 'r1',
+  to: ['bob@example.com'],
+  cc: [],
+  bcc: [],
+  subject: 'Re: Subject 0',
+  html: '<p>Grazie</p>',
+  signature: false,
+  files: [],
+  forwarded: [],
+};
+
+function composeDesktop() {
+  const sendDraft = vi.fn(async () => undefined);
+  return {
+    sendDraft,
+    desktop: {
+      startDraft: async () => ({ accountId: 1, content: draftContent }),
+      drafts: async () => [],
+      signature: async () => ({ html: '', onReplies: false }),
+      saveDraft: async (_: number | null, accountId: number, content: typeof draftContent) => ({
+        id: 4,
+        accountId,
+        updatedAt: 0,
+        content,
+      }),
+      sendDraft,
+    },
+  };
+}
+
+async function settle(fixture: { whenStable: () => Promise<unknown> }) {
+  for (let round = 0; round < 3; round++) {
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+}
+
+it('writes a reply under the message and sends it once the time to undo is over', async () => {
+  // the notice counts with an interval started with the page
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const { sendDraft, desktop } = composeDesktop();
+  const { fixture, page, click } = await render(desktop);
+  await click('app-message-row button');
+  await click('app-message-view .reply');
+  await settle(fixture);
+  expect(page.querySelector('.reading app-message-view + app-compose-panel')).not.toBeNull();
+
+  page.querySelector<HTMLElement>('app-compose-panel .send')!.click();
+  await settle(fixture);
+  expect(page.querySelector('app-compose-panel')).toBeNull();
+  expect(page.querySelector('app-undo-notice .notice')?.textContent).toContain('leaves in a few');
+  expect(sendDraft).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(5000);
+  await settle(fixture);
+  vi.useRealTimers();
+
+  expect(sendDraft).toHaveBeenCalledExactlyOnceWith(4, expect.stringContaining('<p>Grazie</p>'));
+});
+
+it('takes a sent mail back into the composer', async () => {
+  const { sendDraft, desktop } = composeDesktop();
+  const { fixture, page, click } = await render(desktop);
+  await click('.write');
+  await settle(fixture);
+  expect(page.querySelector('.reading app-compose-panel')).not.toBeNull();
+
+  page.querySelector<HTMLElement>('app-compose-panel .send')!.click();
+  await settle(fixture);
+  page.querySelector<HTMLElement>('app-undo-notice .undo')!.click();
+  await settle(fixture);
+
+  expect(page.querySelector('app-compose-panel')).not.toBeNull();
+  expect(sendDraft).not.toHaveBeenCalled();
+});
+
+afterEach(() => vi.useRealTimers());

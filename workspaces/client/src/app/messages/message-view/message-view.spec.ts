@@ -95,3 +95,23 @@ it('moves the message to the trash', async () => {
 
   expect(trashed).toHaveBeenCalledOnce();
 });
+
+it('answers and forwards, unless the account only reads', async () => {
+  const fixture = TestBed.createComponent(MessageView);
+  fixture.componentRef.setInput('message', message);
+  fixture.componentRef.setInput('allTags', []);
+  fixture.componentRef.setInput('notesOpen', false);
+  const asked = vi.fn();
+  fixture.componentInstance.composeAsked.subscribe(asked);
+  await fixture.whenStable();
+  const view = fixture.nativeElement as HTMLElement;
+
+  for (const name of ['.reply', '.reply-all', '.forward']) {
+    view.querySelector<HTMLElement>(name)!.click();
+  }
+  expect(asked.mock.calls).toEqual([['reply'], ['replyAll'], ['forward']]);
+
+  fixture.componentRef.setInput('message', { ...message, canChangeMail: false });
+  await fixture.whenStable();
+  expect(view.querySelector('.reply')).toBeNull();
+});

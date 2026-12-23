@@ -15,6 +15,7 @@ import { TuiButton, TuiLink, TuiLoader } from '@taiga-ui/core';
 import { debounceTime } from 'rxjs';
 import {
   Desktop,
+  DraftKind,
   errorCode,
   FoundThreads,
   MessageDetail,
@@ -26,6 +27,8 @@ import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
 import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
 import { CommandError } from '../../shared/command-error/command-error';
 import { FilterBar } from '../../shared/filter-bar/filter-bar';
+import { UndoNotice } from '../../shared/undo-notice/undo-notice';
+import { ComposePanel, Opening, SendRequest } from '../compose-panel/compose-panel';
 import { MessageList, ReadRequest, TrashRequest } from '../message-list/message-list';
 import { MessageSearch } from '../message-search/message-search';
 import { MessageView } from '../message-view/message-view';
@@ -36,6 +39,14 @@ import { TrashedView, TrashNotice } from '../trash-notice/trash-notice';
 const pageSize = 50;
 const typingPause = 250;
 const refreshEvery = 5000;
+/** The time to take a sent mail back: nothing reaches Gmail before it ends. */
+export const sendDelay = 5000;
+
+interface Composing {
+  opening: Opening;
+  /** The message answered or forwarded. */
+  original: MessageDetail | null;
+}
 
 interface Search {
   query: string;
@@ -55,6 +66,7 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
   imports: [
     ChoiceGroup,
     CommandError,
+    ComposePanel,
     DecimalPipe,
     FilterBar,
     MessageList,
@@ -67,6 +79,7 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
     TuiButton,
     TuiLink,
     TuiLoader,
+    UndoNotice,
   ],
   templateUrl: './messages-page.html',
   styleUrl: './messages-page.scss',
@@ -164,6 +177,15 @@ export class MessagesPage {
     return last && { conversation: last.conversation, messages: last.trashed.messages.length };
   });
 
+  /** The accounts that can send mail. */
+  protected readonly senders = computed(() =>
+    (this.accounts() ?? []).filter((account) => account.canChangeMail),
+  );
+  protected readonly composing = signal<Composing | null>(null);
+  /** A mail sent, while it can be taken back. */
+  protected readonly pendingSend = signal<(SendRequest & Composing) | null>(null);
+  protected readonly sendDelay = sendDelay;
+
   protected readonly listShown = computed(
     () => this.view.layout() === 'panes' || this.selected() === null,
   );
@@ -173,7 +195,51 @@ export class MessagesPage {
 
   constructor() {
     const timer = setInterval(() => this.syncs.reload(), refreshEvery);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      // leaving the page does not take the mail back
+      void this.sendNow();
+    });
+  }
+
+  protected compose(kind: DraftKind, original: MessageDetail | null = null): void {
+    const accountId = this.chosen().accountId ?? this.senders()[0]?.id;
+    if (accountId === undefined) return;
+    this.composing.set({
+      opening: { kind, messageId: original?.id ?? null, accountId },
+      original,
+    });
+  }
+
+  protected askSend(request: SendRequest): void {
+    const composing = this.composing();
+    this.composing.set(null);
+    this.pendingSend.set({
+      ...request,
+      opening: { draft: request.draft },
+      original: composing?.original ?? null,
+    });
+  }
+
+  protected undoSend(): void {
+    const pending = this.pendingSend();
+    this.pendingSend.set(null);
+    if (pending) {
+      this.composing.set({ opening: { draft: pending.draft }, original: pending.original });
+    }
+  }
+
+  protected async sendNow(): Promise<void> {
+    const pending = this.pendingSend();
+    if (!pending) return;
+    this.pendingSend.set(null);
+    this.error.set(null);
+    try {
+      await this.desktop.sendDraft(pending.draft.id, pending.html);
+    } catch (error) {
+      this.error.set(errorCode(error));
+      this.composing.set({ opening: { draft: pending.draft }, original: pending.original });
+    }
   }
 
   protected showMore(): void {
@@ -231,6 +297,9 @@ export class MessagesPage {
   protected open(message: number | null): void {
     this.error.set(null);
     this.selected.set(message);
+    // a reply stays with its message; its draft is kept
+    const original = this.composing()?.original;
+    if (original && original.id !== message) this.composing.set(null);
   }
 
   protected codeOf(error: Error): string {
