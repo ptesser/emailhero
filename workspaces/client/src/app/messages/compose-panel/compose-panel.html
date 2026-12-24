@@ -81,6 +81,8 @@
         @if (fieldsOpen()) {
           @if (accounts().length > 1) {
             <app-choice-select
+              class="sender"
+              [style.inline-size]="senderWidth()"
               [label]="fromLabel"
               [choices]="accountChoices()"
               [selected]="accountId()"

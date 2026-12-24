@@ -139,6 +139,11 @@ export class ComposePanel {
   protected readonly accountChoices = computed<Choice<number>[]>(() =>
     this.accounts().map((account) => ({ value: account.id, name: account.email })),
   );
+  /** Wide enough for the longest address, with room for the chevron. */
+  protected readonly senderWidth = computed(() => {
+    const longest = Math.max(...this.accounts().map((account) => account.email.length));
+    return `calc(${longest}ch + 5rem)`;
+  });
   protected readonly from = computed(
     () => this.accounts().find((account) => account.id === this.accountId())?.email ?? '',
   );

@@ -227,3 +227,15 @@ it('deletes the draft once confirmed', async () => {
   expect(deleteDraft).toHaveBeenCalledExactlyOnceWith(9);
   expect(closed).toHaveBeenCalledOnce();
 });
+
+it('makes the sender choice as wide as the longest address', async () => {
+  const { fixture, panel } = await render(opening);
+  const longer = { ...ada, id: 2, email: 'ada.lovelace.home@example.com' };
+  fixture.componentRef.setInput('accounts', [ada, longer]);
+  panel.querySelector<HTMLButtonElement>('.edit-fields')!.click();
+  await settle(fixture);
+
+  expect(panel.querySelector<HTMLElement>('app-choice-select')?.style.inlineSize).toBe(
+    `calc(${longer.email.length}ch + 5rem)`,
+  );
+});
