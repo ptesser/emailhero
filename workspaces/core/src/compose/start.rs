@@ -97,6 +97,7 @@ fn empty(kind: Kind, original: Option<String>, signature: bool) -> DraftContent 
         signature,
         files: vec![],
         forwarded: vec![],
+        inline_quote: false,
     }
 }
 

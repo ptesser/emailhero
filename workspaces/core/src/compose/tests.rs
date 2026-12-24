@@ -113,3 +113,36 @@ fn never_reads_a_file_out_of_the_outgoing_folder() {
     assert!(files::copy_path(dir.path(), "").is_none());
     detach(dir.path(), "/etc/passwd").unwrap();
 }
+
+#[test]
+fn keeps_a_quote_cut_into_pieces_and_reads_older_drafts() {
+    let (_dir, database) = mail();
+    let mut content = start(&database, Kind::New, None, 1).unwrap().content;
+    content.inline_quote = true;
+    let saved = save_draft(&database, None, 1, &content).unwrap();
+    assert!(
+        draft(&database, saved.id)
+            .unwrap()
+            .unwrap()
+            .content
+            .inline_quote
+    );
+
+    let older = serde_json::to_value(&content).unwrap();
+    let mut older = older.as_object().unwrap().clone();
+    older.remove("inlineQuote");
+    database
+        .connection()
+        .execute(
+            "UPDATE drafts SET content = ?1 WHERE id = ?2",
+            (serde_json::Value::Object(older).to_string(), saved.id),
+        )
+        .unwrap();
+    assert!(
+        !draft(&database, saved.id)
+            .unwrap()
+            .unwrap()
+            .content
+            .inline_quote
+    );
+}

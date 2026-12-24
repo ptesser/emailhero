@@ -58,6 +58,9 @@ pub struct DraftContent {
     pub files: Vec<OutgoingFile>,
     /// The attachments of a forwarded message that go with it.
     pub forwarded: Vec<ForwardedFile>,
+    /// The quoted message is in `html`, cut into pieces answered one by one.
+    #[serde(default)]
+    pub inline_quote: bool,
 }
 
 /// A copy of a file the user attached.
