@@ -59,3 +59,9 @@ export function mailBody(written: string, signature: string | null, quote: strin
     .filter(Boolean)
     .join('<br>');
 }
+
+/** The name of an address written as `Name <address>`, or the address alone. */
+export function shortName(address: string): string {
+  const named = /^\s*"?([^"<]*?)"?\s*<[^>]*>\s*$/.exec(address);
+  return named?.[1] || address.replace(/^\s*<|>\s*$/g, '').trim();
+}

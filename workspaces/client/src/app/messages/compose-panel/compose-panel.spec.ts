@@ -83,31 +83,97 @@ async function settle(fixture: { whenStable: () => Promise<unknown> }) {
 
 const opening: Opening = { kind: 'reply', messageId: 7, accountId: 1 };
 
-it('begins a reply with its recipients, signature and quote', async () => {
+it('begins a reply with its recipients in a line, signature and quote', async () => {
   const { panel } = await render(opening);
 
   expect(panel.querySelector('h3')?.textContent).toContain('Reply');
-  expect(panel.querySelector('.from')?.textContent).toContain('ada@example.com');
-  expect(panel.querySelector('tui-input-chip')?.textContent).toContain('bob@shop.example');
-  expect(panel.querySelector<HTMLInputElement>('input[name="subject"]')?.value).toBe('Re: Fattura');
+  const summary = panel.querySelector('.summary')?.textContent;
+  expect(summary).toContain('Bob');
+  expect(summary).not.toContain('bob@shop.example');
+  expect(summary).toContain('ada@example.com');
+  expect(summary).toContain('Re: Fattura');
+  expect(panel.querySelector('input[name="subject"]')).toBeNull();
   expect(panel.querySelector('.signature app-message-body')).not.toBeNull();
   expect(panel.querySelector('.quote summary')?.textContent).toContain('Quoted message');
   expect(panel.querySelector('.state')).toBeNull();
+});
+
+it('opens the fields of a reply when asked, and folds them back', async () => {
+  const { fixture, panel } = await render(opening);
+
+  panel.querySelector<HTMLButtonElement>('.edit-fields')!.click();
+  await settle(fixture);
+  expect(panel.querySelector('.from')?.textContent).toContain('ada@example.com');
+  expect(panel.querySelector('tui-input-chip')?.textContent).toContain('bob@shop.example');
+  expect(panel.querySelector<HTMLInputElement>('input[name="subject"]')?.value).toBe('Re: Fattura');
+
+  panel.querySelector<HTMLButtonElement>('.hide-fields')!.click();
+  await settle(fixture);
+  expect(panel.querySelector('.summary')).not.toBeNull();
+});
+
+it('shows the fields of a forward from the start', async () => {
+  const { panel } = await render(opening, {
+    startDraft: async () => ({ accountId: 1, content: { ...reply, kind: 'forward', to: [] } }),
+  });
+
+  expect(panel.querySelector('input[name="subject"]')).not.toBeNull();
+  expect(panel.querySelector('.hide-fields')).toBeNull();
+});
+
+it('reduces a reply to a bar, or spreads it over the pane', async () => {
+  const { fixture, panel } = await render(opening);
+
+  panel.querySelector<HTMLButtonElement>('.collapse')!.click();
+  await settle(fixture);
+  expect(panel.classList).toContain('bar');
+  expect(panel.querySelector('form')?.hidden).toBe(true);
+
+  panel.querySelector<HTMLButtonElement>('.resume')!.click();
+  await settle(fixture);
+  panel.querySelector<HTMLButtonElement>('.expand')!.click();
+  await settle(fixture);
+  expect(panel.classList).not.toContain('bar');
+  expect(panel.classList).toContain('whole');
+  expect(panel.querySelector('form')?.hidden).toBe(false);
+
+  panel.querySelector<HTMLButtonElement>('.dock')!.click();
+  await settle(fixture);
+  expect(panel.classList).not.toContain('whole');
+});
+
+it('gives a new mail the whole pane', async () => {
+  const { fixture, panel } = await render(opening);
+  fixture.componentRef.setInput('original', null);
+  await settle(fixture);
+
+  expect(panel.classList).toContain('whole');
+  expect(panel.querySelector('.collapse')).toBeNull();
+});
+
+it('says why the last send failed and offers to try again', async () => {
+  const { fixture, panel } = await render(opening);
+  fixture.componentRef.setInput('failure', 'invalid-address');
+  await settle(fixture);
+
+  expect(panel.querySelector('app-command-error')).not.toBeNull();
+  expect(panel.querySelector('.send')?.textContent).toContain('Try again');
+  expect(panel.querySelector('input[name="subject"]')).not.toBeNull();
 });
 
 it('goes on with the draft kept for the same message', async () => {
   const kept = saved(9, { ...reply, subject: 'Re: Fattura (bozza)' });
   const { panel } = await render(opening, { drafts: async () => [kept] });
 
-  expect(panel.querySelector<HTMLInputElement>('input[name="subject"]')?.value).toBe(
-    'Re: Fattura (bozza)',
-  );
+  expect(panel.querySelector('.summary')?.textContent).toContain('Re: Fattura (bozza)');
   expect(panel.querySelector('.state')?.textContent).toContain('Draft saved at');
 });
 
 it('saves the draft once typing rests', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const { fixture, panel, saveDraft } = await render(opening);
+  panel.querySelector<HTMLButtonElement>('.edit-fields')!.click();
+  await settle(fixture);
   const subject = panel.querySelector<HTMLInputElement>('input[name="subject"]')!;
 
   subject.value = 'Re: Fattura di marzo';
@@ -146,6 +212,7 @@ it('does not send a mail without recipients', async () => {
 
   expect(sendAsked).not.toHaveBeenCalled();
   expect(panel.querySelector('app-command-error')).not.toBeNull();
+  expect(panel.querySelector('app-recipient-fields')).not.toBeNull();
 });
 
 it('deletes the draft once confirmed', async () => {

@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   LOCALE_ID,
   output,
   resource,
@@ -34,7 +35,7 @@ import { RichEditor } from '../../shared/rich-editor/rich-editor';
 import { MessageBody } from '../message-body/message-body';
 import { OutgoingFiles } from '../outgoing-files/outgoing-files';
 import { Recipients, RecipientFields } from '../recipient-fields/recipient-fields';
-import { mailBody, quoteHtml } from './mail-body';
+import { mailBody, quoteHtml, shortName } from './mail-body';
 
 /** A mail to begin, from a message or not, or a draft to go on with. */
 export type Opening =
@@ -48,6 +49,12 @@ export interface SendRequest {
 
 /** How long typing rests before the draft is saved. */
 export const savePause = 800;
+
+/** Under its message, reduced to a bar, or over the whole pane. */
+export type ComposeSize = 'docked' | 'bar' | 'whole';
+
+/** Errors that the recipients fields show. */
+const fieldErrors = ['no-recipient', 'invalid-address'];
 
 /** Writes a mail and keeps it as a draft while it is written. */
 @Component({
@@ -68,6 +75,10 @@ export const savePause = 800;
   templateUrl: './compose-panel.html',
   styleUrl: './compose-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.bar]': "docked() && size() === 'bar'",
+    '[class.whole]': "!docked() || size() === 'whole'",
+  },
 })
 export class ComposePanel {
   private readonly desktop = inject(Desktop);
@@ -78,6 +89,8 @@ export class ComposePanel {
   readonly accounts = input.required<readonly Account[]>();
   /** The message answered or forwarded, for the quote. */
   readonly original = input<MessageDetail | null>(null);
+  /** Why the last send of this draft failed. */
+  readonly failure = input<string | null>(null);
   readonly sendAsked = output<SendRequest>();
   readonly closed = output();
 
@@ -87,6 +100,23 @@ export class ComposePanel {
   protected readonly savedAt = signal<number | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly discarding = signal(false);
+  protected readonly size = signal<ComposeSize>('docked');
+  /** A reply sits under its message; a new mail has the pane. */
+  protected readonly docked = computed(() => this.original() !== null);
+  protected readonly shownError = computed(() => this.error() ?? this.failure());
+
+  private readonly kind = computed(() => this.content()?.kind);
+  protected readonly foldable = computed(
+    () => this.kind() === 'reply' || this.kind() === 'replyAll',
+  );
+  /** A reply shows its recipients in a line, until they are to be changed. */
+  protected readonly fieldsOpen = linkedSignal(
+    () => !this.foldable() || fieldErrors.includes(this.failure() ?? ''),
+  );
+  protected readonly addressees = computed(() => {
+    const { to, cc, bcc } = this.recipients();
+    return [...to, ...cc, ...bcc].map(shortName).join(', ');
+  });
 
   private readonly signatureOf = resource({
     params: () => (this.content() ? this.accountId() : undefined),
@@ -184,6 +214,7 @@ export class ComposePanel {
     if (!content) return;
     if (!content.to.length && !content.cc.length && !content.bcc.length) {
       this.error.set('no-recipient');
+      this.fieldsOpen.set(true);
       return;
     }
     const draft = await this.save();

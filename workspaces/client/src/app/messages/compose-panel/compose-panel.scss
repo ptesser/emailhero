@@ -1,17 +1,29 @@
-.composer {
+:host {
   display: flex;
   flex-direction: column;
+  min-block-size: 0;
+}
+
+.composer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 0.75rem;
+  min-block-size: 0;
   padding: 1rem;
   border: 1px solid var(--tui-border-normal);
   border-radius: var(--tui-radius-l);
   background: var(--tui-background-base);
 }
 
+:host(.bar) .composer {
+  padding-block: 0.5rem;
+}
+
 header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 h3 {
@@ -22,7 +34,8 @@ h3 {
 
 .state,
 .from,
-.question {
+.question,
+.secondary {
   color: var(--tui-text-secondary);
   font-size: 0.8125rem;
 }
@@ -33,8 +46,35 @@ h3 {
 
 form {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.75rem;
+  min-block-size: 0;
+}
+
+// the text scrolls; Send stays in sight
+.scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-block-size: 0;
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow: auto;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.hide-fields,
+.add-signature {
+  align-self: flex-start;
 }
 
 .signature {
@@ -47,10 +87,6 @@ form {
     align-self: stretch;
     block-size: 6rem;
   }
-}
-
-.add-signature {
-  align-self: flex-start;
 }
 
 .quote {

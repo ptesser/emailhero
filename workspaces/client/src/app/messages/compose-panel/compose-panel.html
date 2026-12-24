@@ -4,6 +4,61 @@
     @if (savedAt(); as at) {
       <span class="state" i18n="@@compose.saved">Draft saved at {{ at | date: 'shortTime' }}</span>
     }
+    @if (docked()) {
+      @if (size() === 'bar') {
+        <button
+          tuiButton
+          type="button"
+          size="s"
+          appearance="secondary"
+          class="resume"
+          (click)="size.set('docked')"
+          i18n="@@compose.resume"
+        >
+          Resume
+        </button>
+      } @else {
+        <button
+          tuiIconButton
+          type="button"
+          size="s"
+          appearance="flat"
+          iconStart="@tui.chevron-down"
+          class="collapse"
+          (click)="size.set('bar')"
+          i18n="@@compose.collapse"
+        >
+          Reduce to a bar
+        </button>
+        @if (size() === 'whole') {
+          <button
+            tuiIconButton
+            type="button"
+            size="s"
+            appearance="flat"
+            iconStart="@tui.minimize-2"
+            class="dock"
+            (click)="size.set('docked')"
+            i18n="@@compose.dock"
+          >
+            Put it back under the message
+          </button>
+        } @else {
+          <button
+            tuiIconButton
+            type="button"
+            size="s"
+            appearance="flat"
+            iconStart="@tui.maximize-2"
+            class="expand"
+            (click)="size.set('whole')"
+            i18n="@@compose.expand"
+          >
+            Use the whole pane
+          </button>
+        }
+      }
+    }
     <button
       tuiIconButton
       type="button"
@@ -17,78 +72,114 @@
       Close, keeping the draft
     </button>
   </header>
-  @if (error(); as code) {
-    <app-command-error [code]="code" />
-  }
   @if (content(); as mail) {
-    <form (submit)="$event.preventDefault(); send()">
-      @if (accounts().length > 1) {
-        <app-choice-select
-          [label]="fromLabel"
-          [choices]="accountChoices()"
-          [selected]="accountId()"
-          (chosen)="changeAccount($event)"
-        />
-      } @else {
-        <p class="from">{{ fromLabel }}: {{ from() }}</p>
-      }
-      <app-recipient-fields [recipients]="recipients()" (changed)="update($event)" />
-      <tui-textfield tuiTextfieldSize="m">
-        <label tuiLabel i18n="@@compose.subject">Subject</label>
-        <input
-          tuiInput
-          name="subject"
-          autocomplete="off"
-          [ngModel]="mail.subject"
-          (ngModelChange)="update({ subject: $event })"
-        />
-      </tui-textfield>
-      <app-rich-editor
-        [label]="editorLabel"
-        [html]="mail.html"
-        (htmlChange)="update({ html: $event })"
-      />
-      @if (signature()) {
-        @if (mail.signature) {
-          <div class="signature">
-            <app-message-body [html]="signature()" text="" />
+    <form [hidden]="size() === 'bar'" (submit)="$event.preventDefault(); send()">
+      <div class="scroll">
+        @if (shownError(); as code) {
+          <app-command-error [code]="code" />
+        }
+        @if (fieldsOpen()) {
+          @if (accounts().length > 1) {
+            <app-choice-select
+              [label]="fromLabel"
+              [choices]="accountChoices()"
+              [selected]="accountId()"
+              (chosen)="changeAccount($event)"
+            />
+          } @else {
+            <p class="from">{{ fromLabel }}: {{ from() }}</p>
+          }
+          <app-recipient-fields [recipients]="recipients()" (changed)="update($event)" />
+          <tui-textfield tuiTextfieldSize="m">
+            <label tuiLabel i18n="@@compose.subject">Subject</label>
+            <input
+              tuiInput
+              name="subject"
+              autocomplete="off"
+              [ngModel]="mail.subject"
+              (ngModelChange)="update({ subject: $event })"
+            />
+          </tui-textfield>
+          @if (foldable()) {
             <button
               tuiButton
               type="button"
               size="xs"
               appearance="flat"
-              (click)="update({ signature: false })"
-              i18n="@@compose.drop-signature"
+              class="hide-fields"
+              (click)="fieldsOpen.set(false)"
+              i18n="@@compose.hide-fields"
             >
-              Remove the signature
+              Hide the fields
             </button>
-          </div>
+          }
         } @else {
-          <button
-            tuiButton
-            type="button"
-            size="xs"
-            appearance="flat"
-            class="add-signature"
-            (click)="update({ signature: true })"
-            i18n="@@compose.add-signature"
-          >
-            Add the signature
-          </button>
+          <p class="summary">
+            <span><span class="secondary" i18n="@@compose.to">To</span> {{ addressees() }}</span>
+            <span
+              ><span class="secondary">{{ fromLabel }}</span> {{ from() }}</span
+            >
+            <span>{{ mail.subject }}</span>
+            <button
+              tuiButton
+              type="button"
+              size="xs"
+              appearance="flat"
+              class="edit-fields"
+              (click)="fieldsOpen.set(true)"
+              i18n="@@compose.edit-fields"
+            >
+              Edit recipients and subject
+            </button>
+          </p>
         }
-      }
-      @if (quote()) {
-        <details class="quote">
-          <summary i18n="@@compose.quote">Quoted message</summary>
-          <app-message-body [html]="quote()" text="" />
-        </details>
-      }
-      <app-outgoing-files
-        [files]="mail.files"
-        [forwarded]="mail.forwarded"
-        (removed)="detach($event)"
-        (forwardRemoved)="dropForwarded($event)"
-      />
+        <app-rich-editor
+          [label]="editorLabel"
+          [html]="mail.html"
+          (htmlChange)="update({ html: $event })"
+        />
+        @if (signature()) {
+          @if (mail.signature) {
+            <div class="signature">
+              <app-message-body [html]="signature()" text="" />
+              <button
+                tuiButton
+                type="button"
+                size="xs"
+                appearance="flat"
+                (click)="update({ signature: false })"
+                i18n="@@compose.drop-signature"
+              >
+                Remove the signature
+              </button>
+            </div>
+          } @else {
+            <button
+              tuiButton
+              type="button"
+              size="xs"
+              appearance="flat"
+              class="add-signature"
+              (click)="update({ signature: true })"
+              i18n="@@compose.add-signature"
+            >
+              Add the signature
+            </button>
+          }
+        }
+        @if (quote()) {
+          <details class="quote">
+            <summary i18n="@@compose.quote">Quoted message</summary>
+            <app-message-body [html]="quote()" text="" />
+          </details>
+        }
+        <app-outgoing-files
+          [files]="mail.files"
+          [forwarded]="mail.forwarded"
+          (removed)="detach($event)"
+          (forwardRemoved)="dropForwarded($event)"
+        />
+      </div>
       <div class="actions">
         <button
           tuiButton
@@ -97,9 +188,12 @@
           iconStart="@tui.send"
           class="send"
           [disabled]="tooLarge()"
-          i18n="@@compose.send"
         >
-          Send
+          @if (failure()) {
+            <ng-container i18n="@@compose.retry">Try again</ng-container>
+          } @else {
+            <ng-container i18n="@@compose.send">Send</ng-container>
+          }
         </button>
         <button
           tuiButton
@@ -154,6 +248,10 @@
       </div>
     </form>
   } @else {
-    <tui-loader />
+    @if (shownError(); as code) {
+      <app-command-error [code]="code" />
+    } @else {
+      <tui-loader />
+    }
   }
 </section>

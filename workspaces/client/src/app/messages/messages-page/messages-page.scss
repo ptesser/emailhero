@@ -74,13 +74,20 @@ app-message-list {
   }
 }
 
-// the reply goes under the message, and the pane scrolls through both
+// a reply stays at the bottom of the pane, the message above it
 .reading.composing {
-  overflow: auto;
-
-  app-message-view {
+  app-compose-panel {
     flex: none;
-    min-block-size: 24rem;
+    max-block-size: 55%;
+  }
+
+  app-compose-panel.whole {
+    flex: 1;
+    max-block-size: none;
+  }
+
+  app-message-view:has(~ app-compose-panel.whole) {
+    display: none;
   }
 }
 

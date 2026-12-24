@@ -413,4 +413,26 @@ it('takes a sent mail back into the composer', async () => {
   expect(sendDraft).not.toHaveBeenCalled();
 });
 
+it('keeps a reply at the bottom of the pane, and reopens it when the mail does not leave', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const { sendDraft, desktop } = composeDesktop();
+  sendDraft.mockRejectedValueOnce({ code: 'invalid-address', detail: 'bob' });
+  const { fixture, page, click } = await render(desktop);
+  await click('app-message-row button');
+  await click('app-message-view .reply');
+  await settle(fixture);
+  page.querySelector<HTMLElement>('app-compose-panel .expand')!.click();
+  await settle(fixture);
+  expect(page.querySelector('app-compose-panel.whole')).not.toBeNull();
+
+  page.querySelector<HTMLElement>('app-compose-panel .send')!.click();
+  await settle(fixture);
+  await vi.advanceTimersByTimeAsync(5000);
+  await settle(fixture);
+
+  expect(sendDraft).toHaveBeenCalledOnce();
+  expect(page.querySelector('app-compose-panel app-command-error')).not.toBeNull();
+  expect(page.querySelector('app-compose-panel .send')?.textContent).toContain('Try again');
+});
+
 afterEach(() => vi.useRealTimers());

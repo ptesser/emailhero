@@ -146,6 +146,11 @@
         <source> Close, keeping the draft </source>
       </segment>
     </unit>
+    <unit id="compose.collapse">
+      <segment>
+        <source> Reduce to a bar </source>
+      </segment>
+    </unit>
     <unit id="compose.discard">
       <segment>
         <source> Delete the draft </source>
@@ -161,9 +166,24 @@
         <source> Delete </source>
       </segment>
     </unit>
+    <unit id="compose.dock">
+      <segment>
+        <source> Put it back under the message </source>
+      </segment>
+    </unit>
     <unit id="compose.drop-signature">
       <segment>
         <source> Remove the signature </source>
+      </segment>
+    </unit>
+    <unit id="compose.edit-fields">
+      <segment>
+        <source> Edit recipients and subject </source>
+      </segment>
+    </unit>
+    <unit id="compose.expand">
+      <segment>
+        <source> Use the whole pane </source>
       </segment>
     </unit>
     <unit id="compose.forwarded">
@@ -196,6 +216,11 @@
         <source>From</source>
       </segment>
     </unit>
+    <unit id="compose.hide-fields">
+      <segment>
+        <source> Hide the fields </source>
+      </segment>
+    </unit>
     <unit id="compose.quote">
       <segment>
         <source>Quoted message</source>
@@ -206,6 +231,16 @@
         <source>On <ph id="0" equiv="date" disp="date"/>, <ph id="1" equiv="sender" disp="from"/> wrote:</source>
       </segment>
     </unit>
+    <unit id="compose.resume">
+      <segment>
+        <source> Resume </source>
+      </segment>
+    </unit>
+    <unit id="compose.retry">
+      <segment>
+        <source>Try again</source>
+      </segment>
+    </unit>
     <unit id="compose.saved">
       <segment>
         <source>Draft saved at <ph id="0" equiv="INTERPOLATION" disp="{{ at | date: &apos;shortTime&apos; }}"/></source>
@@ -213,7 +248,7 @@
     </unit>
     <unit id="compose.send">
       <segment>
-        <source> Send </source>
+        <source>Send</source>
       </segment>
     </unit>
     <unit id="compose.subject">
@@ -244,6 +279,11 @@
     <unit id="compose.title-reply-all">
       <segment>
         <source>Reply to all</source>
+      </segment>
+    </unit>
+    <unit id="compose.to">
+      <segment>
+        <source>To</source>
       </segment>
     </unit>
     <unit id="dashboard.a-day">

@@ -127,6 +127,7 @@
         <app-compose-panel
           [opening]="writing.opening"
           [accounts]="senders()"
+          [failure]="sendFailure()"
           (sendAsked)="askSend($event)"
           (closed)="composing.set(null)"
         />
@@ -153,6 +154,7 @@
               [opening]="writing.opening"
               [accounts]="senders()"
               [original]="writing.original"
+              [failure]="sendFailure()"
               (sendAsked)="askSend($event)"
               (closed)="composing.set(null)"
             />

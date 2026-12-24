@@ -1,5 +1,5 @@
 import { MessageDetail } from '../../core/desktop';
-import { escapeHtml, mailBody, quoteHtml } from './mail-body';
+import { escapeHtml, mailBody, quoteHtml, shortName } from './mail-body';
 
 const message = {
   senderName: 'Bob <Verdi>',
@@ -45,4 +45,11 @@ it('joins what was written, the signature and the quote', () => {
     '<p>Grazie</p><br><div class="signature"><b>Ada</b></div><br><p>q</p>',
   );
   expect(mailBody('<p>Grazie</p>', null, '')).toBe('<p>Grazie</p>');
+});
+
+it('names a recipient by name when there is one', () => {
+  expect(shortName('Bob Verdi <bob@shop.example>')).toBe('Bob Verdi');
+  expect(shortName('"Verdi, Bob" <bob@shop.example>')).toBe('Verdi, Bob');
+  expect(shortName('<bob@shop.example>')).toBe('bob@shop.example');
+  expect(shortName('bob@shop.example')).toBe('bob@shop.example');
 });

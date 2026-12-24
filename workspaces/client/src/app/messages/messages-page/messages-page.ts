@@ -184,6 +184,8 @@ export class MessagesPage {
   protected readonly composing = signal<Composing | null>(null);
   /** A mail sent, while it can be taken back. */
   protected readonly pendingSend = signal<(SendRequest & Composing) | null>(null);
+  /** Why the mail in the composer did not leave. */
+  protected readonly sendFailure = signal<string | null>(null);
   protected readonly sendDelay = sendDelay;
 
   protected readonly listShown = computed(
@@ -205,6 +207,7 @@ export class MessagesPage {
   protected compose(kind: DraftKind, original: MessageDetail | null = null): void {
     const accountId = this.chosen().accountId ?? this.senders()[0]?.id;
     if (accountId === undefined) return;
+    this.sendFailure.set(null);
     this.composing.set({
       opening: { kind, messageId: original?.id ?? null, accountId },
       original,
@@ -233,11 +236,11 @@ export class MessagesPage {
     const pending = this.pendingSend();
     if (!pending) return;
     this.pendingSend.set(null);
-    this.error.set(null);
+    this.sendFailure.set(null);
     try {
       await this.desktop.sendDraft(pending.draft.id, pending.html);
     } catch (error) {
-      this.error.set(errorCode(error));
+      this.sendFailure.set(errorCode(error));
       this.composing.set({ opening: { draft: pending.draft }, original: pending.original });
     }
   }
