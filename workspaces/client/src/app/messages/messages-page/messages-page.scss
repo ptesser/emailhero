@@ -76,8 +76,13 @@ app-message-list {
 
 // a reply stays at the bottom of the pane, the message above it
 .reading.composing {
+  app-message-view {
+    min-block-size: 8rem;
+    overflow: hidden;
+  }
+
   app-compose-panel {
-    flex: none;
+    flex: 0 1 auto;
     max-block-size: 55%;
   }
 
