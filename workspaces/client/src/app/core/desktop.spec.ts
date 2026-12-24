@@ -92,6 +92,7 @@ it('calls the compose commands with the arguments they expect', async () => {
     signature: true,
     files: [],
     forwarded: [],
+    inlineQuote: false,
   };
 
   await desktop.setSignature(1, signature);

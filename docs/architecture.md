@@ -169,7 +169,9 @@ The window writes in the reading pane: a reply or a forward stays at the bottom 
 message, at most about half of it, with its text scrolling and Send in sight; it can be reduced to a
 bar or spread over the pane. A new mail takes the place of the message. A reply shows its recipients
 and subject in one line until they are to be changed. A mail that does not leave comes back with the
-reason and Try again. Opening a reply, a forward or a new mail again goes on with the draft kept for the same
+reason and Try again. A reply can bring the message answered into its text, one quote for each
+paragraph, to answer it point by point: each piece can be taken away or answered right under it, and
+the draft remembers that the quote is no longer to be added at the end. Opening a reply, a forward or a new mail again goes on with the draft kept for the same
 message, or the last new one. The editor is tiptap with the few marks mail asks for, as
 `@taiga-ui/editor` needs about forty packages of peers; the signature and the quoted message are shown
 in the isolated frame of message bodies.

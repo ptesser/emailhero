@@ -35,7 +35,7 @@ import { RichEditor } from '../../shared/rich-editor/rich-editor';
 import { MessageBody } from '../message-body/message-body';
 import { OutgoingFiles } from '../outgoing-files/outgoing-files';
 import { Recipients, RecipientFields } from '../recipient-fields/recipient-fields';
-import { mailBody, quoteHtml, shortName } from './mail-body';
+import { mailBody, quoteHtml, quotePieces, shortName } from './mail-body';
 
 /** A mail to begin, from a message or not, or a draft to go on with. */
 export type Opening =
@@ -125,13 +125,17 @@ export class ComposePanel {
   protected readonly signature = computed(() =>
     this.signatureOf.hasValue() ? this.signatureOf.value().html : '',
   );
-  protected readonly quote = computed(() => {
+  private readonly quoteDate = computed(() => {
     const original = this.original();
-    const kind = this.content()?.kind ?? 'new';
-    return original
-      ? quoteHtml(kind, original, formatDate(original.sentAt, 'medium', this.locale))
-      : '';
+    return original ? formatDate(original.sentAt, 'medium', this.locale) : '';
   });
+  protected readonly quote = computed(() =>
+    quoteHtml(this.content()?.kind ?? 'new', this.original(), this.quoteDate()),
+  );
+  /** A reply can bring the message in, to answer it piece by piece. */
+  protected readonly canCutQuote = computed(
+    () => this.foldable() && this.quote() !== '' && !this.content()?.inlineQuote,
+  );
   protected readonly recipients = computed<Recipients>(() => {
     const { to, cc, bcc } = this.content() ?? { to: [], cc: [], bcc: [] };
     return { to, cc, bcc };
@@ -191,6 +195,13 @@ export class ComposePanel {
     this.timer = setTimeout(() => void this.save(), savePause);
   }
 
+  protected cutQuote(): void {
+    const original = this.original();
+    if (!original) return;
+    const html = this.content()?.html ?? '';
+    this.update({ html: html + quotePieces(original, this.quoteDate()), inlineQuote: true });
+  }
+
   protected changeAccount(accountId: number): void {
     this.accountId.set(accountId);
     this.update({});
@@ -225,7 +236,8 @@ export class ComposePanel {
     const draft = await this.save();
     if (draft) {
       const signature = content.signature ? this.signature() : null;
-      this.sendAsked.emit({ draft, html: mailBody(content.html, signature, this.quote()) });
+      const quote = content.inlineQuote ? '' : this.quote();
+      this.sendAsked.emit({ draft, html: mailBody(content.html, signature, quote) });
     }
   }
 

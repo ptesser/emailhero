@@ -21,6 +21,20 @@ function bodyOf(message: MessageDetail): string {
   return page.body.innerHTML;
 }
 
+/** The text of a message, a blank line between its blocks. */
+function textOf(message: MessageDetail): string {
+  if (!message.html) {
+    return message.text;
+  }
+  const page = new DOMParser().parseFromString(message.html, 'text/html');
+  page.querySelectorAll('style, script, head').forEach((node) => node.remove());
+  page.querySelectorAll('br').forEach((node) => node.replaceWith('\n'));
+  page
+    .querySelectorAll('p, div, li, tr, h1, h2, h3, h4, h5, h6, blockquote, pre, table')
+    .forEach((node) => node.append('\n\n'));
+  return page.body.textContent ?? '';
+}
+
 function sender(message: MessageDetail): string {
   return message.senderName
     ? `${message.senderName} <${message.senderAddress}>`
@@ -34,8 +48,7 @@ export function quoteHtml(kind: DraftKind, message: MessageDetail | null, date: 
   }
   const from = escapeHtml(sender(message));
   if (kind !== 'forward') {
-    const header = $localize`:@@compose.quote-header:On ${date}:date:, ${from}:sender: wrote:`;
-    return `<p>${header}</p><blockquote style="margin:0 0 0 0.8ex;border-left:1px solid #ccc;padding-left:1ex">${bodyOf(message)}</blockquote>`;
+    return `<p>${replyHeader(message, date)}</p><blockquote style="margin:0 0 0 0.8ex;border-left:1px solid #ccc;padding-left:1ex">${bodyOf(message)}</blockquote>`;
   }
   const to = escapeHtml(
     message.recipients
@@ -51,6 +64,24 @@ export function quoteHtml(kind: DraftKind, message: MessageDetail | null, date: 
     `${$localize`:@@compose.forwarded-to:To:`} ${to}`,
   ];
   return `<p>${lines.join('<br>')}</p>${bodyOf(message)}`;
+}
+
+function replyHeader(message: MessageDetail, date: string): string {
+  const from = escapeHtml(sender(message));
+  return $localize`:@@compose.quote-header:On ${date}:date:, ${from}:sender: wrote:`;
+}
+
+/** The message answered, one quote for each paragraph, to answer between them. */
+export function quotePieces(message: MessageDetail, date: string): string {
+  const pieces = textOf(message)
+    .split(/\n\s*\n/)
+    .map((piece) => piece.replace(/[ \t]+/g, ' ').trim())
+    .filter(Boolean)
+    .map(
+      (piece) =>
+        `<blockquote><p>${escapeHtml(piece).replace(/\s*\n\s*/g, '<br>')}</p></blockquote>`,
+    );
+  return `<p>${replyHeader(message, date)}</p>${pieces.join('')}`;
 }
 
 /** The body as the reader sees it: what the user wrote, the signature, the quoted message. */

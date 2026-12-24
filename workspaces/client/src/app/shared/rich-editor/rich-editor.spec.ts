@@ -58,3 +58,31 @@ it('takes in HTML changed from outside', async () => {
 
   expect(editor.querySelector('[role="textbox"]')?.textContent).toBe('Dopo');
 });
+
+const pieces =
+  '<p>Bob wrote:</p><blockquote><p>Uno</p></blockquote><blockquote><p>Due</p></blockquote>';
+
+it('takes a quoted piece away', async () => {
+  const { fixture, editor } = await render(pieces);
+  const changed = vi.fn();
+  fixture.componentInstance.html.subscribe(changed);
+
+  editor.querySelector<HTMLButtonElement>('.piece .remove')!.click();
+  await fixture.whenStable();
+
+  const html = changed.mock.lastCall![0] as string;
+  expect(html).not.toContain('Uno');
+  expect(html).toMatch(/<blockquote style="[^"]*border-left/);
+  expect(html).toContain('Due');
+});
+
+it('opens a line to answer right under a quoted piece', async () => {
+  const { fixture, editor } = await render(pieces);
+  const changed = vi.fn();
+  fixture.componentInstance.html.subscribe(changed);
+
+  editor.querySelector<HTMLButtonElement>('.piece .answer')!.click();
+  await fixture.whenStable();
+
+  expect(changed.mock.lastCall![0]).toMatch(/Uno<\/p><\/blockquote><p><\/p><blockquote/);
+});

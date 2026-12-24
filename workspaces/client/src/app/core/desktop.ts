@@ -489,6 +489,8 @@ export interface DraftContent {
   signature: boolean;
   files: OutgoingFile[];
   forwarded: ForwardedFile[];
+  /** The quoted message is in `html`, cut into pieces answered one by one. */
+  inlineQuote: boolean;
 }
 
 export interface StartedDraft {

@@ -180,6 +180,12 @@
         <target> Riduci a barra </target>
       </segment>
     </unit>
+    <unit id="compose.cut-quote">
+      <segment state="translated">
+        <source> Reply point by point </source>
+        <target> Rispondi punto per punto </target>
+      </segment>
+    </unit>
     <unit id="compose.discard">
       <segment state="translated">
         <source> Delete the draft </source>
@@ -1722,6 +1728,12 @@
         <target>Indirizzo del link</target>
       </segment>
     </unit>
+    <unit id="rich-editor.answer-here">
+      <segment state="translated">
+        <source>Reply here</source>
+        <target>Rispondi qui</target>
+      </segment>
+    </unit>
     <unit id="rich-editor.bold">
       <segment state="translated">
         <source> Bold </source>
@@ -1750,6 +1762,12 @@
       <segment state="translated">
         <source> Numbered list </source>
         <target> Elenco numerato </target>
+      </segment>
+    </unit>
+    <unit id="rich-editor.remove-piece">
+      <segment state="translated">
+        <source>Remove this piece</source>
+        <target>Togli questo pezzo</target>
       </segment>
     </unit>
     <unit id="rich-editor.unlink">

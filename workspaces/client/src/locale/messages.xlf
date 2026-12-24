@@ -151,6 +151,11 @@
         <source> Reduce to a bar </source>
       </segment>
     </unit>
+    <unit id="compose.cut-quote">
+      <segment>
+        <source> Reply point by point </source>
+      </segment>
+    </unit>
     <unit id="compose.discard">
       <segment>
         <source> Delete the draft </source>
@@ -1436,6 +1441,11 @@
         <source>Link address</source>
       </segment>
     </unit>
+    <unit id="rich-editor.answer-here">
+      <segment>
+        <source>Reply here</source>
+      </segment>
+    </unit>
     <unit id="rich-editor.bold">
       <segment>
         <source> Bold </source>
@@ -1459,6 +1469,11 @@
     <unit id="rich-editor.numbers">
       <segment>
         <source> Numbered list </source>
+      </segment>
+    </unit>
+    <unit id="rich-editor.remove-piece">
+      <segment>
+        <source>Remove this piece</source>
       </segment>
     </unit>
     <unit id="rich-editor.unlink">

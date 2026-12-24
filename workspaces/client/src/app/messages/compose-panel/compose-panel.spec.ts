@@ -22,6 +22,7 @@ const reply: DraftContent = {
   signature: true,
   files: [],
   forwarded: [],
+  inlineQuote: false,
 };
 
 const original = {
@@ -238,4 +239,30 @@ it('makes the sender choice as wide as the longest address', async () => {
   expect(panel.querySelector<HTMLElement>('app-choice-select')?.style.inlineSize).toBe(
     `calc(${longer.email.length}ch + 5rem)`,
   );
+});
+
+it('brings the message into a reply to answer it point by point', async () => {
+  const { fixture, panel, sendAsked, saveDraft } = await render(opening);
+
+  panel.querySelector<HTMLButtonElement>('.cut-quote')!.click();
+  await settle(fixture);
+  expect(panel.querySelector('app-rich-editor .piece')?.textContent).toContain('Ecco la fattura');
+  expect(panel.querySelector('.quote')).toBeNull();
+  expect(panel.querySelector('.cut-quote')).toBeNull();
+
+  panel.querySelector<HTMLButtonElement>('.send')!.click();
+  await settle(fixture);
+
+  expect(saveDraft.mock.lastCall![2].inlineQuote).toBe(true);
+  const [{ html }] = sendAsked.mock.calls[0];
+  expect(html.match(/<blockquote/g)).toHaveLength(1);
+  expect(html).toContain('Ecco la fattura');
+});
+
+it('offers no point by point answer to a forward', async () => {
+  const { panel } = await render(opening, {
+    startDraft: async () => ({ accountId: 1, content: { ...reply, kind: 'forward', to: [] } }),
+  });
+
+  expect(panel.querySelector('.cut-quote')).toBeNull();
 });

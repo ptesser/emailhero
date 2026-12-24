@@ -169,7 +169,21 @@
             </button>
           }
         }
-        @if (quote()) {
+        @if (canCutQuote()) {
+          <button
+            tuiButton
+            type="button"
+            size="xs"
+            appearance="flat"
+            iconStart="@tui.messages-square"
+            class="cut-quote"
+            (click)="cutQuote()"
+            i18n="@@compose.cut-quote"
+          >
+            Reply point by point
+          </button>
+        }
+        @if (quote() && !mail.inlineQuote) {
           <details class="quote">
             <summary i18n="@@compose.quote">Quoted message</summary>
             <app-message-body [html]="quote()" text="" />

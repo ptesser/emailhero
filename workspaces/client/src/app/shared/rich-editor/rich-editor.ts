@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiTextfield } from '@taiga-ui/core';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import { quotePiece } from './quote-piece';
 
 interface Marks {
   bold: boolean;
@@ -23,6 +24,11 @@ interface Marks {
   bullets: boolean;
   numbers: boolean;
 }
+
+const pieceLabels = {
+  answer: $localize`:@@rich-editor.answer-here:Reply here`,
+  remove: $localize`:@@rich-editor.remove-piece:Remove this piece`,
+};
 
 const none: Marks = { bold: false, italic: false, link: false, bullets: false, numbers: false };
 
@@ -64,6 +70,7 @@ export class RichEditor {
             underline: false,
             link: { openOnClick: false, autolink: true, defaultProtocol: 'https' },
           }),
+          quotePiece(pieceLabels),
         ],
         content: this.html(),
         editorProps: {

@@ -347,6 +347,7 @@ const draftContent = {
   signature: false,
   files: [],
   forwarded: [],
+  inlineQuote: false,
 };
 
 function composeDesktop() {

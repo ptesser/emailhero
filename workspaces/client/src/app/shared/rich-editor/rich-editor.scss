@@ -36,6 +36,48 @@
   a {
     color: var(--tui-text-action);
   }
+
+  .piece {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-block-end: 0.5rem;
+  }
+
+  blockquote {
+    flex: 1;
+    margin: 0;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 3px solid var(--tui-border-normal);
+    color: var(--tui-text-secondary);
+
+    p:last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  .piece-tools {
+    display: flex;
+    flex: none;
+    gap: 0.25rem;
+  }
+
+  .piece-tools button {
+    padding: 0.125rem 0.5rem;
+    border: 1px dashed var(--tui-border-normal);
+    border-radius: var(--tui-radius-s);
+    background: none;
+    color: var(--tui-text-action);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .piece-tools .remove {
+    border-style: solid;
+    border-color: transparent;
+    color: var(--tui-text-secondary);
+  }
 }
 
 :host:focus-within {
