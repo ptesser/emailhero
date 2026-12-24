@@ -65,7 +65,7 @@ app-message-list {
 
 .search {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
 
   app-message-search {
