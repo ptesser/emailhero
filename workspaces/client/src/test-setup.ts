@@ -14,3 +14,8 @@ document.execCommand ??= (command: string, _ui?: boolean, text?: string) => {
   field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: command }));
   return true;
 };
+
+// nor layout, which the editor and the chip field ask for when they scroll to the caret
+Element.prototype.scrollTo ??= () => undefined;
+Range.prototype.getClientRects ??= () => [] as never;
+Range.prototype.getBoundingClientRect ??= () => new DOMRect();
