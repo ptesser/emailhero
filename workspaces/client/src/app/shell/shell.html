@@ -48,6 +48,7 @@
     <footer>
       <app-sync-note [syncs]="syncs()" />
       <app-language-switch [current]="language.current" (languageChange)="language.use($event)" />
+      <app-theme-switch [current]="theme.theme()" (themeChange)="theme.use($event)" />
     </footer>
     <div
       class="resizer"

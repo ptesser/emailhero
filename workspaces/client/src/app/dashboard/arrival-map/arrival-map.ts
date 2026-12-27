@@ -1,8 +1,8 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 
-/** From nothing to the most, one hue. */
-const ramp = ['#eef1fb', '#c9d3f3', '#93a6e6', '#526ed3', '#314692'];
+/** From nothing to the most, one hue: the steps are in the style, a set for each theme. */
+const ramp = [0, 1, 2, 3, 4].map((step) => `var(--step-${step})`);
 const monday = new Date(2024, 0, 1);
 
 interface Slot {

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { invoke, isTauri } from '@tauri-apps/api/core';
+import { getCurrentWindow, Theme } from '@tauri-apps/api/window';
 
 export interface AppInfo {
   version: string;
@@ -244,6 +245,11 @@ export class Desktop {
 
   appInfo(): Promise<AppInfo> {
     return invoke('app_info');
+  }
+
+  /** The look of the title bar; null follows macOS. */
+  useWindowTheme(theme: Theme | null): Promise<void> {
+    return getCurrentWindow().setTheme(theme);
   }
 
   googleClient(): Promise<GoogleClientInfo | null> {

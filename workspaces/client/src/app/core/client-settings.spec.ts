@@ -5,13 +5,14 @@ afterEach(() => localStorage.clear());
 
 it('carries the known settings and nothing else', () => {
   localStorage.setItem('language', 'it');
+  localStorage.setItem('tuiDark', 'true');
   localStorage.setItem('filters', '{"place":"all"}');
   localStorage.setItem('topic', 'fatture');
   const settings = TestBed.inject(ClientSettings);
 
   // other spec files share the storage, and may still write to it
   const read = settings.read();
-  expect(read).toMatchObject({ language: 'it', filters: '{"place":"all"}' });
+  expect(read).toMatchObject({ language: 'it', tuiDark: 'true', filters: '{"place":"all"}' });
   expect(read).not.toHaveProperty('topic');
 
   localStorage.clear();

@@ -1796,6 +1796,26 @@
         <source>Tags</source>
       </segment>
     </unit>
+    <unit id="theme.dark">
+      <segment>
+        <source>Dark</source>
+      </segment>
+    </unit>
+    <unit id="theme.label">
+      <segment>
+        <source>Theme</source>
+      </segment>
+    </unit>
+    <unit id="theme.light">
+      <segment>
+        <source>Light</source>
+      </segment>
+    </unit>
+    <unit id="theme.system">
+      <segment>
+        <source>System</source>
+      </segment>
+    </unit>
     <unit id="topic-graph.legend">
       <segment>
         <source> Each circle is a conversation: the more messages, the larger; the colour is its first tag. Lines join similar conversations, thicker when they are closer. Point at a circle to see its name. </source>

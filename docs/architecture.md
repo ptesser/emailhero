@@ -12,6 +12,13 @@ content, metadata, attachments, or tokens leave the machine without explicit use
 - **Languages**: English and Italian, with every UI string translatable from the first page. Angular
   native i18n makes one build per language (English at `/`, Italian at `/it/`). The app opens in the
   language of the system until the user picks one; switching reloads the window.
+- **Themes**: light and a soft dark one (charcoal `#1f2026`, off-white text, the same high contrast),
+  chosen at the bottom of the sidebar: System (the default, following macOS while the app is open),
+  Light or Dark. Taiga's dark mode keeps the choice in the window's storage and puts the theme on the
+  page; the title bar follows it through the window's only permission, `core:window:allow-set-theme`.
+  HTML mail stays on its own light sheet, as its sender drew it; plain-text mail follows the theme.
+  In the dark theme the undo notices turn light, and Gmail label colours become a tint under light
+  text.
 - **Shared core**: Rust library crate (`workspaces/core`) consumed by the Tauri shell in
   `workspaces/client/src-tauri` so future CLI or companion tools can reuse sync, search, analytics,
   AI, and export/import logic directly.
@@ -137,7 +144,7 @@ or sends `messages.untrash`; the history then brings the message back. Tags and 
 `workspace.db`, ready for the message if it comes back from the trash. In the list, each row shows
 its quick actions over the time, under the pointer or with the focus: mark read or unread, open in
 Gmail, delete. A conversation's act on all its messages, a reply's on that reply only; the open
-message has its own Delete. Nothing asks first: a dark notice at the bottom tells how many messages
+message has its own Delete. Nothing asks first: a notice at the bottom, in the opposite theme, tells how many messages
 went and offers Undo for 8 seconds, paused while the pointer rests on it, with a bar for the time
 left, or the seconds when motion is reduced. A new deletion replaces the notice, and Undo takes
 back only the last one.

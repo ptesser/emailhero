@@ -4,6 +4,7 @@ import { provideTaiga } from '@taiga-ui/core';
 import { Desktop } from '../core/desktop';
 import { LanguageSettings } from '../core/language';
 import { MailFilters } from '../core/mail-filters';
+import { ThemeSettings } from '../core/theme-settings';
 import { choose, menu } from '../shared/choice-select/choice-select.testing';
 import { Shell } from './shell';
 
@@ -20,6 +21,7 @@ async function render(available: boolean) {
         useValue: {
           available,
           syncStatus: async () => [],
+          useWindowTheme: async () => undefined,
           gmailLabels: async () => [
             { name: 'Clienti', background: '#16a765', text: '#ffffff', messages: 2 },
           ],
@@ -61,6 +63,15 @@ it('hands the chosen language to the settings', async () => {
   choose(menu(fixture, 'Language'), 'Italiano');
 
   expect(use).toHaveBeenCalledWith('it');
+});
+
+it('hands the chosen theme to the settings', async () => {
+  const { fixture, shell } = await render(true);
+
+  shell.querySelector<HTMLElement>('[aria-label="Theme"] button:last-child')!.click();
+  await fixture.whenStable();
+
+  expect(TestBed.inject(ThemeSettings).theme()).toBe('dark');
 });
 
 it('shows the pages in the desktop app and asks for it in a plain browser', async () => {

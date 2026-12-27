@@ -12,10 +12,12 @@ import { TuiButton, TuiIcon } from '@taiga-ui/core';
 import { Desktop } from '../core/desktop';
 import { LanguageSettings } from '../core/language';
 import { MailFilters } from '../core/mail-filters';
+import { ThemeSettings } from '../core/theme-settings';
 import { sidebarWidths, ViewSettings } from '../core/view-settings';
 import { LabelNav } from './label-nav/label-nav';
 import { LanguageSwitch } from './language-switch/language-switch';
 import { SyncNote } from './sync-note/sync-note';
+import { ThemeSwitch } from './theme-switch/theme-switch';
 
 const refreshEvery = 30_000;
 
@@ -28,6 +30,7 @@ const refreshEvery = 30_000;
     RouterLinkActive,
     RouterOutlet,
     SyncNote,
+    ThemeSwitch,
     TuiButton,
     TuiIcon,
     TuiResizable,
@@ -40,6 +43,7 @@ const refreshEvery = 30_000;
 export class Shell {
   protected readonly desktop = inject(Desktop);
   protected readonly language = inject(LanguageSettings);
+  protected readonly theme = inject(ThemeSettings);
   protected readonly view = inject(ViewSettings);
   protected readonly filters = inject(MailFilters);
   private readonly router = inject(Router);

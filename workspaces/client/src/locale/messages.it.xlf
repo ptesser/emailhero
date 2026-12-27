@@ -2154,6 +2154,30 @@
         <target>Tag</target>
       </segment>
     </unit>
+    <unit id="theme.dark">
+      <segment state="translated">
+        <source>Dark</source>
+        <target>Scuro</target>
+      </segment>
+    </unit>
+    <unit id="theme.label">
+      <segment state="translated">
+        <source>Theme</source>
+        <target>Tema</target>
+      </segment>
+    </unit>
+    <unit id="theme.light">
+      <segment state="translated">
+        <source>Light</source>
+        <target>Chiaro</target>
+      </segment>
+    </unit>
+    <unit id="theme.system">
+      <segment state="translated">
+        <source>System</source>
+        <target>Sistema</target>
+      </segment>
+    </unit>
     <unit id="topic-graph.legend">
       <segment state="translated">
         <source> Each circle is a conversation: the more messages, the larger; the colour is its first tag. Lines join similar conversations, thicker when they are closer. Point at a circle to see its name. </source>

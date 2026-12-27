@@ -1,0 +1,7 @@
+<span aria-hidden="true">{{ label }}</span>
+<app-choice-group
+  [label]="label"
+  [choices]="themes"
+  [selected]="current()"
+  (chosen)="themeChange.emit($event)"
+/>

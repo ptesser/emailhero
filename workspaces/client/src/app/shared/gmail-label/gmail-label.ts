@@ -10,8 +10,8 @@ import { readableText } from './readable-text';
   styleUrl: './gmail-label.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[style.background]': 'label().background',
-    '[style.color]': 'text()',
+    '[style.--label-background]': 'label().background',
+    '[style.--label-text]': 'text()',
     '[class.coloured]': 'label().background !== null',
   },
 })

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { clearMocks, mockIPC } from '@tauri-apps/api/mocks';
+import { clearMocks, mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import { Desktop, errorCode } from './desktop';
 
 afterEach(() => clearMocks());
@@ -9,6 +9,21 @@ it('reads the app info from the shell', async () => {
   mockIPC((command) => (command === 'app_info' ? info : undefined));
 
   expect(await TestBed.inject(Desktop).appInfo()).toEqual(info);
+});
+
+it('gives the title bar the theme of the app, or lets macOS choose it', async () => {
+  const calls: [string, unknown][] = [];
+  mockWindows('main');
+  mockIPC((command, args) => void calls.push([command, args]));
+  const desktop = TestBed.inject(Desktop);
+
+  await desktop.useWindowTheme('dark');
+  await desktop.useWindowTheme(null);
+
+  expect(calls).toEqual([
+    ['plugin:window|set_theme', { label: 'main', value: 'dark' }],
+    ['plugin:window|set_theme', { label: 'main', value: null }],
+  ]);
 });
 
 it('calls the account commands with the arguments they expect', async () => {

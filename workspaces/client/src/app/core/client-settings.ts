@@ -1,8 +1,11 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
+import { TUI_DARK_MODE_DEFAULT_KEY } from '@taiga-ui/core';
 
 /** The entries of the window's storage that an export carries; the last topic stays behind. */
 const keys = [
   'language',
+  // the theme, where Taiga keeps it
+  TUI_DARK_MODE_DEFAULT_KEY,
   'layout',
   'grouping',
   'sidebar',
@@ -10,7 +13,7 @@ const keys = [
   'sidebarWidth',
   'waitingLabel',
   'filters',
-] as const;
+];
 
 /** The settings this window keeps on this computer, as an export carries them. */
 @Injectable({ providedIn: 'root' })

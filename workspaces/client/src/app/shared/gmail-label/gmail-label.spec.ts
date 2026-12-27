@@ -14,21 +14,21 @@ describe('GmailLabelView', () => {
     const element = render({ name: 'Clienti', background: '#285bac', text: '#ffffff' });
 
     expect(element.textContent).toContain('Clienti');
-    expect(element.style.background).toBe('rgb(40, 91, 172)');
-    expect(element.style.color).toBe('rgb(255, 255, 255)');
+    expect(element.style.getPropertyValue('--label-background')).toBe('#285bac');
+    expect(element.style.getPropertyValue('--label-text')).toBe('#ffffff');
     expect(element.classList).toContain('coloured');
   });
 
   it('makes the text readable where the colours of Gmail are not', () => {
     const element = render({ name: 'Fornitori', background: '#fad165', text: '#ffffff' });
 
-    expect(element.style.color).toBe('rgb(27, 31, 59)');
+    expect(element.style.getPropertyValue('--label-text')).toBe('#1b1f3b');
   });
 
   it('keeps the colours of the app when Gmail has none', () => {
     const element = render({ name: 'Viaggi', background: null, text: null });
 
-    expect(element.style.background).toBe('');
+    expect(element.style.getPropertyValue('--label-background')).toBe('');
     expect(element.classList).not.toContain('coloured');
   });
 

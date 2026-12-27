@@ -14,6 +14,14 @@
 
 :host.coloured {
   border-color: transparent;
+  background: var(--label-background);
+  color: var(--label-text);
+}
+
+// the colours of Gmail are made for a light page: on a dark one only a tint of them, under light text
+:host-context([tuiTheme='dark']).coloured {
+  background: color-mix(in srgb, var(--label-background) 28%, var(--tui-background-base));
+  color: var(--tui-text-primary);
 }
 
 tui-icon {

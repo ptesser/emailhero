@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window calls the commands of this app and nothing else.",
+  "description": "The main window calls the commands of this app, and sets the theme of its own title bar.",
   "windows": ["main"],
-  "permissions": []
+  "permissions": ["core:window:allow-set-theme"]
 }

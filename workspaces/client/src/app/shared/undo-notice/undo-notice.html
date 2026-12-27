@@ -2,7 +2,7 @@
   <div
     class="notice"
     role="status"
-    tuiTheme="dark"
+    [attr.tuiTheme]="dark() ? 'light' : 'dark'"
     (mouseenter)="held.set(true)"
     (mouseleave)="held.set(false)"
     (focusin)="held.set(true)"

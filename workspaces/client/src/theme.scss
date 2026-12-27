@@ -10,12 +10,39 @@ body {
 }
 
 :root {
-  // more contrast than Taiga's light theme: secondary text at about 8:1, borders that show
-  --tui-text-secondary: rgba(27, 31, 59, 0.8);
-  --tui-border-normal: rgba(0, 0, 0, 0.24);
-  --app-current-text: #2f4699;
   --tui-font-text: system-ui, sans-serif;
   --tui-font-heading: system-ui, sans-serif;
   --tui-typography-family-text: system-ui, sans-serif;
   --tui-typography-family-display: system-ui, sans-serif;
+}
+
+:root,
+[tuiTheme='light'] {
+  // more contrast than Taiga's light theme: secondary text at about 8:1, borders that show
+  --tui-text-secondary: rgba(27, 31, 59, 0.8);
+  --tui-border-normal: rgba(0, 0, 0, 0.24);
+  --app-current-text: #2f4699;
+}
+
+// Taiga puts it on the body when macOS is dark or the user chose dark
+[tuiTheme='dark'] {
+  // charcoal rather than black, and text a little off white, to glare less; contrast as high
+  --tui-background-base: #1f2026;
+  --tui-background-base-alt: #191a1f;
+  --tui-background-elevation-1: #26272e;
+  --tui-background-elevation-2: #2b2c33;
+  --tui-background-elevation-3: #31323a;
+  --tui-text-primary: #e6e7ec;
+  --tui-text-secondary: rgba(230, 231, 236, 0.78);
+  --tui-text-tertiary: rgba(230, 231, 236, 0.64);
+  --tui-text-action: #8ea4ff;
+  --tui-text-action-hover: #aebdff;
+  --tui-border-normal: rgba(255, 255, 255, 0.2);
+  --app-current-text: #aebdff;
+}
+
+// what shows past the edges of the page when it bounces
+:root:has(> body[tuiTheme='dark']) {
+  color-scheme: dark;
+  background: #1f2026;
 }

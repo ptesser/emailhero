@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TUI_DARK_MODE } from '@taiga-ui/core';
 import { UndoNotice } from './undo-notice';
 
 @Component({
@@ -21,6 +22,7 @@ class Host {
 }
 
 afterEach(() => vi.useRealTimers());
+beforeEach(() => localStorage.clear());
 
 it('tells the user closing it apart from the time running out', () => {
   vi.useFakeTimers();
@@ -40,4 +42,18 @@ it('tells the user closing it apart from the time running out', () => {
   expect(host.elapsed).toHaveBeenCalledOnce();
   vi.advanceTimersByTime(1000);
   expect(host.elapsed).toHaveBeenCalledOnce();
+});
+
+it('takes the opposite theme of the app, to stand out of it', () => {
+  const fixture = TestBed.createComponent(Host);
+  fixture.componentInstance.shown.set(1);
+  fixture.detectChanges();
+  const theme = () =>
+    (fixture.nativeElement as HTMLElement).querySelector('.notice')?.getAttribute('tuiTheme');
+  expect(theme()).toBe('dark');
+
+  TestBed.inject(TUI_DARK_MODE).set(true);
+  fixture.detectChanges();
+
+  expect(theme()).toBe('light');
 });

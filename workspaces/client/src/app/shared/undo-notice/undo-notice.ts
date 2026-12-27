@@ -10,7 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { TuiButton, TuiIcon } from '@taiga-ui/core';
+import { TUI_DARK_MODE, TuiButton, TuiIcon } from '@taiga-ui/core';
 
 const tick = 200;
 
@@ -43,6 +43,8 @@ export class UndoNotice {
   protected readonly seconds = computed(() => Math.ceil(this.left() / 1000));
   protected readonly share = computed(() => (this.left() / this.duration()) * 100);
   protected readonly reduced = signal(false);
+  /** The notice takes the opposite theme of the app, to stand out of it. */
+  protected readonly dark = inject(TUI_DARK_MODE);
 
   constructor() {
     effect(() => {
