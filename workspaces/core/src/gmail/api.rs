@@ -5,7 +5,7 @@ use std::{
 };
 
 use oauth2::reqwest::{Method, StatusCode, blocking::Client};
-use serde::{Deserialize, de::DeserializeOwned};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 use super::{SyncError, message::ApiMessage};
@@ -51,7 +51,7 @@ pub struct Label {
     pub color: Option<LabelColor>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LabelColor {
     pub background_color: Option<String>,
@@ -237,6 +237,42 @@ impl<'a> GmailClient<'a> {
         Ok(())
     }
 
+    /// Makes a label shown in the list of labels and on the messages; returns its id.
+    pub fn create_label(
+        &mut self,
+        name: &str,
+        color: Option<&LabelColor>,
+    ) -> Result<String, SyncError> {
+        let body = json!({
+            "name": name, "color": color,
+            "labelListVisibility": "labelShow", "messageListVisibility": "show",
+        });
+        let answer = self.call(Method::POST, "labels", &[], Some(&body), 5)?;
+        let label: MessageId = serde_json::from_str(&answer).map_err(google::network)?;
+        Ok(label.id)
+    }
+
+    /// Renames a label, and changes its colour when given.
+    pub fn update_label(
+        &mut self,
+        id: &str,
+        name: &str,
+        color: Option<&LabelColor>,
+    ) -> Result<(), SyncError> {
+        let body = match color {
+            Some(color) => json!({ "name": name, "color": color }),
+            None => json!({ "name": name }),
+        };
+        self.call(Method::PATCH, &format!("labels/{id}"), &[], Some(&body), 5)?;
+        Ok(())
+    }
+
+    /// Gmail takes the label off every message.
+    pub fn delete_label(&mut self, id: &str) -> Result<(), SyncError> {
+        self.call(Method::DELETE, &format!("labels/{id}"), &[], None, 5)?;
+        Ok(())
+    }
+
     /// Moves a message to the trash, or takes it back out.
     pub fn trash(&mut self, id: &str, trashed: bool) -> Result<(), SyncError> {
         let action = if trashed { "trash" } else { "untrash" };
@@ -364,6 +400,7 @@ impl<'a> GmailClient<'a> {
                     return Err(google::network(error).into());
                 }
                 Ok((StatusCode::NOT_FOUND, _)) => return Err(SyncError::NotFound),
+                Ok((StatusCode::CONFLICT, _)) => return Err(SyncError::Conflict),
                 Ok((StatusCode::UNAUTHORIZED, _)) if !renewed => {
                     renewed = true;
                     self.access_token = None;

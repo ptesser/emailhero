@@ -270,7 +270,7 @@ fn message_ref(transaction: &Transaction, message_id: i64) -> Result<i64, Annota
 }
 
 /// An account is kept after its removal only for the messages that still carry something.
-fn forget_unused_messages(transaction: &Transaction) -> rusqlite::Result<()> {
+pub(crate) fn forget_unused_messages(transaction: &Transaction) -> rusqlite::Result<()> {
     transaction.execute(
         "DELETE FROM message_refs
          WHERE NOT EXISTS (SELECT 1 FROM notes n WHERE n.message_ref_id = message_refs.id)

@@ -9,8 +9,9 @@ use crate::{
     accounts::connect_google,
     auth::google::{Authorization, GoogleClient, GoogleCredentials},
     gmail::{
-        SyncStatus, Trashed, attachments, mark, mark_conversation_read, status, trash_conversation,
-        trash_message, untrash,
+        Accounts, LabelColor, LabelError, Mark, Marked, SyncStatus, Trashed, attachments,
+        create_label, delete_label, edit_label, mark, mark_conversation_read, mark_conversations,
+        palette, status, tag_to_label, trash_conversation, trash_message, untrash,
     },
     secrets::testing::MemorySecrets,
 };
@@ -412,7 +413,7 @@ impl Fixture {
     }
 
     fn changes_left(&self) -> Vec<String> {
-        self.column("SELECT remote_message_id || ' ' || unread FROM cache.label_changes")
+        self.column("SELECT remote_message_id || ' ' || added FROM cache.label_changes")
     }
 
     fn change_labels(&mut self, status: usize, body: &Value, response: Value) -> Mock {
@@ -752,4 +753,288 @@ fn does_not_take_back_what_belongs_to_an_account_no_longer_here() {
         messages: vec!["m1".into()],
     };
     assert_eq!(untrash(&mut fixture.database, &gone).unwrap(), None);
+}
+
+impl Fixture {
+    fn user_labels(&self) -> Vec<String> {
+        self.column(
+            "SELECT name || ' ' || coalesce(change, '-') FROM cache.labels
+             WHERE NOT is_system ORDER BY name",
+        )
+    }
+
+    fn label_call(&mut self, method: &str, path: &str, body: Value, answer: Value) -> Mock {
+        self.gmail
+            .mock(method, format!("/gmail/v1/users/me/{path}").as_str())
+            .match_body(Matcher::PartialJson(body))
+            .with_status(200)
+            .with_body(answer.to_string())
+            .create()
+    }
+
+    /// Gmail after the first sync, with these labels besides the system ones.
+    fn later_with(&mut self, labels: Value) {
+        self.gmail.reset();
+        self.token(200, json!({ "access_token": "at", "token_type": "Bearer" }));
+        let mut all = vec![json!({ "id": "INBOX", "name": "INBOX", "type": "system" })];
+        all.extend(labels.as_array().unwrap().iter().cloned());
+        self.answer("labels", &[], json!({ "labels": all }));
+        self.history("10", "10", json!([]));
+    }
+
+    fn mark(&mut self, id: &str, mark: Mark, added: bool) -> Marked {
+        let id = self.id_of(id);
+        mark_conversations(&mut self.database, &[id], &mark, added).unwrap()
+    }
+}
+
+fn clienti() -> Value {
+    json!({ "id": "Label_7", "name": "Clienti", "type": "user" })
+}
+
+#[test]
+fn puts_a_label_on_the_whole_conversation_here_at_once_and_on_gmail_at_the_sync() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let (m1, account) = (fixture.id_of("m1"), fixture.account);
+
+    let marked = fixture.mark("m1", Mark::Label("clienti".into()), true);
+
+    assert_eq!(
+        marked,
+        Marked {
+            accounts: vec![account],
+            changed: vec![m1]
+        }
+    );
+    assert_eq!(fixture.labels_of("m2"), ["INBOX", "Label_7"]);
+    let again = fixture.mark("m2", Mark::Label("Clienti".into()), true);
+    assert!(again.changed.is_empty(), "nothing changed the second time");
+
+    fixture.later_with(json!([clienti()]));
+    let body = json!({ "ids": ["m1", "m2"], "addLabelIds": ["Label_7"], "removeLabelIds": [] });
+    let sent = fixture.change_labels(204, &body, json!(""));
+    fixture.sync().unwrap();
+    sent.assert();
+    assert!(fixture.changes_left().is_empty());
+}
+
+#[test]
+fn archives_stars_and_takes_a_label_off() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+
+    fixture.mark("m2", Mark::Inbox, false);
+    fixture.mark("m2", Mark::Starred, true);
+
+    assert_eq!(fixture.labels_of("m1"), ["STARRED"]);
+    let undone = fixture.mark("m1", Mark::Label("Clienti".into()), false);
+    assert!(undone.changed.is_empty() && undone.accounts.is_empty());
+}
+
+#[test]
+fn makes_on_gmail_a_label_made_here_before_putting_it_on_the_messages() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    fixture.mark("m1", Mark::Label("Viaggi/Roma".into()), true);
+    assert_eq!(
+        fixture.user_labels(),
+        ["Clienti -", "Viaggi save", "Viaggi/Roma save"]
+    );
+
+    fixture.later_with(json!([
+        clienti(),
+        { "id": "Label_8", "name": "Viaggi", "type": "user" },
+        { "id": "Label_9", "name": "Viaggi/Roma", "type": "user" },
+    ]));
+    let parent = fixture.label_call(
+        "POST",
+        "labels",
+        json!({ "name": "Viaggi" }),
+        json!({ "id": "Label_8", "name": "Viaggi" }),
+    );
+    let child = fixture.label_call(
+        "POST",
+        "labels",
+        json!({ "name": "Viaggi/Roma" }),
+        json!({ "id": "Label_9", "name": "Viaggi/Roma" }),
+    );
+    let body = json!({ "ids": ["m1", "m2"], "addLabelIds": ["Label_9"], "removeLabelIds": [] });
+    let put = fixture.change_labels(204, &body, json!(""));
+    fixture.sync().unwrap();
+
+    [parent, child, put].iter().for_each(Mock::assert);
+    assert_eq!(fixture.labels_of("m1"), ["INBOX", "Label_9"]);
+    assert_eq!(
+        fixture.user_labels(),
+        ["Clienti -", "Viaggi -", "Viaggi/Roma -"]
+    );
+}
+
+#[test]
+fn takes_the_label_gmail_already_has_with_the_same_name() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let account = fixture.account;
+    create_label(
+        &mut fixture.database,
+        "Viaggi",
+        None,
+        &Accounts::Listed(vec![account]),
+    )
+    .unwrap();
+
+    fixture.later_with(json!([clienti(), { "id": "Label_8", "name": "viaggi", "type": "user" }]));
+    fixture
+        .gmail
+        .mock("POST", "/gmail/v1/users/me/labels")
+        .with_status(409)
+        .with_body("{}")
+        .create();
+    let renamed = fixture.label_call(
+        "PATCH",
+        "labels/Label_8",
+        json!({ "name": "Viaggi" }),
+        json!({}),
+    );
+    fixture.sync().unwrap();
+
+    renamed.assert();
+    assert_eq!(
+        fixture.column(
+            "SELECT remote_label_id FROM cache.labels WHERE name = 'Viaggi' COLLATE NOCASE"
+        ),
+        ["Label_8"]
+    );
+}
+
+#[test]
+fn renames_a_label_with_those_inside_it() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let account = fixture.account;
+    let accounts = Accounts::Listed(vec![account]);
+    create_label(&mut fixture.database, "Clienti/Rossi", None, &accounts).unwrap();
+    let color = palette()[0].clone();
+
+    let edited = edit_label(
+        &mut fixture.database,
+        "Clienti",
+        "Lavoro / Clienti",
+        Some(&color),
+    );
+
+    assert_eq!(edited.unwrap(), [account]);
+    assert_eq!(
+        fixture.user_labels(),
+        [
+            "Lavoro save",
+            "Lavoro/Clienti save",
+            "Lavoro/Clienti/Rossi save"
+        ]
+    );
+    fixture.later_with(json!([clienti()]));
+    let patch = json!({ "name": "Lavoro/Clienti",
+        "color": { "backgroundColor": color.background, "textColor": color.text } });
+    let renamed = fixture.label_call("PATCH", "labels/Label_7", patch, json!({}));
+    for (name, id) in [("Lavoro", "Label_1"), ("Lavoro/Clienti/Rossi", "Label_2")] {
+        fixture.label_call(
+            "POST",
+            "labels",
+            json!({ "name": name }),
+            json!({ "id": id }),
+        );
+    }
+    fixture.sync().unwrap();
+    renamed.assert();
+}
+
+#[test]
+fn deletes_a_label_and_moves_those_inside_it_up() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let account = fixture.account;
+    fixture.mark("m1", Mark::Label("Clienti".into()), true);
+    create_label(
+        &mut fixture.database,
+        "Clienti/Rossi",
+        None,
+        &Accounts::Listed(vec![account]),
+    )
+    .unwrap();
+
+    assert_eq!(
+        delete_label(&mut fixture.database, "clienti").unwrap(),
+        [account]
+    );
+
+    assert_eq!(fixture.labels_of("m1"), ["INBOX"]);
+    assert_eq!(fixture.user_labels(), ["Clienti delete", "Rossi save"]);
+    assert!(fixture.changes_left().is_empty());
+    let shown: Vec<_> = crate::messages::labels(&fixture.database)
+        .unwrap()
+        .into_iter()
+        .map(|l| l.label.name)
+        .collect();
+    assert_eq!(shown, ["Rossi"]);
+
+    fixture.later_with(json!([clienti()]));
+    let made = fixture.label_call(
+        "POST",
+        "labels",
+        json!({ "name": "Rossi" }),
+        json!({ "id": "Label_2" }),
+    );
+    let deleted = fixture
+        .gmail
+        .mock("DELETE", "/gmail/v1/users/me/labels/Label_7")
+        .with_status(204)
+        .create();
+    fixture.sync().unwrap();
+    made.assert();
+    deleted.assert();
+}
+
+#[test]
+fn refuses_names_and_colours_gmail_would_refuse() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let accounts = Accounts::Listed(vec![fixture.account]);
+    let database = &mut fixture.database;
+    for name in ["", " / ", "a//b", "Inbox", "CATEGORY_SOCIAL"] {
+        let made = create_label(database, name, None, &accounts);
+        assert!(matches!(made, Err(LabelError::InvalidName)), "{name:?}");
+    }
+    let taken = create_label(database, "clienti", None, &accounts);
+    assert!(matches!(taken, Err(LabelError::NameTaken)));
+    let odd = LabelColor {
+        background: "#123456".into(),
+        text: "#ffffff".into(),
+    };
+    let colored = create_label(database, "Nuova", Some(&odd), &accounts);
+    assert!(matches!(colored, Err(LabelError::InvalidColor)));
+    let gone = edit_label(database, "Nessuna", "Altra", None);
+    assert!(matches!(gone, Err(LabelError::Gone)));
+}
+
+#[test]
+fn makes_a_tag_a_label_on_the_conversations_of_its_messages() {
+    let mut fixture = Fixture::new();
+    fixture.conversation();
+    let (m1, account) = (fixture.id_of("m1"), fixture.account);
+    crate::annotations::tag_message(&mut fixture.database, m1, "Da pagare").unwrap();
+    let tag = crate::annotations::tags(&fixture.database).unwrap()[0]
+        .label
+        .id;
+
+    let accounts = tag_to_label(&mut fixture.database, tag, true).unwrap();
+
+    assert_eq!(accounts, [account]);
+    assert_eq!(fixture.labels_of("m2").len(), 2);
+    assert_eq!(fixture.user_labels(), ["Clienti -", "Da pagare save"]);
+    assert!(
+        crate::annotations::tags(&fixture.database)
+            .unwrap()
+            .is_empty()
+    );
 }

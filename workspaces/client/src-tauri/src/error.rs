@@ -63,6 +63,7 @@ impl From<SyncError> for CommandError {
             SyncError::RateLimited => Self::new("rate-limited", error),
             SyncError::Database(_) => Self::new("storage", error),
             SyncError::NotFound => Self::new("unknown", error),
+            SyncError::Conflict => Self::new("label-exists", error),
         }
     }
 }

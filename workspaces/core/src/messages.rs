@@ -208,7 +208,8 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
             &format!(
                 "SELECT {SUMMARY}, m.body_text, m.body_html, a.can_change_mail,
                      EXISTS (SELECT 1 FROM cache.label_changes c WHERE c.account_id = m.account_id
-                             AND c.remote_message_id = m.remote_message_id)
+                             AND c.remote_message_id = m.remote_message_id
+                             AND c.remote_label_id = 'UNREAD')
                  FROM {SOURCE} WHERE m.id = ?1"
             ),
             [id],
@@ -260,7 +261,7 @@ pub fn labels(database: &Database) -> rusqlite::Result<Vec<LabelCount>> {
             kept!(),
             ") x
                ON x.account_id = l.account_id AND x.remote_label_id = l.remote_label_id
-             WHERE NOT l.is_system
+             WHERE NOT l.is_system AND l.change IS NOT 'delete'
              GROUP BY l.name COLLATE NOCASE ORDER BY min(l.name) COLLATE NOCASE",
         ))?
         .query_map([], |row| {

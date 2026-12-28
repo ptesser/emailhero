@@ -46,14 +46,15 @@ content, metadata, attachments, or tokens leave the machine without explicit use
   the app says so where it asks. It cannot delete for good. Google has no incremental authorization
   for desktop apps, so an account connected when the app asked for `gmail.readonly` keeps reading
   and is asked to connect again (`accounts.can_change_mail`). It sends the mail written in the app
-  (see Writing Mail); archive and Gmail's own drafts stay out.
+  (see Writing Mail); Gmail's own drafts stay out.
 - **Gmail labels in the app**: each message carries the labels the user made, with the colours chosen
   in Gmail, and whether it is starred or important. System labels and categories (Promotions,
   Social…) are not shown. The labels of all accounts are listed together by name, with their
   messages, and a label is a filter beside the search. A slash in a name nests the label under
   another, as in Gmail: the sidebar indents it, and a chip dims its parents.
 - **Tags are not Gmail labels**: tag names are local and shared by all accounts, labels belong to one
-  Gmail account. Whether a tag can be linked to a label is still to be decided.
+  Gmail account. A tag can be made a label: on the conversations of its messages, in their accounts,
+  with the closest Gmail colour; the tag then goes.
 - **Multi-provider**: all mail access goes through a `MailProvider` trait so IMAP/SMTP and Microsoft
   Graph adapters can be added without changing UI, search, or analytics layers.
 
@@ -135,6 +136,19 @@ the history has gone past it, so that it is not taken for such a change. The res
 not tell when a change was made, so one made on Gmail shortly before marking here, between two
 syncs, also wins. For an account connected to read only, the changes wait for it to be connected
 again.
+
+Labels go the same way, `UNREAD` being one of them: putting a label on a conversation, taking it off,
+archiving (taking `INBOX` off), starring and marking important change every message of the
+conversation, as Gmail does, and are undone from the notice. Labels are known by name, as the UI
+shows the same name of several accounts as one: a label put on a conversation of an account that
+lacks it is made there, with the colour it has elsewhere. Labels are made, renamed, recoloured and
+deleted in `cache.labels` at once, marked by `change` (`save` or `delete`); one made here has an id
+starting with `app:` until Gmail gives it its own. The sync sends these first, parents before the
+labels inside them, before copying Gmail's labels, which leave the marked ones alone. Renaming a
+label renames those inside it, as their names begin with it; deleting one moves those inside it to
+the first level. Colours come from a palette of Gmail's own, readable together
+(`gmail/labels.rs`); a label Gmail refuses or no longer has is left to Gmail's copy. A label Gmail
+already has with the same name becomes the one made here.
 
 Deleting moves a message, or a whole conversation, to Gmail's trash, where Gmail keeps it for 30
 days; deleting for good would need the full Gmail scope. The app hides it at once through

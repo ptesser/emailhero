@@ -19,6 +19,7 @@ const CACHE: &[M] = &[
     M::up(include_str!("cache/006_label_changes.sql")),
     M::up(include_str!("cache/007_sent_label_changes.sql")),
     M::up(include_str!("cache/008_trash_changes.sql")),
+    M::up(include_str!("cache/009_label_edits.sql")),
 ];
 const EMBEDDINGS: &[M] = &[M::up(include_str!("embeddings/001_vectors.sql"))];
 

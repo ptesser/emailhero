@@ -4,9 +4,9 @@ use rusqlite::{OptionalExtension, params};
 
 use super::{
     SyncError,
-    api::{GmailClient, HistoryRecord, Pace},
+    api::{GmailClient, HistoryRecord, LabelColor, Pace},
+    label_changes, labels,
     message::Message,
-    read_state,
     store::{self, Listing},
     trash,
 };
@@ -79,13 +79,14 @@ fn sync_at_pace(
         since,
         can_change_mail,
     };
+    mailbox.allowed(Mailbox::send_label_edits)?;
     mailbox.update_labels()?;
     // Gmail's changes first, so that those made after the app's win
     loop {
         mailbox.update_listing()?;
         mailbox.send_changes()?;
         let done = mailbox.download(BATCH)?;
-        read_state::keep_changes(mailbox.database.connection(), account)?;
+        label_changes::keep_changes(mailbox.database.connection(), account)?;
         if done {
             break;
         }
@@ -139,12 +140,24 @@ impl Mailbox<'_> {
         Ok(transaction.commit()?)
     }
 
-    /// Sends to Gmail what the user changed here: read or unread, and the trash.
+    /// Sends to Gmail what the user changed here on the messages: labels, and the trash.
     fn send_changes(&mut self) -> Result<(), SyncError> {
+        self.allowed(|mailbox| {
+            mailbox
+                .send_message_labels()
+                .and_then(|()| mailbox.send_trash())
+        })
+    }
+
+    /// Sends changes when the access allows it.
+    fn allowed(
+        &mut self,
+        send: impl FnOnce(&mut Self) -> Result<(), SyncError>,
+    ) -> Result<(), SyncError> {
         if !self.can_change_mail {
             return Ok(());
         }
-        match self.send_read_state().and_then(|()| self.send_trash()) {
+        match send(self) {
             // the access was given to read only: the changes wait for a new one
             Err(SyncError::Auth(AuthError::MissingPermission)) => {
                 self.database.connection().execute(
@@ -158,20 +171,74 @@ impl Mailbox<'_> {
         }
     }
 
-    fn send_read_state(&mut self) -> Result<(), SyncError> {
-        let changes = read_state::changes(self.database.connection(), self.account)?;
-        for (unread, ids) in [false, true].into_iter().zip(changes) {
-            let (add, remove): (&[&str], &[&str]) = if unread {
-                (&["UNREAD"], &[])
+    fn send_message_labels(&mut self) -> Result<(), SyncError> {
+        let changes = label_changes::changes(self.database.connection(), self.account)?;
+        for (label, added, ids) in changes {
+            let (add, remove) = if added {
+                (vec![label.as_str()], vec![])
             } else {
-                (&[], &["UNREAD"])
+                (vec![], vec![label.as_str()])
             };
             for chunk in ids.chunks(CHANGES_AT_ONCE) {
-                self.client.change_labels(chunk, add, remove)?;
-                read_state::sent(self.database.connection(), self.account, chunk, unread)?;
+                self.client.change_labels(chunk, &add, &remove)?;
+                let connection = self.database.connection();
+                label_changes::sent(connection, self.account, chunk, &label, added)?;
             }
         }
         Ok(())
+    }
+
+    /// Labels made, changed or deleted here; before Gmail's labels are copied, so they stay.
+    fn send_label_edits(&mut self) -> Result<(), SyncError> {
+        for mut edit in labels::edits(self.database.connection(), self.account)? {
+            let color = edit.gmail_color();
+            let sent = if edit.delete {
+                self.client.delete_label(&edit.id)
+            } else if edit.id.starts_with("app:") {
+                self.create_label(&edit, color.as_ref())
+                    .map(|id| edit.id = id)
+            } else {
+                self.client
+                    .update_label(&edit.id, &edit.name, color.as_ref())
+            };
+            let connection = self.database.connection();
+            match sent {
+                Ok(()) if edit.delete => labels::deleted(connection, self.account, &edit.id)?,
+                Ok(()) => labels::saved(connection, self.account, &edit)?,
+                Err(SyncError::NotFound) if edit.delete => {
+                    labels::deleted(connection, self.account, &edit.id)?
+                }
+                Err(SyncError::NotFound | SyncError::Auth(AuthError::Rejected(_))) => {
+                    labels::refused(connection, self.account, &edit.id)?
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(())
+    }
+
+    /// Returns the id Gmail gave; a label of Gmail with the same name becomes this one.
+    fn create_label(
+        &mut self,
+        edit: &labels::Edit,
+        color: Option<&LabelColor>,
+    ) -> Result<String, SyncError> {
+        let id = match self.client.create_label(&edit.name, color) {
+            Ok(id) => id,
+            Err(SyncError::Conflict) => {
+                let same = self
+                    .client
+                    .labels()?
+                    .into_iter()
+                    .find(|label| label.name.eq_ignore_ascii_case(&edit.name))
+                    .ok_or(SyncError::NotFound)?;
+                self.client.update_label(&same.id, &edit.name, color)?;
+                same.id
+            }
+            Err(error) => return Err(error),
+        };
+        labels::created(self.database.connection(), self.account, &edit.id, &id)?;
+        Ok(id)
     }
 
     fn send_trash(&mut self) -> Result<(), SyncError> {
@@ -262,20 +329,20 @@ impl Mailbox<'_> {
         let account = self.account;
         let transaction = self.database.write()?;
         for record in records {
-            for (changes, unread) in [
+            for (changes, added) in [
                 (&record.labels_added, true),
                 (&record.labels_removed, false),
             ] {
-                for change in changes
-                    .iter()
-                    .filter(|c| c.label_ids.iter().any(|l| l == "UNREAD"))
-                {
-                    read_state::changed_on_gmail(
-                        &transaction,
-                        account,
-                        &change.message.id,
-                        unread,
-                    )?;
+                for change in changes {
+                    for label in &change.label_ids {
+                        label_changes::changed_on_gmail(
+                            &transaction,
+                            account,
+                            &change.message.id,
+                            label,
+                            added,
+                        )?;
+                    }
                 }
             }
             for added in &record.messages_added {
@@ -303,8 +370,8 @@ impl Mailbox<'_> {
                 store::remove_message(&transaction, account, &deleted.message.id)?;
             }
         }
-        read_state::keep_changes(&transaction, account)?;
-        read_state::forget_sent(&transaction, account)?;
+        label_changes::keep_changes(&transaction, account)?;
+        label_changes::forget_sent(&transaction, account)?;
         let listing = Listing {
             history_id,
             listed_since,
