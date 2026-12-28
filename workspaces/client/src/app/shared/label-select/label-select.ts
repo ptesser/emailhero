@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { TuiStringHandler } from '@taiga-ui/cdk/types';
 import { TuiIcon } from '@taiga-ui/core/components/icon';
 import { TuiDataList } from '@taiga-ui/core/components/data-list';
+import { TuiDropdownOptionsDirective } from '@taiga-ui/core/portals/dropdown';
 import { TuiComboBox } from '@taiga-ui/kit/components/combo-box';
 import { TuiChevron } from '@taiga-ui/kit/directives/chevron';
 import { LabelCount } from '../../core/desktop';
@@ -11,7 +12,14 @@ import { LabelLine, labelTree } from '../gmail-label/label-tree';
 /** A Gmail label, found by typing part of its name; null for none. */
 @Component({
   selector: 'app-label-select',
-  imports: [FormsModule, TuiChevron, TuiComboBox, TuiDataList, TuiIcon],
+  imports: [
+    FormsModule,
+    TuiChevron,
+    TuiComboBox,
+    TuiDataList,
+    TuiDropdownOptionsDirective,
+    TuiIcon,
+  ],
   templateUrl: './label-select.html',
   styleUrl: './label-select.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

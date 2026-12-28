@@ -6,10 +6,11 @@
 
 .labels {
   max-block-size: 20rem;
+  max-inline-size: min(24rem, 90vw);
 }
 
-[tuiOption],
-.parent {
+.labels [tuiOption],
+.labels .parent {
   gap: 0.5rem;
   padding-inline-start: calc(0.5rem + var(--depth, 0) * 1.125rem);
 }

@@ -1,6 +1,7 @@
 <tui-textfield
   tuiChevron
   tuiTextfieldSize="m"
+  tuiDropdownLimitWidth="min"
   [tuiTextfieldCleaner]="false"
   [stringify]="stringify"
 >
@@ -22,7 +23,13 @@
     }
     @for (line of lines(); track line.path) {
       @if (line.label; as label) {
-        <button tuiOption type="button" [value]="label.name" [style.--depth]="line.depth">
+        <button
+          tuiOption
+          type="button"
+          [value]="label.name"
+          [style.--depth]="line.depth"
+          [attr.title]="label.name"
+        >
           <tui-icon icon="@tui.tag" [style.color]="label.background" />
           <span class="name">{{ line.name }}</span>
           <span class="count">{{ label.messages }}</span>

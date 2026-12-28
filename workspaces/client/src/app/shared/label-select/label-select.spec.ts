@@ -64,6 +64,8 @@ it('lists the labels as a tree, with their messages', async () => {
     'Viaggi',
     '2026 1',
   ]);
+  const options = [...document.querySelectorAll<HTMLElement>('[tuiOption]')].slice(1);
+  expect(options.map((option) => option.title)).toEqual(['Clienti', 'Clienti/Alfa', 'Viaggi/2026']);
 });
 
 it('finds a label by part of its whole name', async () => {
