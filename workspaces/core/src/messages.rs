@@ -28,6 +28,7 @@ pub struct MessageSummary {
     pub labels: Vec<GmailLabel>,
     pub starred: bool,
     pub important: bool,
+    pub inbox: bool,
     /// The message in Gmail.
     pub url: String,
 }
@@ -105,7 +106,9 @@ const SUMMARY: &str = "m.id, a.email, m.sender_name, m.sender_address, m.subject
             WHERE l.message_id = m.id AND l.remote_label_id = 'STARRED'),
     EXISTS (SELECT 1 FROM cache.message_labels l
             WHERE l.message_id = m.id AND l.remote_label_id = 'IMPORTANT'),
-    m.remote_message_id";
+    m.remote_message_id,
+    EXISTS (SELECT 1 FROM cache.message_labels l
+            WHERE l.message_id = m.id AND l.remote_label_id = 'INBOX')";
 /// A message without a conversation is one of its own.
 pub(crate) const THREAD: &str = "coalesce(m.remote_thread_id, m.remote_message_id)";
 /// Not moved to the trash in the app: such a message is hidden until Gmail's history drops it.
@@ -214,8 +217,8 @@ pub fn read(database: &Database, id: i64) -> rusqlite::Result<Option<MessageDeta
             ),
             [id],
             |row| {
-                let state = (row.get(17)?, row.get(18)?);
-                Ok((read_summary(row)?, row.get(15)?, row.get(16)?, state))
+                let state = (row.get(18)?, row.get(19)?);
+                Ok((read_summary(row)?, row.get(16)?, row.get(17)?, state))
             },
         )
         .optional()?;
@@ -303,6 +306,7 @@ fn read_summary(row: &Row) -> rusqlite::Result<MessageSummary> {
         labels: json_column(row, 11)?,
         starred: row.get(12)?,
         important: row.get(13)?,
+        inbox: row.get(15)?,
     })
 }
 

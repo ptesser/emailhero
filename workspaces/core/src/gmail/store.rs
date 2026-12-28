@@ -26,6 +26,8 @@ pub struct SyncStatus {
     /// Unix milliseconds; null before the first sync, zero for all the mail.
     pub since: Option<i64>,
     pub last_synced_at: Option<i64>,
+    /// Changes made in the app that Gmail does not have yet.
+    pub changes: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -78,7 +80,10 @@ pub fn status(database: &Database, account_id: i64) -> rusqlite::Result<SyncStat
         "SELECT (SELECT count(*) FROM cache.messages WHERE account_id = ca.id),
                 (SELECT count(*) FROM cache.pending_messages WHERE account_id = ca.id),
                 a.sync_since,
-                (SELECT last_synced_at FROM cache.gmail_sync WHERE account_id = ca.id)
+                (SELECT last_synced_at FROM cache.gmail_sync WHERE account_id = ca.id),
+                (SELECT count(*) FROM cache.label_changes WHERE account_id = ca.id)
+                + (SELECT count(*) FROM cache.labels WHERE account_id = ca.id AND change IS NOT NULL)
+                + (SELECT count(*) FROM cache.trash_changes WHERE account_id = ca.id AND NOT sent)
          FROM main.accounts a
          LEFT JOIN cache.accounts ca
            ON ca.provider = a.provider AND ca.fingerprint = a.fingerprint
@@ -90,6 +95,7 @@ pub fn status(database: &Database, account_id: i64) -> rusqlite::Result<SyncStat
                 pending: row.get(1)?,
                 since: row.get(2)?,
                 last_synced_at: row.get(3)?,
+                changes: row.get(4)?,
             })
         },
     )

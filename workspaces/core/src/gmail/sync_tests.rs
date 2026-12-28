@@ -808,6 +808,7 @@ fn puts_a_label_on_the_whole_conversation_here_at_once_and_on_gmail_at_the_sync(
         }
     );
     assert_eq!(fixture.labels_of("m2"), ["INBOX", "Label_7"]);
+    assert_eq!(fixture.status().changes, 2, "one change for each message");
     let again = fixture.mark("m2", Mark::Label("Clienti".into()), true);
     assert!(again.changed.is_empty(), "nothing changed the second time");
 
@@ -817,6 +818,7 @@ fn puts_a_label_on_the_whole_conversation_here_at_once_and_on_gmail_at_the_sync(
     fixture.sync().unwrap();
     sent.assert();
     assert!(fixture.changes_left().is_empty());
+    assert_eq!(fixture.status().changes, 0);
 }
 
 #[test]
@@ -828,6 +830,9 @@ fn archives_stars_and_takes_a_label_off() {
     fixture.mark("m2", Mark::Starred, true);
 
     assert_eq!(fixture.labels_of("m1"), ["STARRED"]);
+    let m1 = crate::messages::read(&fixture.database, fixture.id_of("m1"));
+    let summary = m1.unwrap().unwrap().summary;
+    assert!(!summary.inbox && summary.starred);
     let undone = fixture.mark("m1", Mark::Label("Clienti".into()), false);
     assert!(undone.changed.is_empty() && undone.accounts.is_empty());
 }
