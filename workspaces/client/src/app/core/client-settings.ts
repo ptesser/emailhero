@@ -12,6 +12,7 @@ const keys = [
   'notes',
   'sidebarWidth',
   'waitingLabel',
+  'hiddenLabels',
   'filters',
 ];
 

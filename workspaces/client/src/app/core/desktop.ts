@@ -38,6 +38,8 @@ export interface AccountSync {
   /** Unix milliseconds; null before the first sync, zero for all the mail. */
   since: number | null;
   lastSyncedAt: number | null;
+  /** Changes made in the app that Gmail does not have yet. */
+  changes: number;
 }
 
 export interface TagLabel {
@@ -76,6 +78,7 @@ export interface MessageSummary {
   labels: GmailLabel[];
   starred: boolean;
   important: boolean;
+  inbox: boolean;
   /** The message in Gmail. */
   url: string;
 }
@@ -86,6 +89,19 @@ export interface GmailLabel {
   background: string | null;
   text: string | null;
 }
+
+/** A colour Gmail offers for a label, as `#rrggbb`. */
+export interface LabelColor {
+  background: string;
+  text: string;
+}
+
+/** What to put on a conversation or take off it; a label the user made goes by name. */
+export type Mark =
+  { kind: 'label'; name: string } | { kind: 'inbox' } | { kind: 'starred' } | { kind: 'important' };
+
+/** Where to make a label: in these accounts, or in those of these messages. */
+export type LabelAccounts = { kind: 'listed'; ids: number[] } | { kind: 'of'; ids: number[] };
 
 /** The same label in every account that has it. */
 export interface LabelCount extends GmailLabel {
@@ -343,6 +359,37 @@ export class Desktop {
 
   untrash(trashed: Trashed): Promise<void> {
     return invoke('untrash_messages', { trashed });
+  }
+
+  /**
+   * Puts a mark on the conversations of messages, or takes it off, here at once, then on Gmail.
+   * Returns a message of each conversation that changed, to undo.
+   */
+  markConversations(ids: readonly number[], mark: Mark, added: boolean): Promise<number[]> {
+    return invoke('mark_conversations', { ids, mark, added });
+  }
+
+  labelPalette(): Promise<LabelColor[]> {
+    return invoke('label_palette');
+  }
+
+  createLabel(name: string, color: LabelColor | null, accounts: LabelAccounts): Promise<void> {
+    return invoke('create_label', { name, color, accounts });
+  }
+
+  /** Renames a label, with those inside it, and changes its colour when given. */
+  editLabel(name: string, newName: string, color: LabelColor | null): Promise<void> {
+    return invoke('edit_label', { name, newName, color });
+  }
+
+  /** In every account; the labels inside it go up to the first level. */
+  deleteLabel(name: string): Promise<void> {
+    return invoke('delete_label', { name });
+  }
+
+  /** On the conversations of its messages; with `removeTag`, the tag goes. */
+  tagToLabel(tag: number, removeTag: boolean): Promise<void> {
+    return invoke('tag_to_label', { tag, removeTag });
   }
 
   /** The figures of the mail that passes the filters. */

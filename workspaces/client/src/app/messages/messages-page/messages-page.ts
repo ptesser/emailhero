@@ -22,14 +22,23 @@ import {
   MessageFilters,
   Trashed,
 } from '../../core/desktop';
+import { GmailLabels } from '../../core/gmail-labels';
 import { MailFilters } from '../../core/mail-filters';
 import { Grouping, Layout, ViewSettings } from '../../core/view-settings';
 import { Choice, ChoiceGroup } from '../../shared/choice-group/choice-group';
 import { CommandError } from '../../shared/command-error/command-error';
 import { FilterBar } from '../../shared/filter-bar/filter-bar';
+import { LabelForm, LabelSave } from '../../shared/label-form/label-form';
 import { UndoNotice } from '../../shared/undo-notice/undo-notice';
 import { ComposePanel, Opening, SendRequest } from '../compose-panel/compose-panel';
-import { MessageList, ReadRequest, TrashRequest } from '../message-list/message-list';
+import {
+  LabelRequest,
+  MarkRequest,
+  MessageList,
+  ReadRequest,
+  TrashRequest,
+} from '../message-list/message-list';
+import { MarkDone, MarkNotice } from '../mark-notice/mark-notice';
 import { MessageSearch } from '../message-search/message-search';
 import { MessageView } from '../message-view/message-view';
 import { ReconnectNote } from '../reconnect-note/reconnect-note';
@@ -69,6 +78,8 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
     ComposePanel,
     DecimalPipe,
     FilterBar,
+    LabelForm,
+    MarkNotice,
     MessageList,
     MessageSearch,
     MessageView,
@@ -121,10 +132,8 @@ export class MessagesPage {
       .map((account) => account.email),
   );
   protected readonly chosen = computed<MessageFilters>(() => this.filters.among(this.accounts()));
-  private readonly labelList = resource({ loader: () => this.desktop.gmailLabels() });
-  protected readonly labels = computed(() =>
-    this.labelList.hasValue() ? this.labelList.value() : [],
-  );
+  protected readonly gmailLabels = inject(GmailLabels);
+  protected readonly labels = this.gmailLabels.labels;
   private readonly limit = linkedSignal({
     source: () => [this.settledQuery(), this.chosen(), this.view.grouping()],
     computation: () => pageSize,
@@ -176,6 +185,15 @@ export class MessagesPage {
     const last = this.lastTrash();
     return last && { conversation: last.conversation, messages: last.trashed.messages.length };
   });
+
+  /** The last mark put on conversations or taken off, while it can be taken back. */
+  protected readonly lastMark = signal<(MarkRequest & { changed: number[] }) | null>(null);
+  protected readonly markDone = computed<MarkDone | null>(() => {
+    const last = this.lastMark();
+    return last && { mark: last.mark, added: last.added, conversations: last.changed.length };
+  });
+  /** A new label asked for from the list or the message, with its conversations. */
+  protected readonly creating = signal<LabelRequest | null>(null);
 
   /** The accounts that can send mail. */
   protected readonly senders = computed(() =>
@@ -279,6 +297,33 @@ export class MessagesPage {
     });
   }
 
+  protected mark(request: MarkRequest): Promise<void> {
+    return this.run(async () => {
+      const changed = await this.desktop.markConversations(
+        request.ids,
+        request.mark,
+        request.added,
+      );
+      this.lastMark.set(changed.length ? { ...request, changed } : null);
+    });
+  }
+
+  protected async undoMark(): Promise<void> {
+    const last = this.lastMark();
+    this.lastMark.set(null);
+    if (last) {
+      await this.run(async () => {
+        await this.desktop.markConversations(last.changed, last.mark, !last.added);
+      });
+    }
+  }
+
+  protected async createLabel({ ids }: LabelRequest, { name, color }: LabelSave): Promise<void> {
+    this.creating.set(null);
+    await this.run(() => this.desktop.createLabel(name, color, { kind: 'of', ids: [...ids] }));
+    if (!this.error()) await this.mark({ ids, mark: { kind: 'label', name }, added: true });
+  }
+
   protected async trash({ id, conversation, messages }: TrashRequest): Promise<void> {
     if (messages.includes(this.selected() ?? -1)) {
       this.open(null);
@@ -343,6 +388,6 @@ export class MessagesPage {
     this.message.reload();
     this.search.reload();
     this.tagList.reload();
-    this.labelList.reload();
+    this.gmailLabels.reload();
   }
 }

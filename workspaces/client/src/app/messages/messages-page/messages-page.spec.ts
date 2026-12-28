@@ -40,6 +40,7 @@ const summary = (id: number): MessageSummary => ({
   labels: [],
   starred: false,
   important: false,
+  inbox: true,
   url: 'https://mail.google.com/',
 });
 const detail = (id: number): MessageDetail => ({
@@ -81,7 +82,9 @@ async function render(desktop: Partial<Desktop> = {}, queryParams: Params = {}) 
       {
         provide: Desktop,
         useValue: {
+          available: true,
           accounts: async () => [ada, work],
+          labelPalette: async () => [{ background: '#c9daf8', text: '#1c4587' }],
           syncStatus: async () => [],
           findMessages,
           gmailLabels: async () => [{ name: 'Clienti', background: null, text: null, messages: 1 }],
@@ -437,3 +440,34 @@ it('keeps a reply at the bottom of the pane, and reopens it when the mail does n
 });
 
 afterEach(() => vi.useRealTimers());
+
+it('puts a label on a conversation, takes it back, and makes a new one for it', async () => {
+  const markConversations = vi.fn(async (ids: readonly number[]) => [...ids]);
+  const createLabel = vi.fn(async () => undefined);
+  const { fixture, page, click } = await render({ markConversations, createLabel });
+  await click('app-message-row button');
+  await click('.add-label');
+  const boxes = page.querySelectorAll<HTMLInputElement>('app-label-picker li input');
+  boxes[0].dispatchEvent(new Event('change'));
+  await fixture.whenStable();
+  await vi.waitFor(() =>
+    expect(page.querySelector('app-mark-notice')?.textContent).toContain(
+      '“Clienti” put on the conversation.',
+    ),
+  );
+
+  await click('app-mark-notice .undo');
+  const search = page.querySelector<HTMLInputElement>('app-label-picker input[name="label"]')!;
+  search.value = 'Preventivi';
+  search.dispatchEvent(new Event('input'));
+  await fixture.whenStable();
+  await click('app-label-picker .create');
+  await click('app-label-form [type="submit"]');
+
+  expect(markConversations.mock.calls).toEqual([
+    [[0], { kind: 'label', name: 'Clienti' }, true],
+    [[0], { kind: 'label', name: 'Clienti' }, false],
+    [[0], { kind: 'label', name: 'Preventivi' }, true],
+  ]);
+  expect(createLabel).toHaveBeenCalledWith('Preventivi', null, { kind: 'of', ids: [0] });
+});

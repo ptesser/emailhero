@@ -18,6 +18,7 @@ const message: MessageDetail = {
   labels: [{ name: 'To pay', background: '#fb4c2f', text: '#ffffff' }],
   starred: true,
   important: false,
+  inbox: true,
   notes: [{ id: 1, body: 'Call back', createdAt: 0 }],
   text: 'Here it is',
   html: null,
@@ -54,8 +55,8 @@ it('shows the message with its labels and the attachments to open in Gmail', asy
   expect(view.querySelector('app-message-tags')?.textContent).toContain('Urgent');
   expect(view.querySelector('app-message-notes')?.textContent).toContain('Call back');
   expect(view.querySelector('.labels app-gmail-label')?.textContent).toContain('To pay');
-  expect(view.querySelector('.labels')?.textContent).toContain('Starred');
-  expect(view.querySelector('.labels')?.textContent).not.toContain('Important');
+  expect(view.querySelector('.star')?.getAttribute('aria-pressed')).toBe('true');
+  expect(view.querySelector('.important-toggle')?.getAttribute('aria-pressed')).toBe('false');
   expect(view.querySelector('.attachments')?.textContent).toMatch(/a\.pdf\s*1\.5 kB/);
   expect(view.textContent).not.toContain('logo.png');
   const links = [...view.querySelectorAll('a')];
@@ -114,4 +115,63 @@ it('answers and forwards, unless the account only reads', async () => {
   fixture.componentRef.setInput('message', { ...message, canChangeMail: false });
   await fixture.whenStable();
   expect(view.querySelector('.reply')).toBeNull();
+});
+
+it('puts labels, the star, importance and the inbox on the conversation, or takes them off', async () => {
+  const fixture = TestBed.createComponent(MessageView);
+  fixture.componentRef.setInput('message', message);
+  fixture.componentRef.setInput('allTags', []);
+  fixture.componentRef.setInput('notesOpen', false);
+  fixture.componentRef.setInput('labels', [
+    { name: 'To pay', background: null, text: null, messages: 1 },
+    { name: 'Travel', background: null, text: null, messages: 1 },
+  ]);
+  await fixture.whenStable();
+  const view = fixture.nativeElement as HTMLElement;
+  const marked: unknown[] = [];
+  fixture.componentInstance.marked.subscribe((change) => marked.push(change));
+  const created: string[] = [];
+  fixture.componentInstance.labelCreateAsked.subscribe((name) => created.push(name));
+  const click = (selector: string) => view.querySelector<HTMLElement>(selector)!.click();
+
+  click('.labels .remove');
+  click('.star');
+  click('.important-toggle');
+  click('.archive');
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', bubbles: true }));
+  await fixture.whenStable();
+  const boxes = view.querySelectorAll<HTMLInputElement>('app-label-picker li input');
+  expect([...boxes].map((box) => box.checked)).toEqual([true, false]);
+  boxes[1].dispatchEvent(new Event('change'));
+  const search = view.querySelector<HTMLInputElement>('app-label-picker input[name="label"]')!;
+  search.value = 'New one';
+  search.dispatchEvent(new Event('input'));
+  await fixture.whenStable();
+  click('app-label-picker .create');
+  await fixture.whenStable();
+
+  expect(marked).toEqual([
+    { mark: { kind: 'label', name: 'To pay' }, added: false },
+    { mark: { kind: 'starred' }, added: false },
+    { mark: { kind: 'important' }, added: true },
+    { mark: { kind: 'inbox' }, added: false },
+    { mark: { kind: 'label', name: 'Travel' }, added: true },
+  ]);
+  expect(created).toEqual(['New one']);
+  expect(view.querySelector('app-label-picker')).toBeNull();
+});
+
+it('keeps the labels to see only when the account reads only, and L does nothing', async () => {
+  const fixture = TestBed.createComponent(MessageView);
+  fixture.componentRef.setInput('message', { ...message, canChangeMail: false });
+  fixture.componentRef.setInput('allTags', []);
+  fixture.componentRef.setInput('notesOpen', false);
+  await fixture.whenStable();
+  const view = fixture.nativeElement as HTMLElement;
+
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', bubbles: true }));
+  await fixture.whenStable();
+
+  expect(view.querySelector('.labels')?.textContent).toContain('Starred');
+  expect(view.querySelector('.labels .remove, .archive, app-label-picker')).toBeNull();
 });

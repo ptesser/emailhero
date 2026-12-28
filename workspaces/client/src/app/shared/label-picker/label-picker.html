@@ -1,0 +1,60 @@
+<form
+  aria-label="Gmail labels"
+  i18n-aria-label="@@label-picker.title"
+  (submit)="$event.preventDefault(); create()"
+  (keydown.escape)="closed.emit()"
+>
+  <tui-textfield tuiTextfieldSize="m">
+    <label tuiLabel i18n="@@label-picker.find">Find or create a label</label>
+    <input tuiInput tuiAutoFocus name="label" autocomplete="off" [(ngModel)]="text" />
+  </tui-textfield>
+  @if (mixed()) {
+    <p class="hint" i18n="@@label-picker.mixed">
+      A dash: only some of them have it. Choosing it puts it on all.
+    </p>
+  }
+  <ul>
+    @for (item of items(); track item.label.name) {
+      <li>
+        <label>
+          <input
+            tuiCheckbox
+            type="checkbox"
+            size="s"
+            [checked]="item.state === 'all'"
+            [indeterminate]="item.state === 'some'"
+            (change)="toggle(item.label.name, item.state)"
+          />
+          <app-gmail-label [label]="item.label" />
+        </label>
+      </li>
+    } @empty {
+      @if (!canCreate()) {
+        <li class="hint" i18n="@@label-picker.none">No label yet.</li>
+      }
+    }
+  </ul>
+  @if (canCreate()) {
+    <button
+      tuiButton
+      type="submit"
+      size="s"
+      appearance="flat"
+      class="create"
+      i18n="@@label-picker.create"
+    >
+      Create the label “{{ name() }}”
+    </button>
+  }
+  <button
+    tuiButton
+    type="button"
+    size="s"
+    appearance="flat"
+    class="close"
+    (click)="closed.emit()"
+    i18n="@@label-picker.done"
+  >
+    Done
+  </button>
+</form>

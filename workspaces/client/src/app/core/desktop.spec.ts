@@ -82,6 +82,32 @@ it('calls the trash commands with the arguments they expect', async () => {
   ]);
 });
 
+it('calls the label commands with the arguments they expect', async () => {
+  const calls: [string, unknown][] = [];
+  mockIPC((command, args) => {
+    calls.push([command, args]);
+    return command === 'mark_conversations' ? [7] : undefined;
+  });
+  const desktop = TestBed.inject(Desktop);
+  const color = { background: '#c9daf8', text: '#1c4587' };
+
+  expect(await desktop.markConversations([7, 8], { kind: 'label', name: 'Clienti' }, true)).toEqual(
+    [7],
+  );
+  await desktop.createLabel('Viaggi', color, { kind: 'of', ids: [7] });
+  await desktop.editLabel('Viaggi', 'Lavoro/Viaggi', null);
+  await desktop.deleteLabel('Lavoro/Viaggi');
+  await desktop.tagToLabel(3, true);
+
+  expect(calls).toEqual([
+    ['mark_conversations', { ids: [7, 8], mark: { kind: 'label', name: 'Clienti' }, added: true }],
+    ['create_label', { name: 'Viaggi', color, accounts: { kind: 'of', ids: [7] } }],
+    ['edit_label', { name: 'Viaggi', newName: 'Lavoro/Viaggi', color: null }],
+    ['delete_label', { name: 'Lavoro/Viaggi' }],
+    ['tag_to_label', { tag: 3, removeTag: true }],
+  ]);
+});
+
 it('is not available in a plain browser', () => {
   expect(TestBed.inject(Desktop).available).toBe(false);
 });

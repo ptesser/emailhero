@@ -17,6 +17,7 @@ const message: MessageSummary = {
   labels: [],
   starred: false,
   important: false,
+  inbox: true,
   url: 'https://mail.google.com/',
 };
 

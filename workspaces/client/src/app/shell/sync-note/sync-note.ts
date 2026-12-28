@@ -8,10 +8,11 @@ import {
 } from '@angular/core';
 import { AccountSync } from '../../core/desktop';
 
-/** How old the downloaded mail is, by the account updated longest ago. */
+/** How old the downloaded mail is, by the account updated longest ago, and what waits for Gmail. */
 @Component({
   selector: 'app-sync-note',
   templateUrl: './sync-note.html',
+  styles: ':host { display: flex; flex-direction: column; gap: 0.25rem; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SyncNote {
@@ -21,6 +22,10 @@ export class SyncNote {
 
   protected readonly downloading = computed(() =>
     this.syncs().some((sync) => sync.running && sync.pending > 0),
+  );
+  /** Changes made in the app that Gmail does not have yet. */
+  protected readonly waiting = computed(() =>
+    this.syncs().reduce((sum, sync) => sum + sync.changes, 0),
   );
   protected readonly updated = computed(() => {
     const times = this.syncs().map((sync) => sync.lastSyncedAt);

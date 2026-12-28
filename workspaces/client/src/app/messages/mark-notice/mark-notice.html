@@ -1,0 +1,46 @@
+@let count = done()?.conversations ?? 0;
+@let name = what()?.name;
+<app-undo-notice
+  icon="@tui.tag"
+  [shown]="done()"
+  [duration]="shownFor"
+  (undone)="undone.emit()"
+  (closed)="closed.emit()"
+  (elapsed)="closed.emit()"
+>
+  @switch (what()?.kind) {
+    @case ('label-on') {
+      <ng-container i18n="@@mark-notice.label-on">{count, plural,
+        =1 {“{{ name }}” put on the conversation.}
+        other {“{{ name }}” put on {{ count }} conversations.}
+      }</ng-container>
+    }
+    @case ('label-off') {
+      <ng-container i18n="@@mark-notice.label-off">{count, plural,
+        =1 {“{{ name }}” taken off the conversation.}
+        other {“{{ name }}” taken off {{ count }} conversations.}
+      }</ng-container>
+    }
+    @case ('inbox-off') {
+      <ng-container i18n="@@mark-notice.archived">{count, plural,
+        =1 {Conversation archived.}
+        other {{{ count }} conversations archived.}
+      }</ng-container>
+    }
+    @case ('inbox-on') {
+      <ng-container i18n="@@mark-notice.inbox">Conversation moved to the inbox.</ng-container>
+    }
+    @case ('starred-on') {
+      <ng-container i18n="@@mark-notice.starred">Conversation starred.</ng-container>
+    }
+    @case ('starred-off') {
+      <ng-container i18n="@@mark-notice.unstarred">Star taken off.</ng-container>
+    }
+    @case ('important-on') {
+      <ng-container i18n="@@mark-notice.important">Conversation marked important.</ng-container>
+    }
+    @case ('important-off') {
+      <ng-container i18n="@@mark-notice.unimportant">No longer important.</ng-container>
+    }
+  }
+</app-undo-notice>

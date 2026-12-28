@@ -5,16 +5,21 @@ import {
   DestroyRef,
   inject,
   resource,
+  signal,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TuiResizable, TuiResizer } from '@taiga-ui/cdk';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
-import { Desktop } from '../core/desktop';
+import { Desktop, errorCode } from '../core/desktop';
+import { GmailLabels } from '../core/gmail-labels';
 import { LanguageSettings } from '../core/language';
 import { MailFilters } from '../core/mail-filters';
 import { ThemeSettings } from '../core/theme-settings';
 import { sidebarWidths, ViewSettings } from '../core/view-settings';
-import { LabelNav } from './label-nav/label-nav';
+import { CommandError } from '../shared/command-error/command-error';
+import { LabelForm, LabelSave } from '../shared/label-form/label-form';
+import { LabelDelete } from './label-delete/label-delete';
+import { LabelNav, LabelTask } from './label-nav/label-nav';
 import { LanguageSwitch } from './language-switch/language-switch';
 import { SyncNote } from './sync-note/sync-note';
 import { ThemeSwitch } from './theme-switch/theme-switch';
@@ -24,6 +29,9 @@ const refreshEvery = 30_000;
 @Component({
   selector: 'app-shell',
   imports: [
+    CommandError,
+    LabelDelete,
+    LabelForm,
     LabelNav,
     LanguageSwitch,
     RouterLink,
@@ -46,6 +54,7 @@ export class Shell {
   protected readonly theme = inject(ThemeSettings);
   protected readonly view = inject(ViewSettings);
   protected readonly filters = inject(MailFilters);
+  protected readonly gmailLabels = inject(GmailLabels);
   private readonly router = inject(Router);
   protected readonly title = 'Email Enhancer';
   protected readonly widths = sidebarWidths;
@@ -72,17 +81,22 @@ export class Shell {
     this.syncList.hasValue() ? this.syncList.value() : [],
   );
 
-  private readonly labelList = resource({
-    loader: async () => (this.desktop.available ? this.desktop.gmailLabels() : []),
+  private readonly accountList = resource({
+    loader: async () => (this.desktop.available ? this.desktop.accounts() : []),
   });
-  protected readonly labels = computed(() =>
-    this.labelList.hasValue() ? this.labelList.value() : [],
+  /** The accounts whose labels can change. */
+  protected readonly accounts = computed(() =>
+    this.accountList.hasValue()
+      ? this.accountList.value().filter((account) => account.connected && account.canChangeMail)
+      : [],
   );
+  protected readonly labelTask = signal<LabelTask | null>(null);
+  protected readonly labelError = signal<string | null>(null);
 
   constructor() {
     const timer = setInterval(() => {
       this.syncList.reload();
-      this.labelList.reload();
+      this.gmailLabels.reload();
     }, refreshEvery);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
@@ -101,5 +115,39 @@ export class Shell {
       this.router.url.startsWith(page),
     );
     if (!showsMail) void this.router.navigate(['/messages']);
+  }
+
+  protected askLabel(task: LabelTask): void {
+    this.labelError.set(null);
+    this.labelTask.set(task);
+  }
+
+  protected async saveLabel({ name, color, accountId }: LabelSave): Promise<void> {
+    const task = this.labelTask();
+    if (task?.kind === 'edit') {
+      const old = task.label.name;
+      await this.runLabel(() => this.desktop.editLabel(old, name, color));
+      if (!this.labelError() && this.filters.label() === old) this.filters.label.set(name);
+    } else {
+      const ids = accountId === null ? this.accounts().map((account) => account.id) : [accountId];
+      await this.runLabel(() => this.desktop.createLabel(name, color, { kind: 'listed', ids }));
+    }
+  }
+
+  protected async deleteLabel(name: string): Promise<void> {
+    await this.runLabel(() => this.desktop.deleteLabel(name));
+    if (!this.labelError() && this.filters.label() === name) this.filters.label.set(null);
+  }
+
+  private async runLabel(command: () => Promise<void>): Promise<void> {
+    this.labelError.set(null);
+    try {
+      await command();
+      this.labelTask.set(null);
+    } catch (error) {
+      this.labelError.set(errorCode(error));
+    }
+    this.gmailLabels.reload();
+    this.syncList.reload();
   }
 }

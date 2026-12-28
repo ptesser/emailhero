@@ -51,7 +51,11 @@ content, metadata, attachments, or tokens leave the machine without explicit use
   in Gmail, and whether it is starred or important. System labels and categories (Promotions,
   Social…) are not shown. The labels of all accounts are listed together by name, with their
   messages, and a label is a filter beside the search. A slash in a name nests the label under
-  another, as in Gmail: the sidebar indents it, and a chip dims its parents.
+  another, as in Gmail: the sidebar indents it, and a chip dims its parents. Where the account can
+  change its mail, labels are put on and taken off from the message (`L` opens the choice) or from
+  conversations chosen in the list, each choice applied at once and undone from the notice; the
+  sidebar makes, changes, hides and deletes them, and tells how many changes wait for Gmail. A hidden
+  label stays in Gmail and is only left out of the sidebar (`hiddenLabels` in the view settings).
 - **Tags are not Gmail labels**: tag names are local and shared by all accounts, labels belong to one
   Gmail account. A tag can be made a label: on the conversations of its messages, in their accounts,
   with the closest Gmail colour; the tag then goes.

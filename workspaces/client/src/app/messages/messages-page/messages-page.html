@@ -23,6 +23,17 @@
       (cleared)="filters.reset()"
     />
   }
+  @if (creating(); as request) {
+    <app-label-form
+      class="create-label"
+      [labels]="labels()"
+      [palette]="gmailLabels.palette()"
+      [start]="request.name"
+      [applyCount]="request.ids.length"
+      (saved)="createLabel(request, $event)"
+      (cancelled)="creating.set(null)"
+    />
+  }
   <div class="panes">
     <section class="results" [class.wide]="view.layout() !== 'panes'" [hidden]="!listShown()">
       <div class="search">
@@ -89,7 +100,11 @@
           [total]="found.total"
           [selected]="selected()"
           [showAccount]="chosen().accountId === null && (accounts()?.length ?? 0) > 1"
+          [canMark]="senders().length > 0"
+          [labels]="labels()"
           (opened)="open($event)"
+          (marked)="mark($event)"
+          (labelCreateAsked)="creating.set($event)"
           (moreAsked)="showMore()"
           (trashed)="trash($event)"
           (readChanged)="markMany($event)"
@@ -139,6 +154,9 @@
             [message]="open"
             [allTags]="tags()"
             [notesOpen]="view.notesOpen()"
+            [labels]="labels()"
+            (marked)="mark({ ids: [open.id], mark: $event.mark, added: $event.added })"
+            (labelCreateAsked)="creating.set({ ids: [open.id], name: $event })"
             (notesToggled)="view.toggleNotes()"
             (tagged)="tag(open.id, $event)"
             (untagged)="untag(open.id, $event)"
@@ -181,3 +199,4 @@
   <ng-container i18n="@@messages.sending">The mail leaves in a few seconds.</ng-container>
 </app-undo-notice>
 <app-trash-notice [trashed]="trashedView()" (undone)="untrash()" (closed)="lastTrash.set(null)" />
+<app-mark-notice [done]="markDone()" (undone)="undoMark()" (closed)="lastMark.set(null)" />

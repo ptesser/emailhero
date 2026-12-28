@@ -1,7 +1,78 @@
+@if (chosen().length) {
+  <div
+    class="bulk"
+    role="toolbar"
+    aria-label="Conversations chosen"
+    i18n-aria-label="@@message-list.chosen-toolbar"
+  >
+    <strong i18n="@@message-list.chosen">{chosen().length, plural,
+      =1 {1 chosen}
+      other {{{ chosen().length }} chosen}
+    }</strong>
+    <button
+      tuiButton
+      type="button"
+      size="xs"
+      appearance="flat"
+      iconStart="@tui.archive"
+      class="archive-chosen"
+      (click)="markChosen({ kind: 'inbox' }, false)"
+      i18n="@@message-list.archive"
+    >
+      Archive
+    </button>
+    <button
+      tuiButton
+      type="button"
+      size="xs"
+      appearance="flat"
+      iconStart="@tui.tag"
+      class="label-chosen"
+      [attr.aria-expanded]="picking()"
+      (click)="picking.set(!picking())"
+      i18n="@@message-list.labels"
+    >
+      Labels
+    </button>
+    <button
+      tuiIconButton
+      type="button"
+      size="xs"
+      appearance="flat"
+      iconStart="@tui.x"
+      class="clear-chosen"
+      (click)="clearChoice()"
+      i18n="@@message-list.clear"
+    >
+      Choose none
+    </button>
+  </div>
+  @if (picking()) {
+    <app-label-picker
+      class="picker"
+      [labels]="labels()"
+      [states]="states()"
+      (toggled)="markChosen({ kind: 'label', name: $event.name }, $event.added)"
+      (createAsked)="createForChosen($event)"
+      (closed)="picking.set(false)"
+    />
+  }
+}
 <ul>
   @for (item of items(); track item.key) {
     <li>
-      <div class="thread">
+      <div class="thread" [class.pickable]="canMark()">
+        @if (canMark()) {
+          <input
+            tuiCheckbox
+            type="checkbox"
+            size="s"
+            class="pick"
+            [checked]="item.chosen"
+            [attr.aria-label]="item.cover.subject || item.cover.senderAddress"
+            (change)="choose(item.key)"
+          />
+        }
         <app-message-row
           [message]="item.cover"
           [layout]="layout()"

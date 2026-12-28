@@ -48,3 +48,46 @@ describe('LabelNav', () => {
     expect(picked).toEqual(['Clienti']);
   });
 });
+
+it('asks to change, nest or delete a label from its menu when the labels can change', async () => {
+  const fixture = TestBed.createComponent(LabelNav);
+  fixture.componentRef.setInput('labels', labels);
+  fixture.componentRef.setInput('canManage', true);
+  await fixture.whenStable();
+  const nav = fixture.nativeElement as HTMLElement;
+  const asked: unknown[] = [];
+  fixture.componentInstance.asked.subscribe((task) => asked.push(task));
+
+  nav.querySelector<HTMLButtonElement>('.new-label')!.click();
+  const more = nav.querySelectorAll<HTMLButtonElement>('.more')[1];
+  expect(more.getAttribute('aria-label')).toBe('Actions for Viaggi');
+  more.click();
+  await fixture.whenStable();
+  expect(more.getAttribute('aria-expanded')).toBe('true');
+  nav.querySelectorAll<HTMLButtonElement>('.menu button')[1].click();
+  await fixture.whenStable();
+
+  expect(nav.querySelector('.menu')).toBeNull();
+  expect(asked).toEqual([
+    { kind: 'new', start: '' },
+    { kind: 'new', start: 'Viaggi/' },
+  ]);
+});
+
+it('leaves out the hidden labels and those inside them, and offers to show them', async () => {
+  const fixture = TestBed.createComponent(LabelNav);
+  fixture.componentRef.setInput('labels', labels);
+  fixture.componentRef.setInput('hidden', ['viaggi']);
+  await fixture.whenStable();
+  const nav = fixture.nativeElement as HTMLElement;
+  let shown = 0;
+  fixture.componentInstance.shownHidden.subscribe(() => shown++);
+
+  expect([...nav.querySelectorAll('.label .name')].map((name) => name.textContent)).toEqual([
+    'Clienti',
+  ]);
+  nav.querySelector<HTMLButtonElement>('.show-hidden')!.click();
+
+  expect(nav.querySelector('.show-hidden')?.textContent).toContain('(2)');
+  expect(shown).toBe(1);
+});

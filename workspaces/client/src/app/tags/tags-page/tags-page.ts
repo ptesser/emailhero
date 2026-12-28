@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+  signal,
+} from '@angular/core';
 import { TuiButton, TuiLoader } from '@taiga-ui/core';
 import { Desktop, errorCode, TagLabel } from '../../core/desktop';
+import { GmailLabels } from '../../core/gmail-labels';
 import { CommandError } from '../../shared/command-error/command-error';
 import { TagForm } from '../tag-form/tag-form';
 import { TagItem } from '../tag-item/tag-item';
@@ -14,8 +22,15 @@ import { TagItem } from '../tag-item/tag-item';
 })
 export class TagsPage {
   private readonly desktop = inject(Desktop);
+  private readonly gmailLabels = inject(GmailLabels);
 
   protected readonly tags = resource({ loader: () => this.desktop.tags() });
+  private readonly accounts = resource({ loader: () => this.desktop.accounts() });
+  protected readonly canConvert = computed(
+    () =>
+      this.accounts.hasValue() &&
+      this.accounts.value().some((account) => account.connected && account.canChangeMail),
+  );
   protected readonly creating = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -36,6 +51,11 @@ export class TagsPage {
 
   protected delete(id: number): Promise<void> {
     return this.run(() => this.desktop.deleteTag(id));
+  }
+
+  protected async convert(id: number, removeTag: boolean): Promise<void> {
+    await this.run(() => this.desktop.tagToLabel(id, removeTag));
+    this.gmailLabels.reload();
   }
 
   private async run(command: () => Promise<void>): Promise<void> {

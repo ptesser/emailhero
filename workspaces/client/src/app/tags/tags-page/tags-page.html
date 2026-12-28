@@ -1,6 +1,6 @@
 <h1 i18n="@@tags.title">Tags</h1>
 <p i18n="@@tags.intro">
-  All your accounts share the same tags. The labels of Gmail are separate and do not change here.
+  All your accounts share the same tags. The labels of Gmail are separate: a tag can become one.
 </p>
 @if (error(); as code) {
   <app-command-error [code]="code" />
@@ -17,6 +17,8 @@
           (updated)="update($event)"
           (merged)="merge(tag.id, $event.into)"
           (deleted)="delete(tag.id)"
+          [canConvert]="canConvert()"
+          (converted)="convert(tag.id, $event)"
         />
       </li>
     } @empty {

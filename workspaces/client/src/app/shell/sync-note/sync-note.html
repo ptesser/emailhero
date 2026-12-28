@@ -3,3 +3,9 @@
 } @else if (updated(); as age) {
   <ng-container i18n="@@sync-note.updated">Mail updated: {{ age }}</ng-container>
 }
+@if (waiting(); as count) {
+  <span class="waiting" i18n="@@sync-note.waiting">{count, plural,
+    =1 {1 change waits for Gmail}
+    other {{{ count }} changes wait for Gmail}
+  }</span>
+}

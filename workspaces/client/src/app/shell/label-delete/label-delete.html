@@ -1,0 +1,39 @@
+<section
+  role="alertdialog"
+  aria-labelledby="label-delete-title"
+  (keydown.escape)="cancelled.emit()"
+>
+  <h2 id="label-delete-title" i18n="@@label-delete.title">
+    Delete the label “{{ label().name }}”?
+  </h2>
+  <p i18n="@@label-delete.body">
+    In Gmail it comes off {{ label().messages }} messages. The messages stay where they are.
+  </p>
+  @if (children()) {
+    <p i18n="@@label-delete.children">These go to the first level: {{ children() }}.</p>
+  }
+  <p class="note" i18n="@@label-delete.final">It cannot be undone from the app.</p>
+  <div class="actions">
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="secondary"
+      (click)="cancelled.emit()"
+      i18n="@@action.cancel"
+    >
+      Cancel
+    </button>
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="primary-destructive"
+      class="confirm"
+      (click)="confirmed.emit()"
+      i18n="@@label-delete.confirm"
+    >
+      Delete the label
+    </button>
+  </div>
+</section>

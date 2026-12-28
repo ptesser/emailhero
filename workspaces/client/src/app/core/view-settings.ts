@@ -28,6 +28,8 @@ export class ViewSettings {
   );
   /** The Gmail label of the conversations where the user waits for a reply. */
   readonly waitingLabel = signal(this.storage?.getItem('waitingLabel') || null);
+  /** Gmail labels left out of the sidebar; Gmail still has them. */
+  readonly hiddenLabels = signal<readonly string[]>(this.storedList('hiddenLabels'));
   /** The last topic looked for, found again on the way back from a message. */
   readonly topic = signal(this.storage?.getItem('topic') ?? '');
 
@@ -60,9 +62,31 @@ export class ViewSettings {
     this.waitingLabel.set(label);
   }
 
+  hideLabel(name: string): void {
+    this.useHiddenLabels([...this.hiddenLabels(), name]);
+  }
+
+  showLabels(): void {
+    this.useHiddenLabels([]);
+  }
+
   useTopic(topic: string): void {
     this.storage?.setItem('topic', topic);
     this.topic.set(topic);
+  }
+
+  private useHiddenLabels(names: readonly string[]): void {
+    this.storage?.setItem('hiddenLabels', JSON.stringify(names));
+    this.hiddenLabels.set(names);
+  }
+
+  private storedList(name: string): readonly string[] {
+    try {
+      const value: unknown = JSON.parse(this.storage?.getItem(name) ?? '[]');
+      return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
+    } catch {
+      return [];
+    }
   }
 
   private withinSidebar(width: number): number {

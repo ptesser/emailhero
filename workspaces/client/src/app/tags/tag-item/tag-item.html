@@ -40,6 +40,19 @@
           Merge
         </button>
       }
+      @if (canConvert() && tag().messages) {
+        <button
+          tuiButton
+          type="button"
+          size="s"
+          appearance="flat"
+          class="convert"
+          (click)="removeTag.set(true); doing.set('converting')"
+          i18n="@@tag-item.convert"
+        >
+          Make it a Gmail label…
+        </button>
+      }
       <button
         tuiButton
         type="button"
@@ -54,7 +67,7 @@
     }
   </div>
 }
-@if (doing() === 'merging' || doing() === 'deleting') {
+@if (doing() === 'merging' || doing() === 'deleting' || doing() === 'converting') {
   <div class="confirm" role="group" [attr.aria-label]="tag().name">
     @if (doing() === 'merging') {
       <p i18n="@@tag-item.merge-question">
@@ -72,6 +85,31 @@
           <app-tag-label [tag]="other" />
         </button>
       }
+    } @else if (doing() === 'converting') {
+      <p i18n="@@tag-item.convert-question">
+        A Gmail label “{{ tag().name }}” of the same colour goes on its messages, in their accounts.
+      </p>
+      <label class="remove-tag">
+        <input
+          tuiCheckbox
+          type="checkbox"
+          size="s"
+          [checked]="removeTag()"
+          (change)="removeTag.set(!removeTag())"
+        />
+        <ng-container i18n="@@tag-item.remove-tag">Remove the tag afterwards</ng-container>
+      </label>
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="secondary"
+        class="confirm-convert"
+        (click)="convert()"
+        i18n="@@tag-item.convert-confirm"
+      >
+        Make the label
+      </button>
     } @else {
       <p i18n="@@tag-item.delete-question">
         The tag is taken off its messages. The messages and their notes stay.

@@ -1,0 +1,81 @@
+<form (submit)="$event.preventDefault(); submit()" (keydown.escape)="cancelled.emit()">
+  <tui-textfield tuiTextfieldSize="m">
+    <label tuiLabel i18n="@@label-form.name">Name</label>
+    <input tuiInput name="name" autocomplete="off" [(ngModel)]="name" />
+  </tui-textfield>
+  @switch (problem()) {
+    @case ('slash') {
+      <p class="problem" role="alert" i18n="@@label-form.slash">
+        A name cannot hold “/”: choose where it goes below.
+      </p>
+    }
+    @case ('taken') {
+      <p class="problem" role="alert" i18n="@@label-form.taken">
+        There is already a label with this name.
+      </p>
+    }
+  }
+  <app-choice-select
+    label="Inside"
+    i18n-label="@@label-form.inside"
+    [choices]="parents()"
+    [selected]="parent()"
+    (chosen)="parent.set($event)"
+  />
+  @if (!editing() && accounts().length > 1) {
+    <app-choice-select
+      label="Account"
+      i18n-label="@@label-form.account"
+      [choices]="accountChoices()"
+      [selected]="accountId()"
+      (chosen)="accountId.set($event)"
+    />
+  }
+  <fieldset>
+    <legend i18n="@@label-form.color">Colour, among those Gmail offers</legend>
+    @for (option of palette(); track option.background) {
+      <label [style.--background]="option.background" [style.--text]="option.text">
+        <input
+          type="radio"
+          name="color"
+          [checked]="option.background === color()?.background"
+          (change)="color.set(option)"
+        />
+        <span aria-hidden="true" i18n="@@label-form.sample">Aa</span>
+        <span class="hidden" i18n="@@label-form.color-number">Colour {{ $index + 1 }}</span>
+      </label>
+    }
+  </fieldset>
+  <p class="preview">
+    <ng-container i18n="@@label-form.preview">Preview</ng-container>
+    <app-gmail-label [label]="preview()" />
+  </p>
+  @if (!editing() && applyCount()) {
+    <p class="hint" i18n="@@label-form.apply">
+      {applyCount(), plural,
+        =1 {It also goes on the conversation.}
+        other {It also goes on the {{ applyCount() }} conversations.}
+      }
+    </p>
+  }
+  <div class="buttons">
+    <button tuiButton type="submit" size="s" [disabled]="!complete()">
+      @if (editing()) {
+        <ng-container i18n="@@action.save">Save</ng-container>
+      } @else {
+        <ng-container i18n="@@label-form.create">Create</ng-container>
+      }
+    </button>
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      class="cancel"
+      (click)="cancelled.emit()"
+      i18n="@@action.cancel"
+    >
+      Cancel
+    </button>
+  </div>
+</form>

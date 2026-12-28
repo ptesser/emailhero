@@ -29,7 +29,83 @@
           <ng-container i18n="@@message-view.cc">Cc:</ng-container> {{ names }}
         </p>
       }
-      @if (mail.labels.length || mail.starred || mail.important) {
+      @if (mail.canChangeMail) {
+        <div class="labels">
+          <button
+            tuiIconButton
+            type="button"
+            size="xs"
+            appearance="flat"
+            iconStart="@tui.star"
+            class="star"
+            [class.on]="mail.starred"
+            [attr.aria-pressed]="mail.starred"
+            (click)="mark({ kind: 'starred' }, !mail.starred)"
+          >
+            {{ words.starred }}
+          </button>
+          <button
+            tuiIconButton
+            type="button"
+            size="xs"
+            appearance="flat"
+            iconStart="@tui.chevrons-right"
+            class="important-toggle"
+            [class.on]="mail.important"
+            [attr.aria-pressed]="mail.important"
+            (click)="mark({ kind: 'important' }, !mail.important)"
+          >
+            {{ words.important }}
+          </button>
+          <ul [attr.aria-label]="words.labels">
+            @for (label of mail.labels; track label.name) {
+              <li class="label">
+                <app-gmail-label [label]="label" />
+                <button
+                  tuiIconButton
+                  type="button"
+                  size="xs"
+                  appearance="flat"
+                  iconStart="@tui.x"
+                  class="remove"
+                  (click)="mark({ kind: 'label', name: label.name }, false)"
+                >
+                  <ng-container i18n="@@message-view.remove-label"
+                    >Take the label {{ label.name }} off the conversation</ng-container
+                  >
+                </button>
+              </li>
+            }
+            <li>
+              <button
+                tuiButton
+                type="button"
+                size="xs"
+                appearance="outline-grayscale"
+                iconStart="@tui.plus"
+                class="add-label"
+                [attr.aria-expanded]="picking()"
+                (click)="picking.set(!picking())"
+                i18n="@@message-view.add-label"
+              >
+                Label
+              </button>
+            </li>
+          </ul>
+        </div>
+        @if (picking()) {
+          <app-label-picker
+            [labels]="labels()"
+            [states]="states()"
+            (toggled)="mark({ kind: 'label', name: $event.name }, $event.added)"
+            (createAsked)="picking.set(false); labelCreateAsked.emit($event)"
+            (closed)="picking.set(false)"
+          />
+        }
+        <p class="secondary hint" i18n="@@message-view.labels-hint">
+          Labels go on the whole conversation, as in Gmail.
+        </p>
+      } @else if (mail.labels.length || mail.starred || mail.important) {
         <ul class="labels" aria-label="Gmail labels" i18n-aria-label="@@message-view.labels">
           @if (mail.starred) {
             <li class="mark">
@@ -119,6 +195,23 @@
               i18n="@@message-view.forward"
             >
               Forward
+            </button>
+          }
+          @if (mail.canChangeMail) {
+            <button
+              tuiButton
+              type="button"
+              size="s"
+              appearance="secondary"
+              iconStart="@tui.archive"
+              class="archive"
+              (click)="mark({ kind: 'inbox' }, !mail.inbox)"
+            >
+              @if (mail.inbox) {
+                <ng-container i18n="@@message-view.archive">Archive</ng-container>
+              } @else {
+                <ng-container i18n="@@message-view.to-inbox">Move to the inbox</ng-container>
+              }
             </button>
           }
           <button

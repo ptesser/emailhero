@@ -47,3 +47,18 @@ it('opens the sidebar and the notes at first, and remembers when they are closed
   const reopened = TestBed.inject(ViewSettings);
   expect([reopened.sidebarOpen(), reopened.notesOpen()]).toEqual([false, true]);
 });
+
+it('remembers the Gmail labels left out of the sidebar, until all are shown again', () => {
+  const reopened = () => {
+    TestBed.resetTestingModule();
+    return TestBed.inject(ViewSettings);
+  };
+  reopened().hideLabel('Newsletter');
+  reopened().hideLabel('Viaggi');
+  expect(reopened().hiddenLabels()).toEqual(['Newsletter', 'Viaggi']);
+
+  reopened().showLabels();
+  expect(reopened().hiddenLabels()).toEqual([]);
+  localStorage.setItem('hiddenLabels', '{broken');
+  expect(reopened().hiddenLabels()).toEqual([]);
+});

@@ -37,11 +37,16 @@
       </a>
     }
   </nav>
-  @if (view.sidebarOpen() && labels().length) {
+  @if (view.sidebarOpen() && (gmailLabels.labels().length || accounts().length)) {
     <app-label-nav
-      [labels]="labels()"
+      [labels]="gmailLabels.labels()"
       [selected]="filters.label()"
+      [hidden]="view.hiddenLabels()"
+      [canManage]="accounts().length > 0"
       (picked)="filterByLabel($event)"
+      (asked)="askLabel($event)"
+      (hid)="view.hideLabel($event)"
+      (shownHidden)="view.showLabels()"
     />
   }
   @if (view.sidebarOpen()) {
@@ -69,6 +74,31 @@
 </aside>
 <main>
   @if (desktop.available) {
+    @if (labelTask(); as task) {
+      <div class="label-task">
+        @if (task.kind === 'delete') {
+          <app-label-delete
+            [label]="task.label"
+            [labels]="gmailLabels.labels()"
+            (confirmed)="deleteLabel(task.label.name)"
+            (cancelled)="labelTask.set(null)"
+          />
+        } @else {
+          <app-label-form
+            [labels]="gmailLabels.labels()"
+            [palette]="gmailLabels.palette()"
+            [editing]="task.kind === 'edit' ? task.label : null"
+            [start]="task.kind === 'new' ? task.start : ''"
+            [accounts]="accounts()"
+            (saved)="saveLabel($event)"
+            (cancelled)="labelTask.set(null)"
+          />
+        }
+        @if (labelError(); as code) {
+          <app-command-error [code]="code" />
+        }
+      </div>
+    }
     <router-outlet />
   } @else {
     <p i18n="@@shell.browser">Open the desktop app to reach your local data.</p>

@@ -117,6 +117,7 @@ it('shows how the sync goes and extends it on request', async () => {
     pending: 0,
     since: 1,
     lastSyncedAt: 1,
+    changes: 0,
   };
   const { page, click } = await render({ extendSync, syncStatus: async () => [sync] }, client);
   expect(page.textContent).toContain('1,200');

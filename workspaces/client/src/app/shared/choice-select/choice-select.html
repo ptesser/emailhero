@@ -6,7 +6,12 @@
   [identityMatcher]="same"
 >
   <label tuiLabel>{{ label() }}</label>
-  <input tuiSelect [ngModel]="current()" (ngModelChange)="choose($event)" />
+  <input
+    tuiSelect
+    [ngModel]="current()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="choose($event)"
+  />
   <tui-data-list *tuiDropdown>
     @for (choice of choices(); track choice.value) {
       <button tuiOption type="button" [value]="choice">{{ choice.name }}</button>

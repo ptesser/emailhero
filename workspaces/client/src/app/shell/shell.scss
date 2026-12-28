@@ -94,3 +94,14 @@ footer {
   color: var(--tui-text-secondary);
   font-size: 0.8125rem;
 }
+
+.label-task {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-inline-size: 28rem;
+  margin-block-end: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-l);
+}

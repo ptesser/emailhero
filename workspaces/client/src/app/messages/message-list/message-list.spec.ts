@@ -17,6 +17,7 @@ const message: MessageSummary = {
   labels: [],
   starred: false,
   important: false,
+  inbox: true,
   url: 'https://mail.google.com/',
 };
 
@@ -134,4 +135,55 @@ it('marks a whole conversation, or one of its messages, read or unread', async (
     { messages: [1, 2], unread: false },
     { messages: [1], unread: true },
   ]);
+});
+
+it('chooses conversations to archive them or to put labels on them', async () => {
+  const label = { name: 'Clients', background: null, text: null };
+  const { fixture, list } = await render([
+    [{ ...message, labels: [label] }],
+    [
+      { ...message, id: 2 },
+      { ...message, id: 3, labels: [label] },
+    ],
+    [{ ...message, id: 4 }],
+  ]);
+  fixture.componentRef.setInput('canMark', true);
+  fixture.componentRef.setInput('labels', [
+    { ...label, messages: 2 },
+    { name: 'Travel', background: null, text: null, messages: 0 },
+  ]);
+  await fixture.whenStable();
+  const marked: unknown[] = [];
+  fixture.componentInstance.marked.subscribe((request) => marked.push(request));
+  const created: unknown[] = [];
+  fixture.componentInstance.labelCreateAsked.subscribe((request) => created.push(request));
+  const picks = list.querySelectorAll<HTMLInputElement>('.pick');
+  expect(list.querySelector('.bulk')).toBeNull();
+
+  picks[0].dispatchEvent(new Event('change'));
+  picks[1].dispatchEvent(new Event('change'));
+  await fixture.whenStable();
+  expect(list.querySelector('.bulk')?.textContent).toContain('2 chosen');
+  list.querySelector<HTMLElement>('.label-chosen')!.click();
+  await fixture.whenStable();
+  const boxes = list.querySelectorAll<HTMLInputElement>('app-label-picker li input');
+  expect([...boxes].map((box) => [box.checked, box.indeterminate])).toEqual([
+    [true, false],
+    [false, false],
+  ]);
+  boxes[1].dispatchEvent(new Event('change'));
+  const search = list.querySelector<HTMLInputElement>('app-label-picker input[name="label"]')!;
+  search.value = 'Urgent';
+  search.dispatchEvent(new Event('input'));
+  await fixture.whenStable();
+  list.querySelector<HTMLElement>('app-label-picker .create')!.click();
+  list.querySelector<HTMLElement>('.archive-chosen')!.click();
+  await fixture.whenStable();
+
+  expect(marked).toEqual([
+    { ids: [1, 2], mark: { kind: 'label', name: 'Travel' }, added: true },
+    { ids: [1, 2], mark: { kind: 'inbox' }, added: false },
+  ]);
+  expect(created).toEqual([{ ids: [1, 2], name: 'Urgent' }]);
+  expect(list.querySelector('.bulk')).toBeNull();
 });

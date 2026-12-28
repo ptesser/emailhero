@@ -54,6 +54,18 @@
         <target>Impossibile usare il portachiavi del sistema. Sbloccalo e consenti l&apos;accesso.</target>
       </segment>
     </unit>
+    <unit id="command-error.label-exists">
+      <segment state="translated">
+        <source>Gmail already has a label with this name. Choose a different one.</source>
+        <target>Gmail ha già un’etichetta con questo nome. Scegline un altro.</target>
+      </segment>
+    </unit>
+    <unit id="command-error.label-name">
+      <segment state="translated">
+        <source>Gmail does not accept this name for a label. Choose a different one.</source>
+        <target>Gmail non accetta questo nome per un’etichetta. Scegline un altro.</target>
+      </segment>
+    </unit>
     <unit id="command-error.missing-file">
       <segment state="translated">
         <source>A file of the mail is gone, here or in Gmail. Remove it and send again.</source>
@@ -588,6 +600,12 @@
         <target>{VAR_PLURAL, plural, =1 {1 minuto} other {<ph id="0" equiv="INTERPOLATION"/> minuti}}</target>
       </segment>
     </unit>
+    <unit id="6396465464905652465">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {It also goes on the conversation.} other {It also goes on the <ph id="0" equiv="INTERPOLATION"/> conversations.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Va anche sulla conversazione.} other {Va anche sulle <ph id="0" equiv="INTERPOLATION"/> conversazioni.}}</target>
+      </segment>
+    </unit>
     <unit id="account-filter.all">
       <segment state="translated">
         <source>All accounts</source>
@@ -1080,10 +1098,178 @@
         <target>Quando un tag o una nota c’è già</target>
       </segment>
     </unit>
+    <unit id="label-delete.body">
+      <segment state="translated">
+        <source> In Gmail it comes off <ph id="0" equiv="INTERPOLATION" disp="{{ label().messages }}"/> messages. The messages stay where they are. </source>
+        <target> Su Gmail si toglie da <ph id="0" equiv="INTERPOLATION" disp="{{ label().messages }}"/> messaggi. I messaggi restano dove sono. </target>
+      </segment>
+    </unit>
+    <unit id="label-delete.children">
+      <segment state="translated">
+        <source>These go to the first level: <ph id="0" equiv="INTERPOLATION" disp="{{ children() }}"/>.</source>
+        <target>Passano al primo livello: <ph id="0" equiv="INTERPOLATION" disp="{{ children() }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="label-delete.confirm">
+      <segment state="translated">
+        <source> Delete the label </source>
+        <target> Elimina l’etichetta </target>
+      </segment>
+    </unit>
+    <unit id="label-delete.final">
+      <segment state="translated">
+        <source>It cannot be undone from the app.</source>
+        <target>Non si può annullare dall’app.</target>
+      </segment>
+    </unit>
+    <unit id="label-delete.title">
+      <segment state="translated">
+        <source> Delete the label “<ph id="0" equiv="INTERPOLATION" disp="{{ label().name }}"/>”? </source>
+        <target> Eliminare l’etichetta «<ph id="0" equiv="INTERPOLATION" disp="{{ label().name }}"/>»? </target>
+      </segment>
+    </unit>
+    <unit id="label-form.account">
+      <segment state="translated">
+        <source>Account</source>
+        <target>Account</target>
+      </segment>
+    </unit>
+    <unit id="label-form.all-accounts">
+      <segment state="translated">
+        <source>All accounts</source>
+        <target>Tutti gli account</target>
+      </segment>
+    </unit>
+    <unit id="label-form.apply">
+      <segment state="translated">
+        <source> <ph id="0" equiv="ICU" disp="{applyCount(), plural, =1 {It also goes on the conversation.} other {It also goes on the {{ applyCount() }} conversations.} }"/> </source>
+        <target> <ph id="0" equiv="ICU" disp="{applyCount(), plural, =1 {It also goes on the conversation.} other {It also goes on the {{ applyCount() }} conversations.} }"/> </target>
+      </segment>
+    </unit>
+    <unit id="label-form.color">
+      <segment state="translated">
+        <source>Colour, among those Gmail offers</source>
+        <target>Colore, tra quelli che Gmail offre</target>
+      </segment>
+    </unit>
+    <unit id="label-form.color-number">
+      <segment state="translated">
+        <source>Colour <ph id="0" equiv="INTERPOLATION" disp="{{ $index + 1 }}"/></source>
+        <target>Colore <ph id="0" equiv="INTERPOLATION" disp="{{ $index + 1 }}"/></target>
+      </segment>
+    </unit>
+    <unit id="label-form.create">
+      <segment state="translated">
+        <source>Create</source>
+        <target>Crea</target>
+      </segment>
+    </unit>
+    <unit id="label-form.inside">
+      <segment state="translated">
+        <source>Inside</source>
+        <target>Dentro</target>
+      </segment>
+    </unit>
+    <unit id="label-form.name">
+      <segment state="translated">
+        <source>Name</source>
+        <target>Nome</target>
+      </segment>
+    </unit>
+    <unit id="label-form.preview">
+      <segment state="translated">
+        <source>Preview</source>
+        <target>Anteprima</target>
+      </segment>
+    </unit>
+    <unit id="label-form.sample">
+      <segment state="translated">
+        <source>Aa</source>
+        <target>Aa</target>
+      </segment>
+    </unit>
+    <unit id="label-form.slash">
+      <segment state="translated">
+        <source> A name cannot hold “/”: choose where it goes below. </source>
+        <target> Un nome non può contenere «/»: scegli sotto dove va. </target>
+      </segment>
+    </unit>
+    <unit id="label-form.taken">
+      <segment state="translated">
+        <source> There is already a label with this name. </source>
+        <target> C’è già un’etichetta con questo nome. </target>
+      </segment>
+    </unit>
+    <unit id="label-form.top">
+      <segment state="translated">
+        <source>None: first level</source>
+        <target>Nessuna: primo livello</target>
+      </segment>
+    </unit>
+    <unit id="label-nav.actions">
+      <segment state="translated">
+        <source>Actions for <ph id="0" equiv="name" disp="name"/></source>
+        <target>Azioni per <ph id="0" equiv="name" disp="name"/></target>
+      </segment>
+    </unit>
+    <unit id="label-nav.delete">
+      <segment state="translated">
+        <source> Delete… </source>
+        <target> Elimina… </target>
+      </segment>
+    </unit>
+    <unit id="label-nav.edit">
+      <segment state="translated">
+        <source> Name, colour and place </source>
+        <target> Nome, colore e posizione </target>
+      </segment>
+    </unit>
+    <unit id="label-nav.hide">
+      <segment state="translated">
+        <source> Hide from the list </source>
+        <target> Nascondi dall’elenco </target>
+      </segment>
+    </unit>
+    <unit id="label-nav.new">
+      <segment state="translated">
+        <source>New label</source>
+        <target>Nuova etichetta</target>
+      </segment>
+    </unit>
+    <unit id="label-nav.new-inside">
+      <segment state="translated">
+        <source> New label inside </source>
+        <target> Nuova etichetta dentro </target>
+      </segment>
+    </unit>
+    <unit id="label-nav.show-hidden">
+      <segment state="translated">
+        <source> Show the hidden ones (<ph id="0" equiv="INTERPOLATION" disp="{{ hiddenCount() }}"/>) </source>
+        <target> Mostra le nascoste (<ph id="0" equiv="INTERPOLATION" disp="{{ hiddenCount() }}"/>) </target>
+      </segment>
+    </unit>
     <unit id="label-nav.title">
       <segment state="translated">
         <source>Gmail labels</source>
         <target>Etichette di Gmail</target>
+      </segment>
+    </unit>
+    <unit id="label-picker.create">
+      <segment state="translated">
+        <source> Create the label “<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>” </source>
+        <target> Crea l’etichetta «<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>» </target>
+      </segment>
+    </unit>
+    <unit id="label-picker.done">
+      <segment state="translated">
+        <source> Done </source>
+        <target> Fatto </target>
+      </segment>
+    </unit>
+    <unit id="label-picker.find">
+      <segment state="translated">
+        <source>Find or create a label</source>
+        <target>Cerca o crea un’etichetta</target>
       </segment>
     </unit>
     <unit id="label-picker.label">
@@ -1092,10 +1278,22 @@
         <target>Etichetta di Gmail</target>
       </segment>
     </unit>
+    <unit id="label-picker.mixed">
+      <segment state="translated">
+        <source> A dash: only some of them have it. Choosing it puts it on all. </source>
+        <target> Un trattino: solo alcune ce l’hanno. Sceglierla la mette su tutte. </target>
+      </segment>
+    </unit>
     <unit id="label-picker.none">
       <segment state="translated">
         <source>None</source>
         <target>Nessuna</target>
+      </segment>
+    </unit>
+    <unit id="label-picker.title">
+      <segment state="translated">
+        <source>Gmail labels</source>
+        <target>Etichette di Gmail</target>
       </segment>
     </unit>
     <unit id="label-select.no-match">
@@ -1110,6 +1308,54 @@
         <target>Lingua</target>
       </segment>
     </unit>
+    <unit id="mark-notice.archived">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {Conversation archived.} other {<ph id="0" equiv="INTERPOLATION"/> conversations archived.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Conversazione archiviata.} other {<ph id="0" equiv="INTERPOLATION"/> conversazioni archiviate.}}</target>
+      </segment>
+    </unit>
+    <unit id="mark-notice.important">
+      <segment state="translated">
+        <source>Conversation marked important.</source>
+        <target>Conversazione segnata come importante.</target>
+      </segment>
+    </unit>
+    <unit id="mark-notice.inbox">
+      <segment state="translated">
+        <source>Conversation moved to the inbox.</source>
+        <target>Conversazione spostata nella posta in arrivo.</target>
+      </segment>
+    </unit>
+    <unit id="mark-notice.label-off">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {“<ph id="0" equiv="INTERPOLATION"/>” taken off the conversation.} other {“<ph id="1" equiv="INTERPOLATION"/>” taken off <ph id="2" equiv="INTERPOLATION_1"/> conversations.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {«<ph id="0" equiv="INTERPOLATION"/>» tolta dalla conversazione.} other {«<ph id="1" equiv="INTERPOLATION"/>» tolta da <ph id="2" equiv="INTERPOLATION_1"/> conversazioni.}}</target>
+      </segment>
+    </unit>
+    <unit id="mark-notice.label-on">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {“<ph id="0" equiv="INTERPOLATION"/>” put on the conversation.} other {“<ph id="1" equiv="INTERPOLATION"/>” put on <ph id="2" equiv="INTERPOLATION_1"/> conversations.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {«<ph id="0" equiv="INTERPOLATION"/>» messa sulla conversazione.} other {«<ph id="1" equiv="INTERPOLATION"/>» messa su <ph id="2" equiv="INTERPOLATION_1"/> conversazioni.}}</target>
+      </segment>
+    </unit>
+    <unit id="mark-notice.starred">
+      <segment state="translated">
+        <source>Conversation starred.</source>
+        <target>Conversazione con la stella.</target>
+      </segment>
+    </unit>
+    <unit id="mark-notice.unimportant">
+      <segment state="translated">
+        <source>No longer important.</source>
+        <target>Non più importante.</target>
+      </segment>
+    </unit>
+    <unit id="mark-notice.unstarred">
+      <segment state="translated">
+        <source>Star taken off.</source>
+        <target>Stella tolta.</target>
+      </segment>
+    </unit>
     <unit id="message-body.images">
       <segment state="translated">
         <source> The images on the web are not loaded: they would tell the sender that you read the message. </source>
@@ -1122,10 +1368,40 @@
         <target>Testo del messaggio</target>
       </segment>
     </unit>
+    <unit id="message-list.archive">
+      <segment state="translated">
+        <source> Archive </source>
+        <target> Archivia </target>
+      </segment>
+    </unit>
     <unit id="message-list.attachments">
       <segment state="translated">
         <source>With attachments</source>
         <target>Con allegati</target>
+      </segment>
+    </unit>
+    <unit id="message-list.chosen">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {1 chosen} other {<ph id="0" equiv="INTERPOLATION"/> chosen}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 scelta} other {<ph id="0" equiv="INTERPOLATION"/> scelte}}</target>
+      </segment>
+    </unit>
+    <unit id="message-list.chosen-toolbar">
+      <segment state="translated">
+        <source>Conversations chosen</source>
+        <target>Conversazioni scelte</target>
+      </segment>
+    </unit>
+    <unit id="message-list.clear">
+      <segment state="translated">
+        <source> Choose none </source>
+        <target> Nessuna </target>
+      </segment>
+    </unit>
+    <unit id="message-list.labels">
+      <segment state="translated">
+        <source> Labels </source>
+        <target> Etichette </target>
       </segment>
     </unit>
     <unit id="message-list.more">
@@ -1278,6 +1554,18 @@
         <target>Togli il tag <ph id="0" equiv="INTERPOLATION" disp="{{ tag.name }}"/></target>
       </segment>
     </unit>
+    <unit id="message-view.add-label">
+      <segment state="translated">
+        <source> Label </source>
+        <target> Etichetta </target>
+      </segment>
+    </unit>
+    <unit id="message-view.archive">
+      <segment state="translated">
+        <source>Archive</source>
+        <target>Archivia</target>
+      </segment>
+    </unit>
     <unit id="message-view.attachments">
       <segment state="translated">
         <source>Attachments, in Gmail</source>
@@ -1308,10 +1596,22 @@
         <target>Etichette di Gmail</target>
       </segment>
     </unit>
+    <unit id="message-view.labels-hint">
+      <segment state="translated">
+        <source> Labels go on the whole conversation, as in Gmail. </source>
+        <target> Le etichette vanno su tutta la conversazione, come in Gmail. </target>
+      </segment>
+    </unit>
     <unit id="message-view.notes">
       <segment state="translated">
         <source>{VAR_PLURAL, plural, =0 {Notes} =1 {1 note} other {<ph id="0" equiv="INTERPOLATION"/> notes}}</source>
         <target>{VAR_PLURAL, plural, =0 {Note} =1 {1 nota} other {<ph id="0" equiv="INTERPOLATION"/> note}}</target>
+      </segment>
+    </unit>
+    <unit id="message-view.remove-label">
+      <segment state="translated">
+        <source>Take the label <ph id="0" equiv="INTERPOLATION" disp="{{ label.name }}"/> off the conversation</source>
+        <target>Togli l’etichetta <ph id="0" equiv="INTERPOLATION" disp="{{ label.name }}"/> dalla conversazione</target>
       </segment>
     </unit>
     <unit id="message-view.reply">
@@ -1330,6 +1630,12 @@
       <segment state="translated">
         <source>To:</source>
         <target>A:</target>
+      </segment>
+    </unit>
+    <unit id="message-view.to-inbox">
+      <segment state="translated">
+        <source>Move to the inbox</source>
+        <target>Sposta nella posta in arrivo</target>
       </segment>
     </unit>
     <unit id="message-view.trash">
@@ -2064,6 +2370,12 @@
         <target>Posta aggiornata: <ph id="0" equiv="INTERPOLATION" disp="{{ age }}"/></target>
       </segment>
     </unit>
+    <unit id="sync-note.waiting">
+      <segment state="translated">
+        <source>{VAR_PLURAL, plural, =1 {1 change waits for Gmail} other {<ph id="0" equiv="INTERPOLATION"/> changes wait for Gmail}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 modifica attende Gmail} other {<ph id="0" equiv="INTERPOLATION"/> modifiche attendono Gmail}}</target>
+      </segment>
+    </unit>
     <unit id="tag-filter.label">
       <segment state="translated">
         <source>Tags</source>
@@ -2086,6 +2398,24 @@
       <segment state="translated">
         <source>Name</source>
         <target>Nome</target>
+      </segment>
+    </unit>
+    <unit id="tag-item.convert">
+      <segment state="translated">
+        <source> Make it a Gmail label… </source>
+        <target> Trasforma in etichetta Gmail… </target>
+      </segment>
+    </unit>
+    <unit id="tag-item.convert-confirm">
+      <segment state="translated">
+        <source> Make the label </source>
+        <target> Crea l’etichetta </target>
+      </segment>
+    </unit>
+    <unit id="tag-item.convert-question">
+      <segment state="translated">
+        <source> A Gmail label “<ph id="0" equiv="INTERPOLATION" disp="{{ tag().name }}"/>” of the same colour goes on its messages, in their accounts. </source>
+        <target> Un’etichetta Gmail «<ph id="0" equiv="INTERPOLATION" disp="{{ tag().name }}"/>» dello stesso colore va sui suoi messaggi, nei loro account. </target>
       </segment>
     </unit>
     <unit id="tag-item.delete">
@@ -2130,6 +2460,12 @@
         <target>{VAR_PLURAL, plural, =0 {Nessun messaggio} =1 {1 messaggio} other {<ph id="0" equiv="INTERPOLATION"/> messaggi}}</target>
       </segment>
     </unit>
+    <unit id="tag-item.remove-tag">
+      <segment state="translated">
+        <source>Remove the tag afterwards</source>
+        <target>Togli il tag dopo</target>
+      </segment>
+    </unit>
     <unit id="tags.create">
       <segment state="translated">
         <source> New tag </source>
@@ -2144,8 +2480,8 @@
     </unit>
     <unit id="tags.intro">
       <segment state="translated">
-        <source> All your accounts share the same tags. The labels of Gmail are separate and do not change here. </source>
-        <target>Tutti i tuoi account usano gli stessi tag. Le etichette di Gmail sono separate e non cambiano da qui.</target>
+        <source> All your accounts share the same tags. The labels of Gmail are separate: a tag can become one. </source>
+        <target>Tutti i tuoi account usano gli stessi tag. Le etichette di Gmail sono separate: un tag può diventarne una.</target>
       </segment>
     </unit>
     <unit id="tags.title">

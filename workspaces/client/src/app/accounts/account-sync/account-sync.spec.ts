@@ -10,6 +10,7 @@ const idle: AccountSync = {
   pending: 0,
   since: Date.UTC(2025, 11, 19, 12),
   lastSyncedAt: null,
+  changes: 0,
 };
 
 async function render(changes: Partial<AccountSync> = {}) {

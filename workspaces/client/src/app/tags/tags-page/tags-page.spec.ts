@@ -7,7 +7,10 @@ async function render(desktop: Partial<Desktop>) {
   TestBed.configureTestingModule({
     providers: [
       provideTaiga(),
-      { provide: Desktop, useValue: { tags: async () => [], ...desktop } },
+      {
+        provide: Desktop,
+        useValue: { tags: async () => [], accounts: async () => [], ...desktop },
+      },
     ],
   });
   const fixture = TestBed.createComponent(TagsPage);
@@ -23,7 +26,7 @@ async function render(desktop: Partial<Desktop>) {
     page.querySelector<HTMLElement>('[type=submit]')!.click();
     await fixture.whenStable();
   };
-  return { page, create };
+  return { fixture, page, create };
 }
 
 it('creates a tag and lists it', async () => {
@@ -47,4 +50,22 @@ it('explains that a name is taken', async () => {
   await create('Urgent');
 
   expect(page.querySelector('[role=alert]')?.textContent).toContain('Another tag has this name');
+});
+
+it('makes a tag a Gmail label in the accounts that can change their mail', async () => {
+  const tagToLabel = vi.fn(async () => undefined);
+  const { fixture, page } = await render({
+    tags: async () => [{ id: 7, name: 'Urgent', color: 0, messages: 2, accounts: [] }],
+    accounts: async () => [
+      { id: 1, provider: 'google', email: 'a@example.com', connected: true, canChangeMail: true },
+    ],
+    tagToLabel,
+  });
+
+  page.querySelector<HTMLElement>('.convert')!.click();
+  await fixture.whenStable();
+  page.querySelector<HTMLElement>('.confirm-convert')!.click();
+  await fixture.whenStable();
+
+  expect(tagToLabel).toHaveBeenCalledWith(7, true);
 });

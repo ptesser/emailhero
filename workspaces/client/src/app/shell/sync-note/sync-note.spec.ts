@@ -11,6 +11,7 @@ const sync = (change: Partial<AccountSync>): AccountSync => ({
   pending: 0,
   since: 0,
   lastSyncedAt: minutesAgo(2),
+  changes: 0,
   ...change,
 });
 
@@ -32,4 +33,11 @@ it('tells when mail is being downloaded, and nothing before the first sync', asy
   expect(await text(sync({ running: true, pending: 5 }))).toBe('Downloading your mail…');
   expect(await text(sync({ lastSyncedAt: null }))).toBe('');
   expect(await text()).toBe('');
+});
+
+it('tells how many changes wait for Gmail', async () => {
+  const both = await text(sync({ changes: 2 }), sync({ changes: 1 }));
+  expect(both).toContain('Mail updated: 2 minutes ago');
+  expect(both).toContain('3 changes wait for Gmail');
+  expect(await text(sync({ changes: 1 }))).toContain('1 change waits for Gmail');
 });

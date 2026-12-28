@@ -4,7 +4,7 @@ use email_enhancer_core::{
     auth::AuthError,
     compose::{ComposeError, SendError},
     export::ExportError,
-    gmail::SyncError,
+    gmail::{LabelError, SyncError},
     rusqlite,
     semantic::SemanticError,
 };
@@ -133,6 +133,19 @@ impl From<SendError> for CommandError {
             SendError::TooLarge => "too-large",
             SendError::MissingFile(_) => "missing-file",
             SendError::Mime(_) => "unknown",
+        };
+        Self::new(code, error)
+    }
+}
+
+impl From<LabelError> for CommandError {
+    fn from(error: LabelError) -> Self {
+        let code = match error {
+            LabelError::InvalidName => "label-name",
+            LabelError::NameTaken => "label-exists",
+            LabelError::Gone => "gone",
+            LabelError::InvalidColor => "unknown",
+            LabelError::Database(_) => "storage",
         };
         Self::new(code, error)
     }

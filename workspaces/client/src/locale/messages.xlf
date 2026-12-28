@@ -46,6 +46,16 @@
         <source>The keychain of your system could not be used. Unlock it and allow the access.</source>
       </segment>
     </unit>
+    <unit id="command-error.label-exists">
+      <segment>
+        <source>Gmail already has a label with this name. Choose a different one.</source>
+      </segment>
+    </unit>
+    <unit id="command-error.label-name">
+      <segment>
+        <source>Gmail does not accept this name for a label. Choose a different one.</source>
+      </segment>
+    </unit>
     <unit id="command-error.missing-file">
       <segment>
         <source>A file of the mail is gone, here or in Gmail. Remove it and send again.</source>
@@ -491,6 +501,11 @@
         <source>{VAR_PLURAL, plural, =1 {1 minute} other {<ph id="0" equiv="INTERPOLATION"/> minutes}}</source>
       </segment>
     </unit>
+    <unit id="6396465464905652465">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {It also goes on the conversation.} other {It also goes on the <ph id="0" equiv="INTERPOLATION"/> conversations.}}</source>
+      </segment>
+    </unit>
     <unit id="account-filter.all">
       <segment>
         <source>All accounts</source>
@@ -901,9 +916,149 @@
         <source>When a tag or a note is already here</source>
       </segment>
     </unit>
+    <unit id="label-delete.body">
+      <segment>
+        <source> In Gmail it comes off <ph id="0" equiv="INTERPOLATION" disp="{{ label().messages }}"/> messages. The messages stay where they are. </source>
+      </segment>
+    </unit>
+    <unit id="label-delete.children">
+      <segment>
+        <source>These go to the first level: <ph id="0" equiv="INTERPOLATION" disp="{{ children() }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="label-delete.confirm">
+      <segment>
+        <source> Delete the label </source>
+      </segment>
+    </unit>
+    <unit id="label-delete.final">
+      <segment>
+        <source>It cannot be undone from the app.</source>
+      </segment>
+    </unit>
+    <unit id="label-delete.title">
+      <segment>
+        <source> Delete the label “<ph id="0" equiv="INTERPOLATION" disp="{{ label().name }}"/>”? </source>
+      </segment>
+    </unit>
+    <unit id="label-form.account">
+      <segment>
+        <source>Account</source>
+      </segment>
+    </unit>
+    <unit id="label-form.all-accounts">
+      <segment>
+        <source>All accounts</source>
+      </segment>
+    </unit>
+    <unit id="label-form.apply">
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{applyCount(), plural, =1 {It also goes on the conversation.} other {It also goes on the {{ applyCount() }} conversations.} }"/> </source>
+      </segment>
+    </unit>
+    <unit id="label-form.color">
+      <segment>
+        <source>Colour, among those Gmail offers</source>
+      </segment>
+    </unit>
+    <unit id="label-form.color-number">
+      <segment>
+        <source>Colour <ph id="0" equiv="INTERPOLATION" disp="{{ $index + 1 }}"/></source>
+      </segment>
+    </unit>
+    <unit id="label-form.create">
+      <segment>
+        <source>Create</source>
+      </segment>
+    </unit>
+    <unit id="label-form.inside">
+      <segment>
+        <source>Inside</source>
+      </segment>
+    </unit>
+    <unit id="label-form.name">
+      <segment>
+        <source>Name</source>
+      </segment>
+    </unit>
+    <unit id="label-form.preview">
+      <segment>
+        <source>Preview</source>
+      </segment>
+    </unit>
+    <unit id="label-form.sample">
+      <segment>
+        <source>Aa</source>
+      </segment>
+    </unit>
+    <unit id="label-form.slash">
+      <segment>
+        <source> A name cannot hold “/”: choose where it goes below. </source>
+      </segment>
+    </unit>
+    <unit id="label-form.taken">
+      <segment>
+        <source> There is already a label with this name. </source>
+      </segment>
+    </unit>
+    <unit id="label-form.top">
+      <segment>
+        <source>None: first level</source>
+      </segment>
+    </unit>
+    <unit id="label-nav.actions">
+      <segment>
+        <source>Actions for <ph id="0" equiv="name" disp="name"/></source>
+      </segment>
+    </unit>
+    <unit id="label-nav.delete">
+      <segment>
+        <source> Delete… </source>
+      </segment>
+    </unit>
+    <unit id="label-nav.edit">
+      <segment>
+        <source> Name, colour and place </source>
+      </segment>
+    </unit>
+    <unit id="label-nav.hide">
+      <segment>
+        <source> Hide from the list </source>
+      </segment>
+    </unit>
+    <unit id="label-nav.new">
+      <segment>
+        <source>New label</source>
+      </segment>
+    </unit>
+    <unit id="label-nav.new-inside">
+      <segment>
+        <source> New label inside </source>
+      </segment>
+    </unit>
+    <unit id="label-nav.show-hidden">
+      <segment>
+        <source> Show the hidden ones (<ph id="0" equiv="INTERPOLATION" disp="{{ hiddenCount() }}"/>) </source>
+      </segment>
+    </unit>
     <unit id="label-nav.title">
       <segment>
         <source>Gmail labels</source>
+      </segment>
+    </unit>
+    <unit id="label-picker.create">
+      <segment>
+        <source> Create the label “<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>” </source>
+      </segment>
+    </unit>
+    <unit id="label-picker.done">
+      <segment>
+        <source> Done </source>
+      </segment>
+    </unit>
+    <unit id="label-picker.find">
+      <segment>
+        <source>Find or create a label</source>
       </segment>
     </unit>
     <unit id="label-picker.label">
@@ -911,9 +1066,19 @@
         <source>Gmail label</source>
       </segment>
     </unit>
+    <unit id="label-picker.mixed">
+      <segment>
+        <source> A dash: only some of them have it. Choosing it puts it on all. </source>
+      </segment>
+    </unit>
     <unit id="label-picker.none">
       <segment>
         <source>None</source>
+      </segment>
+    </unit>
+    <unit id="label-picker.title">
+      <segment>
+        <source>Gmail labels</source>
       </segment>
     </unit>
     <unit id="label-select.no-match">
@@ -926,6 +1091,46 @@
         <source>Language</source>
       </segment>
     </unit>
+    <unit id="mark-notice.archived">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {Conversation archived.} other {<ph id="0" equiv="INTERPOLATION"/> conversations archived.}}</source>
+      </segment>
+    </unit>
+    <unit id="mark-notice.important">
+      <segment>
+        <source>Conversation marked important.</source>
+      </segment>
+    </unit>
+    <unit id="mark-notice.inbox">
+      <segment>
+        <source>Conversation moved to the inbox.</source>
+      </segment>
+    </unit>
+    <unit id="mark-notice.label-off">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {“<ph id="0" equiv="INTERPOLATION"/>” taken off the conversation.} other {“<ph id="1" equiv="INTERPOLATION"/>” taken off <ph id="2" equiv="INTERPOLATION_1"/> conversations.}}</source>
+      </segment>
+    </unit>
+    <unit id="mark-notice.label-on">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {“<ph id="0" equiv="INTERPOLATION"/>” put on the conversation.} other {“<ph id="1" equiv="INTERPOLATION"/>” put on <ph id="2" equiv="INTERPOLATION_1"/> conversations.}}</source>
+      </segment>
+    </unit>
+    <unit id="mark-notice.starred">
+      <segment>
+        <source>Conversation starred.</source>
+      </segment>
+    </unit>
+    <unit id="mark-notice.unimportant">
+      <segment>
+        <source>No longer important.</source>
+      </segment>
+    </unit>
+    <unit id="mark-notice.unstarred">
+      <segment>
+        <source>Star taken off.</source>
+      </segment>
+    </unit>
     <unit id="message-body.images">
       <segment>
         <source> The images on the web are not loaded: they would tell the sender that you read the message. </source>
@@ -936,9 +1141,34 @@
         <source>Text of the message</source>
       </segment>
     </unit>
+    <unit id="message-list.archive">
+      <segment>
+        <source> Archive </source>
+      </segment>
+    </unit>
     <unit id="message-list.attachments">
       <segment>
         <source>With attachments</source>
+      </segment>
+    </unit>
+    <unit id="message-list.chosen">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 chosen} other {<ph id="0" equiv="INTERPOLATION"/> chosen}}</source>
+      </segment>
+    </unit>
+    <unit id="message-list.chosen-toolbar">
+      <segment>
+        <source>Conversations chosen</source>
+      </segment>
+    </unit>
+    <unit id="message-list.clear">
+      <segment>
+        <source> Choose none </source>
+      </segment>
+    </unit>
+    <unit id="message-list.labels">
+      <segment>
+        <source> Labels </source>
       </segment>
     </unit>
     <unit id="message-list.more">
@@ -1066,6 +1296,16 @@
         <source>Remove the tag <ph id="0" equiv="INTERPOLATION" disp="{{ tag.name }}"/></source>
       </segment>
     </unit>
+    <unit id="message-view.add-label">
+      <segment>
+        <source> Label </source>
+      </segment>
+    </unit>
+    <unit id="message-view.archive">
+      <segment>
+        <source>Archive</source>
+      </segment>
+    </unit>
     <unit id="message-view.attachments">
       <segment>
         <source>Attachments, in Gmail</source>
@@ -1091,9 +1331,19 @@
         <source>Gmail labels</source>
       </segment>
     </unit>
+    <unit id="message-view.labels-hint">
+      <segment>
+        <source> Labels go on the whole conversation, as in Gmail. </source>
+      </segment>
+    </unit>
     <unit id="message-view.notes">
       <segment>
         <source>{VAR_PLURAL, plural, =0 {Notes} =1 {1 note} other {<ph id="0" equiv="INTERPOLATION"/> notes}}</source>
+      </segment>
+    </unit>
+    <unit id="message-view.remove-label">
+      <segment>
+        <source>Take the label <ph id="0" equiv="INTERPOLATION" disp="{{ label.name }}"/> off the conversation</source>
       </segment>
     </unit>
     <unit id="message-view.reply">
@@ -1109,6 +1359,11 @@
     <unit id="message-view.to">
       <segment>
         <source>To:</source>
+      </segment>
+    </unit>
+    <unit id="message-view.to-inbox">
+      <segment>
+        <source>Move to the inbox</source>
       </segment>
     </unit>
     <unit id="message-view.trash">
@@ -1721,6 +1976,11 @@
         <source>Mail updated: <ph id="0" equiv="INTERPOLATION" disp="{{ age }}"/></source>
       </segment>
     </unit>
+    <unit id="sync-note.waiting">
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 change waits for Gmail} other {<ph id="0" equiv="INTERPOLATION"/> changes wait for Gmail}}</source>
+      </segment>
+    </unit>
     <unit id="tag-filter.label">
       <segment>
         <source>Tags</source>
@@ -1739,6 +1999,21 @@
     <unit id="tag-form.name">
       <segment>
         <source>Name</source>
+      </segment>
+    </unit>
+    <unit id="tag-item.convert">
+      <segment>
+        <source> Make it a Gmail label… </source>
+      </segment>
+    </unit>
+    <unit id="tag-item.convert-confirm">
+      <segment>
+        <source> Make the label </source>
+      </segment>
+    </unit>
+    <unit id="tag-item.convert-question">
+      <segment>
+        <source> A Gmail label “<ph id="0" equiv="INTERPOLATION" disp="{{ tag().name }}"/>” of the same colour goes on its messages, in their accounts. </source>
       </segment>
     </unit>
     <unit id="tag-item.delete">
@@ -1776,6 +2051,11 @@
         <source>{VAR_PLURAL, plural, =0 {No message} =1 {1 message} other {<ph id="0" equiv="INTERPOLATION"/> messages}}</source>
       </segment>
     </unit>
+    <unit id="tag-item.remove-tag">
+      <segment>
+        <source>Remove the tag afterwards</source>
+      </segment>
+    </unit>
     <unit id="tags.create">
       <segment>
         <source> New tag </source>
@@ -1788,7 +2068,7 @@
     </unit>
     <unit id="tags.intro">
       <segment>
-        <source> All your accounts share the same tags. The labels of Gmail are separate and do not change here. </source>
+        <source> All your accounts share the same tags. The labels of Gmail are separate: a tag can become one. </source>
       </segment>
     </unit>
     <unit id="tags.title">

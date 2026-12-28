@@ -6,6 +6,7 @@ mod dashboard;
 mod data;
 mod error;
 mod export;
+mod labels;
 mod links;
 mod messages;
 mod semantic;
@@ -60,6 +61,12 @@ pub fn run() {
             messages::mark_conversation_read,
             messages::trash_messages,
             messages::untrash_messages,
+            labels::mark_conversations,
+            labels::label_palette,
+            labels::create_label,
+            labels::edit_label,
+            labels::delete_label,
+            labels::tag_to_label,
             annotations::list_tags,
             annotations::create_tag,
             annotations::update_tag,

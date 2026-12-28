@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { TuiButton } from '@taiga-ui/core';
-import { MessageSummary } from '../../core/desktop';
+import { TuiButton, TuiCheckbox } from '@taiga-ui/core';
+import { LabelCount, Mark, MessageSummary } from '../../core/desktop';
+import { labelKey, LabelPicker, LabelState } from '../../shared/label-picker/label-picker';
 import { Layout } from '../../core/view-settings';
 import { MessageRow } from '../message-row/message-row';
 import { RowActions } from '../row-actions/row-actions';
@@ -13,6 +14,19 @@ export interface TrashRequest {
   messages: readonly number[];
 }
 
+/** A mark to put on the conversations of messages, or to take off. */
+export interface MarkRequest {
+  ids: readonly number[];
+  mark: Mark;
+  added: boolean;
+}
+
+/** A new label, for the conversations of messages. */
+export interface LabelRequest {
+  ids: readonly number[];
+  name: string;
+}
+
 /** Messages of the list to mark read or unread. */
 export interface ReadRequest {
   messages: readonly number[];
@@ -21,7 +35,7 @@ export interface ReadRequest {
 
 @Component({
   selector: 'app-message-list',
-  imports: [MessageRow, RowActions, TuiButton],
+  imports: [LabelPicker, MessageRow, RowActions, TuiButton, TuiCheckbox],
   templateUrl: './message-list.html',
   styleUrl: './message-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,19 +48,73 @@ export class MessageList {
   readonly layout = input<Layout>('panes');
   /** Tells which account got each message. */
   readonly showAccount = input(false);
+  /** Conversations can be chosen together, to archive them or label them. */
+  readonly canMark = input(false);
+  readonly labels = input<readonly LabelCount[]>([]);
   readonly opened = output<number>();
   readonly moreAsked = output();
   readonly trashed = output<TrashRequest>();
   readonly readChanged = output<ReadRequest>();
+  readonly marked = output<MarkRequest>();
+  readonly labelCreateAsked = output<LabelRequest>();
 
   private readonly expanded = signal<ReadonlySet<number>>(new Set());
+  private readonly chosenKeys = signal<ReadonlySet<number>>(new Set());
+  protected readonly picking = signal(false);
   protected readonly items = computed(() =>
     this.threads().map((messages) => {
       // the first message stays the same when replies arrive
       const key = messages[0].id;
-      return { key, messages, cover: threadCover(messages), expanded: this.expanded().has(key) };
+      return {
+        key,
+        messages,
+        cover: threadCover(messages),
+        expanded: this.expanded().has(key),
+        chosen: this.chosenKeys().has(key),
+      };
     }),
   );
+  /** The conversations chosen that are still in the list. */
+  protected readonly chosen = computed(() => this.items().filter((item) => item.chosen));
+  protected readonly states = computed(() => {
+    const chosen = this.chosen();
+    const counts = new Map<string, number>();
+    for (const { messages } of chosen) {
+      const names = new Set(messages.flatMap((m) => m.labels.map((l) => labelKey(l.name))));
+      names.forEach((name) => counts.set(name, (counts.get(name) ?? 0) + 1));
+    }
+    return new Map<string, LabelState>(
+      [...counts].map(([name, count]) => [name, count === chosen.length ? 'all' : 'some']),
+    );
+  });
+
+  protected choose(key: number): void {
+    this.chosenKeys.update((keys) => {
+      const next = new Set(keys);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
+
+  protected clearChoice(): void {
+    this.chosenKeys.set(new Set());
+    this.picking.set(false);
+  }
+
+  protected markChosen(mark: Mark, added: boolean): void {
+    this.marked.emit({ ids: this.chosenIds(), mark, added });
+    // archived, they leave the inbox
+    if (mark.kind === 'inbox') this.clearChoice();
+  }
+
+  protected createForChosen(name: string): void {
+    this.labelCreateAsked.emit({ ids: this.chosenIds(), name });
+    this.picking.set(false);
+  }
+
+  private chosenIds(): number[] {
+    return this.chosen().map((item) => item.messages[0].id);
+  }
 
   protected toggle(key: number): void {
     this.expanded.update((expanded) => {

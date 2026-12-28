@@ -78,6 +78,16 @@
         >Another tag has this name. Choose a different one, or merge the two tags.</ng-container
       >
     }
+    @case ('label-exists') {
+      <ng-container i18n="@@command-error.label-exists"
+        >Gmail already has a label with this name. Choose a different one.</ng-container
+      >
+    }
+    @case ('label-name') {
+      <ng-container i18n="@@command-error.label-name"
+        >Gmail does not accept this name for a label. Choose a different one.</ng-container
+      >
+    }
     @case ('gone') {
       <ng-container i18n="@@command-error.gone"
         >It was removed in the meantime. Open the page again.</ng-container
