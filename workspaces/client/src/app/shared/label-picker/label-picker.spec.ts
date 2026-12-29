@@ -36,7 +36,7 @@ describe('LabelPicker', () => {
       [false, false],
     ]);
     expect(element.querySelector('.hint')).not.toBeNull();
-    boxes().forEach((box) => box.dispatchEvent(new Event('change')));
+    boxes().forEach((box) => box.click());
 
     expect(toggled).toEqual([
       { name: 'Clienti', added: false },

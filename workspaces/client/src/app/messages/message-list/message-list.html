@@ -68,9 +68,9 @@
             type="checkbox"
             size="s"
             class="pick"
-            [checked]="item.chosen"
+            [ngModel]="item.chosen"
             [attr.aria-label]="item.cover.subject || item.cover.senderAddress"
-            (change)="choose(item.key)"
+            (ngModelChange)="choose(item.key)"
           />
         }
         <app-message-row

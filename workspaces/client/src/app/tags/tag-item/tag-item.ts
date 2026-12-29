@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiCheckbox } from '@taiga-ui/core';
 import { Tag, TagLabel } from '../../core/desktop';
 import { TagLabelView } from '../../shared/tag-label/tag-label';
@@ -7,7 +8,7 @@ import { TagForm } from '../tag-form/tag-form';
 
 @Component({
   selector: 'app-tag-item',
-  imports: [DecimalPipe, TagForm, TagLabelView, TuiButton, TuiCheckbox],
+  imports: [DecimalPipe, FormsModule, TagForm, TagLabelView, TuiButton, TuiCheckbox],
   templateUrl: './tag-item.html',
   styleUrl: './tag-item.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

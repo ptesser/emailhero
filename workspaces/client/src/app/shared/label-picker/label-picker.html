@@ -21,9 +21,9 @@
             tuiCheckbox
             type="checkbox"
             size="s"
-            [checked]="item.state === 'all'"
-            [indeterminate]="item.state === 'some'"
-            (change)="toggle(item.label.name, item.state)"
+            [ngModel]="item.state === 'some' ? null : item.state === 'all'"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="toggle(item.label.name, item.state)"
           />
           <app-gmail-label [label]="item.label" />
         </label>

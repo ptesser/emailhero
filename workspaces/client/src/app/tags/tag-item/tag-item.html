@@ -94,8 +94,8 @@
           tuiCheckbox
           type="checkbox"
           size="s"
-          [checked]="removeTag()"
-          (change)="removeTag.set(!removeTag())"
+          [ngModel]="removeTag()"
+          (ngModelChange)="removeTag.set($event)"
         />
         <ng-container i18n="@@tag-item.remove-tag">Remove the tag afterwards</ng-container>
       </label>

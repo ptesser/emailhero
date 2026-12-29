@@ -61,7 +61,7 @@ it('makes the tag a Gmail label, removing the tag unless asked to keep it', asyn
   await click('.convert');
   await click('.confirm-convert');
   await click('.convert');
-  item.querySelector<HTMLInputElement>('.remove-tag input')!.dispatchEvent(new Event('change'));
+  item.querySelector<HTMLInputElement>('.remove-tag input')!.click();
   await fixture.whenStable();
   await click('.confirm-convert');
 

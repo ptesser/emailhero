@@ -160,8 +160,8 @@ it('chooses conversations to archive them or to put labels on them', async () =>
   const picks = list.querySelectorAll<HTMLInputElement>('.pick');
   expect(list.querySelector('.bulk')).toBeNull();
 
-  picks[0].dispatchEvent(new Event('change'));
-  picks[1].dispatchEvent(new Event('change'));
+  picks[0].click();
+  picks[1].click();
   await fixture.whenStable();
   expect(list.querySelector('.bulk')?.textContent).toContain('2 chosen');
   list.querySelector<HTMLElement>('.label-chosen')!.click();
@@ -171,7 +171,7 @@ it('chooses conversations to archive them or to put labels on them', async () =>
     [true, false],
     [false, false],
   ]);
-  boxes[1].dispatchEvent(new Event('change'));
+  boxes[1].click();
   const search = list.querySelector<HTMLInputElement>('app-label-picker input[name="label"]')!;
   search.value = 'Urgent';
   search.dispatchEvent(new Event('input'));

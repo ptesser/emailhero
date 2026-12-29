@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiCheckbox } from '@taiga-ui/core';
 import { LabelCount, Mark, MessageSummary } from '../../core/desktop';
 import { labelKey, LabelPicker, LabelState } from '../../shared/label-picker/label-picker';
@@ -35,7 +36,7 @@ export interface ReadRequest {
 
 @Component({
   selector: 'app-message-list',
-  imports: [LabelPicker, MessageRow, RowActions, TuiButton, TuiCheckbox],
+  imports: [FormsModule, LabelPicker, MessageRow, RowActions, TuiButton, TuiCheckbox],
   templateUrl: './message-list.html',
   styleUrl: './message-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
