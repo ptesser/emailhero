@@ -2,11 +2,11 @@
   display: flex;
   gap: 0.125rem;
   padding: 0.125rem;
+  border: var(--app-box-border);
   border-radius: var(--tui-radius-m);
-  // the colour of the row under the pointer, opaque, so that it hides the time
-  background:
-    linear-gradient(var(--tui-background-neutral-1), var(--tui-background-neutral-1)),
-    var(--tui-background-base);
+  // opaque, so that it hides the time
+  background: var(--tui-background-base);
+  box-shadow: var(--app-press-shadow);
 }
 
 .trash {

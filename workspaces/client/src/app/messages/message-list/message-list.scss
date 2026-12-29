@@ -61,9 +61,12 @@ li {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
+  margin: 0.5rem;
   padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border: var(--app-box-border);
   border-radius: var(--tui-radius-m);
-  background: var(--tui-background-neutral-1);
+  background: var(--app-selected);
+  box-shadow: var(--app-press-shadow);
 }
 
 .bulk strong {
