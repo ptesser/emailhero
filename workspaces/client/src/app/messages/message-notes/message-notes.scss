@@ -16,7 +16,7 @@ h3 {
 form {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--tui-border-normal);
+  border: var(--app-box-border);
   border-radius: var(--tui-radius-m);
 }
 

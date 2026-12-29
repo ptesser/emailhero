@@ -53,6 +53,9 @@ app-message-list {
   flex: 1;
   min-block-size: 0;
   overflow: auto;
+  border: var(--app-box-border);
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-background-base);
 }
 
 .reading {
@@ -103,6 +106,11 @@ app-message-list {
 app-message-view {
   flex: 1;
   min-block-size: 0;
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border: var(--app-box-border);
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-background-base);
 }
 
 .hint {

@@ -1,5 +1,6 @@
 :host {
   display: flex;
+  box-sizing: border-box;
   block-size: 100dvh;
 }
 
@@ -12,9 +13,11 @@ aside {
   flex-direction: column;
   gap: 0.75rem;
   box-sizing: border-box;
+  margin: 0.75rem 0 0.75rem 0.75rem;
   padding: 0.75rem;
   overflow: hidden auto;
-  border-inline-end: 1px solid var(--tui-border-normal);
+  border: var(--app-box-border);
+  border-radius: var(--tui-radius-l);
   background: var(--tui-background-base-alt);
 }
 
@@ -27,6 +30,7 @@ aside.closed {
   inset-block: 0;
   inset-inline-end: 0;
   inline-size: 0.5rem;
+  border-radius: 0 var(--tui-radius-l) var(--tui-radius-l) 0;
 }
 
 .resizer:hover,
@@ -69,6 +73,7 @@ a {
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
+  border: var(--app-stroke) solid transparent;
   border-radius: var(--tui-radius-m);
   color: var(--tui-text-secondary);
   text-decoration: none;
@@ -79,8 +84,9 @@ a:hover {
 }
 
 a.active {
-  border-radius: 0 var(--tui-radius-m) var(--tui-radius-m) 0;
-  box-shadow: inset 3px 0 var(--tui-background-accent-1);
+  border-color: var(--app-ink);
+  background: var(--app-selected);
+  box-shadow: var(--app-press-shadow);
   color: var(--app-current-text);
   font-weight: 600;
 }
@@ -90,7 +96,7 @@ footer {
   flex-direction: column;
   gap: 0.75rem;
   margin-block-start: auto;
-  padding-inline: 0.75rem;
+  padding-inline: 0.25rem;
   color: var(--tui-text-secondary);
   font-size: 0.8125rem;
 }
@@ -102,6 +108,6 @@ footer {
   max-inline-size: 28rem;
   margin-block-end: 1.5rem;
   padding: 1rem;
-  border: 1px solid var(--tui-border-normal);
+  border: var(--app-box-border);
   border-radius: var(--tui-radius-l);
 }

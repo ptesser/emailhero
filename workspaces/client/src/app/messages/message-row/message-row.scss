@@ -28,9 +28,12 @@ button.rows.nested {
   grid-template: 'sender snippet extras marks time' auto / 11rem minmax(0, 1fr) auto auto 6rem;
 }
 
-button:hover,
-button[aria-current] {
+button:hover {
   background: var(--tui-background-neutral-1);
+}
+
+button[aria-current] {
+  background: var(--app-selected);
 }
 
 button:focus-visible {

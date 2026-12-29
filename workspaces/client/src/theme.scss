@@ -1,48 +1,141 @@
+// Soft neubrutalism: flat colours, an ink outline on every box, a small solid shadow only under
+// what can be pressed or is current. Ink is a deep blue rather than black, corners stay round.
+
 html,
 body {
   block-size: 100%;
 }
 
-body {
+body,
+tui-root {
   margin: 0;
-  background: var(--tui-background-base);
+  background: var(--app-page);
   color: var(--tui-text-primary);
 }
 
 :root {
-  --tui-font-text: system-ui, sans-serif;
-  --tui-font-heading: system-ui, sans-serif;
-  --tui-typography-family-text: system-ui, sans-serif;
-  --tui-typography-family-display: system-ui, sans-serif;
+  --tui-font-text: 'Inter Variable', system-ui, sans-serif;
+  --tui-font-heading: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --tui-typography-family-text: 'Inter Variable', system-ui, sans-serif;
+  --tui-typography-family-display:
+    'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --tui-radius-m: 0.75rem;
+  --tui-radius-l: 1.125rem;
+  --app-stroke: 2px;
+}
+
+// set again where each theme starts, as they are worked out from the ink of the theme
+:root,
+[tuiTheme] {
+  --app-box-border: var(--app-stroke) solid var(--app-ink);
+  --app-press-shadow: 2px 2px 0 var(--app-shadow);
 }
 
 :root,
 [tuiTheme='light'] {
-  // more contrast than Taiga's light theme: secondary text at about 8:1, borders that show
-  --tui-text-secondary: rgba(27, 31, 59, 0.8);
-  --tui-border-normal: rgba(0, 0, 0, 0.24);
-  --app-current-text: #2f4699;
+  --app-page: #f4efe6;
+  --app-ink: #1d1b33;
+  --app-shadow: #1d1b33;
+  --app-selected: #d9d2ff;
+  --tui-background-base: #fffdf8;
+  --tui-background-base-alt: #fffaf0;
+  --tui-background-elevation-1: #fffdf8;
+  --tui-background-elevation-2: #fffdf8;
+  --tui-background-elevation-3: #fbf6ec;
+  --tui-background-neutral-1: rgba(29, 27, 51, 0.06);
+  --tui-background-neutral-1-hover: rgba(29, 27, 51, 0.1);
+  --tui-background-neutral-1-pressed: rgba(29, 27, 51, 0.14);
+  --tui-background-accent-1: #6b5cff;
+  --tui-background-accent-1-hover: #5d4df5;
+  --tui-background-accent-1-pressed: #5243e6;
+  --tui-text-primary-on-accent-1: #ffffff;
+  --tui-text-primary: #1d1b33;
+  --tui-text-secondary: #4c4a62;
+  --tui-text-tertiary: #66647c;
+  --tui-text-action: #5243e6;
+  --tui-text-action-hover: #3b2fc2;
+  --tui-border-normal: rgba(29, 27, 51, 0.3);
+  --tui-border-hover: rgba(29, 27, 51, 0.5);
+  --tui-border-focus: #6b5cff;
+  --app-current-text: #1d1b33;
 }
 
 // Taiga puts it on the body when macOS is dark or the user chose dark
 [tuiTheme='dark'] {
-  // charcoal rather than black, and text a little off white, to glare less; contrast as high
-  --tui-background-base: #1f2026;
-  --tui-background-base-alt: #191a1f;
-  --tui-background-elevation-1: #26272e;
-  --tui-background-elevation-2: #2b2c33;
-  --tui-background-elevation-3: #31323a;
-  --tui-text-primary: #e6e7ec;
-  --tui-text-secondary: rgba(230, 231, 236, 0.78);
-  --tui-text-tertiary: rgba(230, 231, 236, 0.64);
-  --tui-text-action: #8ea4ff;
-  --tui-text-action-hover: #aebdff;
-  --tui-border-normal: rgba(255, 255, 255, 0.2);
-  --app-current-text: #aebdff;
+  --app-page: #17161f;
+  --app-ink: #e9e6f5;
+  --app-shadow: #000000;
+  --app-selected: #3a3460;
+  --tui-background-base: #24232f;
+  --tui-background-base-alt: #201f2b;
+  --tui-background-elevation-1: #24232f;
+  --tui-background-elevation-2: #2b2a37;
+  --tui-background-elevation-3: #31303e;
+  --tui-background-neutral-1: rgba(233, 230, 245, 0.08);
+  --tui-background-neutral-1-hover: rgba(233, 230, 245, 0.12);
+  --tui-background-neutral-1-pressed: rgba(233, 230, 245, 0.16);
+  --tui-background-accent-1: #8f84ff;
+  --tui-background-accent-1-hover: #a199ff;
+  --tui-background-accent-1-pressed: #b3acff;
+  --tui-text-primary-on-accent-1: #14131c;
+  --tui-text-primary: #e9e6f5;
+  --tui-text-secondary: #bdb9cf;
+  --tui-text-tertiary: #9e9ab2;
+  --tui-text-action: #a99fff;
+  --tui-text-action-hover: #c4bdff;
+  --tui-border-normal: rgba(233, 230, 245, 0.3);
+  --tui-border-hover: rgba(233, 230, 245, 0.5);
+  --tui-border-focus: #a99fff;
+  --app-current-text: #e9e6f5;
 }
 
 // what shows past the edges of the page when it bounces
 :root:has(> body[tuiTheme='dark']) {
   color-scheme: dark;
-  background: #1f2026;
+  background: #17161f;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--tui-font-heading);
+}
+
+// buttons only: chips, checkboxes and radios share these appearances
+:is([tuiButton], [tuiIconButton])[tuiAppearance]:is(
+    [data-appearance='primary'],
+    [data-appearance='primary-destructive'],
+    [data-appearance='secondary']
+  ) {
+  box-shadow:
+    inset 0 0 0 var(--app-stroke) var(--app-ink),
+    var(--app-press-shadow);
+  transition-property: transform, box-shadow, background-color;
+}
+
+:is([tuiButton], [tuiIconButton])[tuiAppearance][data-appearance='secondary'] {
+  --t-bg: var(--tui-background-base);
+  background: var(--t-bg);
+  color: var(--tui-text-primary);
+}
+
+:is([tuiButton], [tuiIconButton])[tuiAppearance]:is(
+    [data-appearance='primary'],
+    [data-appearance='primary-destructive'],
+    [data-appearance='secondary']
+  ):not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: inset 0 0 0 var(--app-stroke) var(--app-ink);
+}
+
+[tuiAppearance][data-appearance='textfield'] {
+  outline: var(--app-box-border);
+  outline-offset: calc(-1 * var(--app-stroke));
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [tuiAppearance] {
+    transition: none;
+  }
 }

@@ -12,9 +12,13 @@ content, metadata, attachments, or tokens leave the machine without explicit use
 - **Languages**: English and Italian, with every UI string translatable from the first page. Angular
   native i18n makes one build per language (English at `/`, Italian at `/it/`). The app opens in the
   language of the system until the user picks one; switching reloads the window.
-- **Themes**: light and a soft dark one (charcoal `#1f2026`, off-white text, the same high contrast),
-  chosen at the bottom of the sidebar: System (the default, following macOS while the app is open),
-  Light or Dark. Taiga's dark mode keeps the choice in the window's storage and puts the theme on the
+- **Look**: a light soft neubrutalism, set in `src/theme.scss` over Taiga's variables: flat colours,
+  a 2px ink outline (deep blue `#1d1b33`, not black) around every box, round corners, and a small
+  solid shadow only under buttons and the current item, which presses in when clicked. Violet
+  `#6b5cff` is the main colour; headings in Space Grotesk, text in Inter, both bundled with the app.
+- **Themes**: light (cream page `#f4efe6`) and a soft dark one (`#17161f`, off-white ink, the same
+  high contrast), chosen at the bottom of the sidebar: System (the default, following macOS while
+  the app is open), Light or Dark. Taiga's dark mode keeps the choice in the window's storage and puts the theme on the
   page; the title bar follows it through the window's only permission, `core:window:allow-set-theme`.
   HTML mail stays on its own light sheet, as its sender drew it; plain-text mail follows the theme.
   In the dark theme the undo notices turn light, and Gmail label colours become a tint under light

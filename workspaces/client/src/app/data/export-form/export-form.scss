@@ -14,7 +14,7 @@ fieldset {
   gap: 0.75rem;
   margin: 0;
   padding: 1rem;
-  border: 1px solid var(--tui-border-normal);
+  border: var(--app-box-border);
   border-radius: var(--tui-radius-l);
 }
 

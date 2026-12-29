@@ -42,7 +42,7 @@ progress {
 
 .command {
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--tui-border-normal);
+  border: var(--app-box-border);
   border-radius: var(--tui-radius-s);
   background: var(--tui-background-base);
   user-select: all;
