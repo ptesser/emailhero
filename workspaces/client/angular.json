@@ -22,9 +22,18 @@
             "polyfills": ["@angular/localize/init"],
             "inlineStyleLanguage": "scss",
             "assets": [
-              { "glob": "**/*", "input": "node_modules/@taiga-ui/icons/src", "output": "assets/taiga-ui/icons" }
+              {
+                "glob": "**/*",
+                "input": "node_modules/@taiga-ui/icons/src",
+                "output": "assets/taiga-ui/icons"
+              }
             ],
-            "styles": ["node_modules/@taiga-ui/styles/taiga-ui-theme.css", "src/theme.scss"],
+            "styles": [
+              "node_modules/@taiga-ui/styles/taiga-ui-theme.css",
+              "node_modules/@fontsource-variable/inter/index.css",
+              "node_modules/@fontsource-variable/space-grotesk/index.css",
+              "src/theme.scss"
+            ],
             "i18nMissingTranslation": "error"
           },
           "configurations": {
@@ -52,7 +61,11 @@
         },
         "test": {
           "builder": "@angular/build:unit-test",
-          "options": { "buildTarget": "client:build:source", "tsConfig": "tsconfig.spec.json", "setupFiles": ["src/test-setup.ts"] }
+          "options": {
+            "buildTarget": "client:build:source",
+            "tsConfig": "tsconfig.spec.json",
+            "setupFiles": ["src/test-setup.ts"]
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
