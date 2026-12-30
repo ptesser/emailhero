@@ -300,7 +300,11 @@ it('moves the open message to the trash, closes it and takes it back', async () 
   expect(page.querySelector('app-message-view')).toBeNull();
   expect(findMessages.mock.calls.length).toBeGreaterThan(searches);
   const notice = fixture.debugElement.query(By.directive(TrashNotice));
-  expect(notice.componentInstance.trashed()).toEqual({ conversation: false, messages: 1 });
+  expect(notice.componentInstance.trashed()).toEqual({
+    conversation: false,
+    conversations: 1,
+    messages: 1,
+  });
 
   notice.componentInstance.undone.emit();
   await fixture.whenStable();
@@ -317,7 +321,42 @@ it('moves a whole conversation from the list to the trash', async () => {
 
   expect(trash).toHaveBeenCalledExactlyOnceWith(1, true);
   const notice = fixture.debugElement.query(By.directive(TrashNotice));
-  expect(notice.componentInstance.trashed()).toEqual({ conversation: true, messages: 2 });
+  expect(notice.componentInstance.trashed()).toEqual({
+    conversation: true,
+    conversations: 1,
+    messages: 2,
+  });
+});
+
+it('moves the chosen conversations to the trash and takes them all back', async () => {
+  const trash = vi.fn(async (id: number) => ({ account: 1, messages: [`r${id}`] }));
+  const untrash = vi.fn(async () => undefined);
+  const { fixture, click } = await render({
+    trash,
+    untrash,
+    findThreads: async () => ({ total: 2, threads: [[summary(1)], [summary(2), summary(3)]] }),
+  });
+  await click('.views app-choice-group:last-of-type button:last-of-type');
+
+  await click('.pick-all');
+  await click('.trash-chosen');
+
+  expect(trash.mock.calls).toEqual([
+    [1, false],
+    [2, true],
+  ]);
+  const notice = fixture.debugElement.query(By.directive(TrashNotice));
+  expect(notice.componentInstance.trashed()).toEqual({
+    conversation: true,
+    conversations: 2,
+    messages: 2,
+  });
+  notice.componentInstance.undone.emit();
+  await fixture.whenStable();
+  expect(untrash.mock.calls).toEqual([
+    [{ account: 1, messages: ['r1'] }],
+    [{ account: 1, messages: ['r2'] }],
+  ]);
 });
 
 it('marks a whole conversation read from the list', async () => {

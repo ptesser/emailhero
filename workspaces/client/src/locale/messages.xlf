@@ -1118,7 +1118,7 @@
     </unit>
     <unit id="mark-notice.starred">
       <segment>
-        <source>Conversation starred.</source>
+        <source>{VAR_PLURAL, plural, =1 {Conversation starred.} other {<ph id="0" equiv="INTERPOLATION"/> conversations starred.}}</source>
       </segment>
     </unit>
     <unit id="mark-notice.unimportant">
@@ -1128,7 +1128,7 @@
     </unit>
     <unit id="mark-notice.unstarred">
       <segment>
-        <source>Star taken off.</source>
+        <source>{VAR_PLURAL, plural, =1 {Star taken off.} other {Star taken off <ph id="0" equiv="INTERPOLATION"/> conversations.}}</source>
       </segment>
     </unit>
     <unit id="message-body.images">
@@ -1143,12 +1143,22 @@
     </unit>
     <unit id="message-list.archive">
       <segment>
-        <source> Archive </source>
+        <source>Archive</source>
       </segment>
     </unit>
     <unit id="message-list.attachments">
       <segment>
         <source>With attachments</source>
+      </segment>
+    </unit>
+    <unit id="message-list.choose-all">
+      <segment>
+        <source>Choose all the conversations of the list</source>
+      </segment>
+    </unit>
+    <unit id="message-list.choose-hint">
+      <segment>
+        <source>Choose all</source>
       </segment>
     </unit>
     <unit id="message-list.chosen">
@@ -1163,12 +1173,22 @@
     </unit>
     <unit id="message-list.clear">
       <segment>
-        <source> Choose none </source>
+        <source>Choose none</source>
       </segment>
     </unit>
     <unit id="message-list.labels">
       <segment>
-        <source> Labels </source>
+        <source>Labels</source>
+      </segment>
+    </unit>
+    <unit id="message-list.mark-read">
+      <segment>
+        <source>Mark as read</source>
+      </segment>
+    </unit>
+    <unit id="message-list.mark-unread">
+      <segment>
+        <source>Mark as unread</source>
       </segment>
     </unit>
     <unit id="message-list.more">
@@ -1184,6 +1204,11 @@
     <unit id="message-list.replies">
       <segment>
         <source> <ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messages </source>
+      </segment>
+    </unit>
+    <unit id="message-list.star">
+      <segment>
+        <source>Star</source>
       </segment>
     </unit>
     <unit id="row-actions.gmail">
@@ -1209,6 +1234,11 @@
     <unit id="row-actions.trash-message">
       <segment>
         <source>Delete the message</source>
+      </segment>
+    </unit>
+    <unit id="message-list.trash">
+      <segment>
+        <source>Delete</source>
       </segment>
     </unit>
     <unit id="message-list.unread">
@@ -1494,6 +1524,11 @@
     <unit id="trash-notice.conversation">
       <segment>
         <source>{VAR_PLURAL, plural, =1 {Conversation moved to the trash.} other {Conversation of <ph id="0" equiv="INTERPOLATION"/> messages moved to the trash.}}</source>
+      </segment>
+    </unit>
+    <unit id="trash-notice.conversations">
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ trashed()?.conversations }}"/> conversations moved to the trash.</source>
       </segment>
     </unit>
     <unit id="trash-notice.message">

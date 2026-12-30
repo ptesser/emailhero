@@ -179,11 +179,17 @@ export class MessagesPage {
   protected readonly tags = computed(() => (this.tagList.hasValue() ? this.tagList.value() : []));
   protected readonly error = signal<string | null>(null);
   /** The last deletion, while it can be taken back. */
-  protected readonly lastTrash = signal<{ trashed: Trashed; conversation: boolean } | null>(null);
+  protected readonly lastTrash = signal<{ trashed: Trashed[]; conversation: boolean } | null>(null);
   /** A new deletion replaces the one before: Undo takes back only the last. */
   protected readonly trashedView = computed<TrashedView | null>(() => {
     const last = this.lastTrash();
-    return last && { conversation: last.conversation, messages: last.trashed.messages.length };
+    return (
+      last && {
+        conversation: last.conversation,
+        conversations: last.trashed.length,
+        messages: last.trashed.reduce((sum, each) => sum + each.messages.length, 0),
+      }
+    );
   });
 
   /** The last mark put on conversations or taken off, while it can be taken back. */
@@ -324,13 +330,26 @@ export class MessagesPage {
     if (!this.error()) await this.mark({ ids, mark: { kind: 'label', name }, added: true });
   }
 
-  protected async trash({ id, conversation, messages }: TrashRequest): Promise<void> {
-    if (messages.includes(this.selected() ?? -1)) {
+  protected trash(request: TrashRequest): Promise<void> {
+    return this.trashMany([request]);
+  }
+
+  /** One after the other, as each goes through the queue to Gmail; Undo takes back all. */
+  protected async trashMany(requests: readonly TrashRequest[]): Promise<void> {
+    if (requests.some(({ messages }) => messages.includes(this.selected() ?? -1))) {
       this.open(null);
     }
     await this.run(async () => {
-      const trashed = await this.desktop.trash(id, conversation);
-      this.lastTrash.set(trashed && { trashed, conversation });
+      const trashed: Trashed[] = [];
+      try {
+        for (const { id, conversation } of requests) {
+          const moved = await this.desktop.trash(id, conversation);
+          if (moved) trashed.push(moved);
+        }
+      } finally {
+        const conversation = requests.length > 1 || requests.some((each) => each.conversation);
+        this.lastTrash.set(trashed.length ? { trashed, conversation } : null);
+      }
     });
   }
 
@@ -338,7 +357,9 @@ export class MessagesPage {
     const last = this.lastTrash();
     this.lastTrash.set(null);
     if (last) {
-      await this.run(() => this.desktop.untrash(last.trashed));
+      await this.run(async () => {
+        for (const trashed of last.trashed) await this.desktop.untrash(trashed);
+      });
     }
   }
 

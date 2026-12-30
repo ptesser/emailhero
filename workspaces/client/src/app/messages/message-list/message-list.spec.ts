@@ -158,7 +158,7 @@ it('chooses conversations to archive them or to put labels on them', async () =>
   const created: unknown[] = [];
   fixture.componentInstance.labelCreateAsked.subscribe((request) => created.push(request));
   const picks = list.querySelectorAll<HTMLInputElement>('.pick');
-  expect(list.querySelector('.bulk')).toBeNull();
+  expect(list.querySelector('.bulk')?.textContent).toContain('Choose all');
 
   picks[0].click();
   picks[1].click();
@@ -185,5 +185,88 @@ it('chooses conversations to archive them or to put labels on them', async () =>
     { ids: [1, 2], mark: { kind: 'inbox' }, added: false },
   ]);
   expect(created).toEqual([{ ids: [1, 2], name: 'Urgent' }]);
-  expect(list.querySelector('.bulk')).toBeNull();
+  expect(list.querySelector('.bulk.active')).toBeNull();
+});
+
+async function renderChoosable() {
+  const rendered = await render([
+    [{ ...message, unread: true }],
+    [
+      { ...message, id: 2, starred: true },
+      { ...message, id: 3 },
+    ],
+    [{ ...message, id: 4, starred: true }],
+    [{ ...message, id: 5 }],
+  ]);
+  rendered.fixture.componentRef.setInput('canMark', true);
+  await rendered.fixture.whenStable();
+  const picks = () => [...rendered.list.querySelectorAll<HTMLInputElement>('.pick')];
+  const click = async (selector: string) => {
+    rendered.list.querySelector<HTMLElement>(selector)!.click();
+    await rendered.fixture.whenStable();
+  };
+  return { ...rendered, picks, click };
+}
+
+it('chooses all the conversations, or none, from the box at the top', async () => {
+  const { fixture, list, picks, click } = await renderChoosable();
+
+  await click('.pick-all');
+  expect(picks().map((box) => box.checked)).toEqual([true, true, true, true]);
+  expect(list.querySelector('.bulk')?.textContent).toContain('4 chosen');
+
+  picks()[1].click();
+  await fixture.whenStable();
+  expect(list.querySelector<HTMLInputElement>('.pick-all')!.indeterminate).toBe(true);
+
+  await click('.pick-all');
+  await click('.pick-all');
+  expect(picks().map((box) => box.checked)).toEqual([false, false, false, false]);
+});
+
+it('chooses the conversations between two boxes with Shift', async () => {
+  const { fixture, picks } = await renderChoosable();
+
+  picks()[0].click();
+  picks()[3].dispatchEvent(new MouseEvent('click', { shiftKey: true }));
+  await fixture.whenStable();
+  expect(picks().map((box) => box.checked)).toEqual([true, true, true, true]);
+
+  picks()[2].dispatchEvent(new MouseEvent('click', { shiftKey: true }));
+  await fixture.whenStable();
+  expect(picks().map((box) => box.checked)).toEqual([true, true, false, false]);
+});
+
+it('marks the chosen read, unread or starred, and sends them to the trash together', async () => {
+  const { fixture, list, picks, click } = await renderChoosable();
+  const readChanged = vi.fn();
+  fixture.componentInstance.readChanged.subscribe(readChanged);
+  const marked = vi.fn();
+  fixture.componentInstance.marked.subscribe(marked);
+  const trashed = vi.fn();
+  fixture.componentInstance.chosenTrashed.subscribe(trashed);
+  picks()[0].click();
+  picks()[1].click();
+  await fixture.whenStable();
+
+  await click('.read-chosen');
+  await click('.star-chosen');
+  picks()[0].click();
+  picks()[2].click();
+  await fixture.whenStable();
+  await click('.star-chosen');
+  await click('.trash-chosen');
+
+  expect(readChanged.mock.calls.map(([request]) => request)).toEqual([
+    { messages: [1, 2, 3], unread: false },
+  ]);
+  expect(marked.mock.calls.map(([request]) => request)).toEqual([
+    { ids: [1, 2], mark: { kind: 'starred' }, added: true },
+    { ids: [2, 4], mark: { kind: 'starred' }, added: false },
+  ]);
+  expect(trashed).toHaveBeenCalledExactlyOnceWith([
+    { id: 2, conversation: true, messages: [2, 3] },
+    { id: 4, conversation: false, messages: [4] },
+  ]);
+  expect(list.querySelector('.bulk.active')).toBeNull();
 });

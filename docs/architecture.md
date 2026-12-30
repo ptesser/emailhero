@@ -60,6 +60,11 @@ content, metadata, attachments, or tokens leave the machine without explicit use
   conversations chosen in the list, each choice applied at once and undone from the notice; the
   sidebar makes, changes, hides and deletes them, and tells how many changes wait for Gmail. A hidden
   label stays in Gmail and is only left out of the sidebar (`hiddenLabels` in the view settings).
+- **Several conversations at once**: a bar always at the top of the list, so that choosing moves
+  nothing, has a box that chooses all the loaded conversations, or none; Shift with a click chooses
+  those between the last box and this one. With a choice the bar archives, marks read (or unread
+  when all are read), stars, labels and deletes them. The deletion goes one conversation after the
+  other through the queue to Gmail, and its notice takes them all back.
 - **Tags are not Gmail labels**: tag names are local and shared by all accounts, labels belong to one
   Gmail account. A tag can be made a label: on the conversations of its messages, in their accounts,
   with the closest Gmail colour; the tag then goes.

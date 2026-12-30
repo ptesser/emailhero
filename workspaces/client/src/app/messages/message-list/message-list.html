@@ -1,53 +1,120 @@
-@if (chosen().length) {
+@if (canMark()) {
   <div
     class="bulk"
     role="toolbar"
     aria-label="Conversations chosen"
     i18n-aria-label="@@message-list.chosen-toolbar"
+    [class.active]="chosen().length > 0"
   >
-    <strong i18n="@@message-list.chosen">{chosen().length, plural,
-      =1 {1 chosen}
-      other {{{ chosen().length }} chosen}
-    }</strong>
-    <button
-      tuiButton
-      type="button"
-      size="xs"
-      appearance="flat"
-      iconStart="@tui.archive"
-      class="archive-chosen"
-      (click)="markChosen({ kind: 'inbox' }, false)"
-      i18n="@@message-list.archive"
-    >
-      Archive
-    </button>
-    <button
-      tuiButton
-      type="button"
-      size="xs"
-      appearance="flat"
-      iconStart="@tui.tag"
-      class="label-chosen"
-      [attr.aria-expanded]="picking()"
-      (click)="picking.set(!picking())"
-      i18n="@@message-list.labels"
-    >
-      Labels
-    </button>
-    <button
-      tuiIconButton
-      type="button"
-      size="xs"
-      appearance="flat"
-      iconStart="@tui.x"
-      class="clear-chosen"
-      (click)="clearChoice()"
-      i18n="@@message-list.clear"
-    >
-      Choose none
-    </button>
+    <input
+      tuiCheckbox
+      type="checkbox"
+      size="s"
+      class="pick-all"
+      aria-label="Choose all the conversations of the list"
+      i18n-aria-label="@@message-list.choose-all"
+      [ngModel]="allBox()"
+      (ngModelChange)="chooseAll()"
+    />
+    @if (chosen().length) {
+      <strong i18n="@@message-list.chosen">{chosen().length, plural,
+        =1 {1 chosen}
+        other {{{ chosen().length }} chosen}
+      }</strong>
+      <button
+        tuiIconButton
+        type="button"
+        size="s"
+        appearance="flat"
+        iconStart="@tui.archive"
+        class="archive-chosen"
+        [title]="words.archive"
+        (click)="markChosen({ kind: 'inbox' }, false)"
+      >
+        {{ words.archive }}
+      </button>
+      @if (anyUnread()) {
+        <button
+          tuiIconButton
+          type="button"
+          size="s"
+          appearance="flat"
+          iconStart="@tui.mail-open"
+          class="read-chosen"
+          [title]="words.markRead"
+          (click)="readChosen()"
+        >
+          {{ words.markRead }}
+        </button>
+      } @else {
+        <button
+          tuiIconButton
+          type="button"
+          size="s"
+          appearance="flat"
+          iconStart="@tui.mail"
+          class="read-chosen"
+          [title]="words.markUnread"
+          (click)="readChosen()"
+        >
+          {{ words.markUnread }}
+        </button>
+      }
+      <button
+        tuiIconButton
+        type="button"
+        size="s"
+        appearance="flat"
+        iconStart="@tui.star"
+        class="star-chosen"
+        [title]="words.star"
+        [attr.aria-pressed]="allStarred()"
+        (click)="markChosen({ kind: 'starred' }, !allStarred())"
+      >
+        {{ words.star }}
+      </button>
+      <button
+        tuiIconButton
+        type="button"
+        size="s"
+        appearance="flat"
+        iconStart="@tui.tag"
+        class="label-chosen"
+        [title]="words.labels"
+        [attr.aria-expanded]="picking()"
+        (click)="picking.set(!picking())"
+      >
+        {{ words.labels }}
+      </button>
+      <button
+        tuiIconButton
+        type="button"
+        size="s"
+        appearance="flat"
+        iconStart="@tui.trash-2"
+        class="trash-chosen"
+        [title]="words.trash"
+        (click)="trashChosen()"
+      >
+        {{ words.trash }}
+      </button>
+      <button
+        tuiIconButton
+        type="button"
+        size="s"
+        appearance="flat"
+        iconStart="@tui.x"
+        class="clear-chosen"
+        [title]="words.clear"
+        (click)="clearChoice()"
+      >
+        {{ words.clear }}
+      </button>
+    } @else {
+      <span class="hint" i18n="@@message-list.choose-hint">Choose all</span>
+    }
   </div>
-  @if (picking()) {
+  @if (picking() && chosen().length) {
     <app-label-picker
       class="picker"
       [labels]="labels()"
@@ -70,6 +137,7 @@
             class="pick"
             [ngModel]="item.chosen"
             [attr.aria-label]="item.cover.subject || item.cover.senderAddress"
+            (click)="noteShift($event)"
             (ngModelChange)="choose(item.key)"
           />
         }

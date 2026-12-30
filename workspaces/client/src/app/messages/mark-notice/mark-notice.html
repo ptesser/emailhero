@@ -31,10 +31,16 @@
       <ng-container i18n="@@mark-notice.inbox">Conversation moved to the inbox.</ng-container>
     }
     @case ('starred-on') {
-      <ng-container i18n="@@mark-notice.starred">Conversation starred.</ng-container>
+      <ng-container i18n="@@mark-notice.starred">{count, plural,
+        =1 {Conversation starred.}
+        other {{{ count }} conversations starred.}
+      }</ng-container>
     }
     @case ('starred-off') {
-      <ng-container i18n="@@mark-notice.unstarred">Star taken off.</ng-container>
+      <ng-container i18n="@@mark-notice.unstarred">{count, plural,
+        =1 {Star taken off.}
+        other {Star taken off {{ count }} conversations.}
+      }</ng-container>
     }
     @case ('important-on') {
       <ng-container i18n="@@mark-notice.important">Conversation marked important.</ng-container>

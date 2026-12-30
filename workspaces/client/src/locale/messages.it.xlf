@@ -1340,8 +1340,8 @@
     </unit>
     <unit id="mark-notice.starred">
       <segment state="translated">
-        <source>Conversation starred.</source>
-        <target>Conversazione con la stella.</target>
+        <source>{VAR_PLURAL, plural, =1 {Conversation starred.} other {<ph id="0" equiv="INTERPOLATION"/> conversations starred.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Conversazione con la stella.} other {<ph id="0" equiv="INTERPOLATION"/> conversazioni con la stella.}}</target>
       </segment>
     </unit>
     <unit id="mark-notice.unimportant">
@@ -1352,8 +1352,8 @@
     </unit>
     <unit id="mark-notice.unstarred">
       <segment state="translated">
-        <source>Star taken off.</source>
-        <target>Stella tolta.</target>
+        <source>{VAR_PLURAL, plural, =1 {Star taken off.} other {Star taken off <ph id="0" equiv="INTERPOLATION"/> conversations.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Stella tolta.} other {Stella tolta da <ph id="0" equiv="INTERPOLATION"/> conversazioni.}}</target>
       </segment>
     </unit>
     <unit id="message-body.images">
@@ -1370,14 +1370,26 @@
     </unit>
     <unit id="message-list.archive">
       <segment state="translated">
-        <source> Archive </source>
-        <target> Archivia </target>
+        <source>Archive</source>
+        <target>Archivia</target>
       </segment>
     </unit>
     <unit id="message-list.attachments">
       <segment state="translated">
         <source>With attachments</source>
         <target>Con allegati</target>
+      </segment>
+    </unit>
+    <unit id="message-list.choose-all">
+      <segment state="translated">
+        <source>Choose all the conversations of the list</source>
+        <target>Scegli tutte le conversazioni dell’elenco</target>
+      </segment>
+    </unit>
+    <unit id="message-list.choose-hint">
+      <segment state="translated">
+        <source>Choose all</source>
+        <target>Scegli tutte</target>
       </segment>
     </unit>
     <unit id="message-list.chosen">
@@ -1394,14 +1406,26 @@
     </unit>
     <unit id="message-list.clear">
       <segment state="translated">
-        <source> Choose none </source>
-        <target> Nessuna </target>
+        <source>Choose none</source>
+        <target>Nessuna</target>
       </segment>
     </unit>
     <unit id="message-list.labels">
       <segment state="translated">
-        <source> Labels </source>
-        <target> Etichette </target>
+        <source>Labels</source>
+        <target>Etichette</target>
+      </segment>
+    </unit>
+    <unit id="message-list.mark-read">
+      <segment state="translated">
+        <source>Mark as read</source>
+        <target>Segna come lette</target>
+      </segment>
+    </unit>
+    <unit id="message-list.mark-unread">
+      <segment state="translated">
+        <source>Mark as unread</source>
+        <target>Segna come non lette</target>
       </segment>
     </unit>
     <unit id="message-list.more">
@@ -1420,6 +1444,12 @@
       <segment state="translated">
         <source> <ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messages </source>
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messaggi</target>
+      </segment>
+    </unit>
+    <unit id="message-list.star">
+      <segment state="translated">
+        <source>Star</source>
+        <target>Speciale</target>
       </segment>
     </unit>
     <unit id="row-actions.gmail">
@@ -1450,6 +1480,12 @@
       <segment state="translated">
         <source>Delete the message</source>
         <target>Elimina il messaggio</target>
+      </segment>
+    </unit>
+    <unit id="message-list.trash">
+      <segment state="translated">
+        <source>Delete</source>
+        <target>Elimina</target>
       </segment>
     </unit>
     <unit id="message-list.unread">
@@ -1792,6 +1828,12 @@
       <segment state="translated">
         <source>{VAR_PLURAL, plural, =1 {Conversation moved to the trash.} other {Conversation of <ph id="0" equiv="INTERPOLATION"/> messages moved to the trash.}}</source>
         <target>{VAR_PLURAL, plural, =1 {Conversazione spostata nel cestino.} other {Conversazione di <ph id="0" equiv="INTERPOLATION"/> messaggi spostata nel cestino.}}</target>
+      </segment>
+    </unit>
+    <unit id="trash-notice.conversations">
+      <segment state="translated">
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ trashed()?.conversations }}"/> conversations moved to the trash.</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ trashed()?.conversations }}"/> conversazioni spostate nel cestino.</target>
       </segment>
     </unit>
     <unit id="trash-notice.message">

@@ -6,7 +6,11 @@
   (closed)="closed.emit()"
   (elapsed)="closed.emit()"
 >
-  @if (trashed()?.conversation) {
+  @if ((trashed()?.conversations ?? 0) > 1) {
+    <ng-container i18n="@@trash-notice.conversations"
+      >{{ trashed()?.conversations }} conversations moved to the trash.</ng-container
+    >
+  } @else if (trashed()?.conversation) {
     <ng-container i18n="@@trash-notice.conversation">{trashed()?.messages, plural,
       =1 {Conversation moved to the trash.}
       other {Conversation of {{ trashed()?.messages }} messages moved to the trash.}

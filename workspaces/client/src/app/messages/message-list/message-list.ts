@@ -34,6 +34,15 @@ export interface ReadRequest {
   unread: boolean;
 }
 
+/** The conversation from its cover, unless it is a message of its own. */
+function trashRequest(messages: readonly MessageSummary[]): TrashRequest {
+  return {
+    id: messages[0].id,
+    conversation: messages.length > 1,
+    messages: messages.map((message) => message.id),
+  };
+}
+
 @Component({
   selector: 'app-message-list',
   imports: [FormsModule, LabelPicker, MessageRow, RowActions, TuiButton, TuiCheckbox],
@@ -55,12 +64,26 @@ export class MessageList {
   readonly opened = output<number>();
   readonly moreAsked = output();
   readonly trashed = output<TrashRequest>();
+  /** The conversations chosen, to the trash together. */
+  readonly chosenTrashed = output<readonly TrashRequest[]>();
   readonly readChanged = output<ReadRequest>();
   readonly marked = output<MarkRequest>();
   readonly labelCreateAsked = output<LabelRequest>();
 
+  protected readonly words = {
+    archive: $localize`:@@message-list.archive:Archive`,
+    markRead: $localize`:@@message-list.mark-read:Mark as read`,
+    markUnread: $localize`:@@message-list.mark-unread:Mark as unread`,
+    star: $localize`:@@message-list.star:Star`,
+    labels: $localize`:@@message-list.labels:Labels`,
+    trash: $localize`:@@message-list.trash:Delete`,
+    clear: $localize`:@@message-list.clear:Choose none`,
+  };
   private readonly expanded = signal<ReadonlySet<number>>(new Set());
   private readonly chosenKeys = signal<ReadonlySet<number>>(new Set());
+  /** The last box ticked or cleared, where a range chosen with Shift starts. */
+  private anchor: number | null = null;
+  private shiftHeld = false;
   protected readonly picking = signal(false);
   protected readonly items = computed(() =>
     this.threads().map((messages) => {
@@ -77,6 +100,19 @@ export class MessageList {
   );
   /** The conversations chosen that are still in the list. */
   protected readonly chosen = computed(() => this.items().filter((item) => item.chosen));
+  protected readonly allChosen = computed(
+    () => this.items().length > 0 && this.chosen().length === this.items().length,
+  );
+  /** Ticked when all are chosen, dashed when only some are. */
+  protected readonly allBox = computed(() =>
+    this.allChosen() ? true : this.chosen().length ? null : false,
+  );
+  protected readonly anyUnread = computed(() =>
+    this.chosen().some((item) => item.messages.some((message) => message.unread)),
+  );
+  protected readonly allStarred = computed(() =>
+    this.chosen().every((item) => item.messages.some((message) => message.starred)),
+  );
   protected readonly states = computed(() => {
     const chosen = this.chosen();
     const counts = new Map<string, number>();
@@ -89,16 +125,50 @@ export class MessageList {
     );
   });
 
+  /** Called on click, before the change, as only the click tells whether Shift is held. */
+  protected noteShift(event: MouseEvent): void {
+    this.shiftHeld = event.shiftKey;
+  }
+
+  /** With Shift, all those from the last box to this one take its new state. */
   protected choose(key: number): void {
-    this.chosenKeys.update((keys) => {
-      const next = new Set(keys);
-      if (!next.delete(key)) next.add(key);
+    const keys = this.items().map((item) => item.key);
+    const from = this.anchor === null ? -1 : keys.indexOf(this.anchor);
+    const to = keys.indexOf(key);
+    const range = this.shiftHeld && from >= 0 && to >= 0;
+    this.shiftHeld = false;
+    this.anchor = key;
+    this.chosenKeys.update((chosen) => {
+      const next = new Set(chosen);
+      const on = !next.has(key);
+      const span = range ? keys.slice(Math.min(from, to), Math.max(from, to) + 1) : [key];
+      span.forEach((each) => (on ? next.add(each) : next.delete(each)));
       return next;
     });
   }
 
+  protected chooseAll(): void {
+    this.chosenKeys.set(new Set(this.allChosen() ? [] : this.items().map((item) => item.key)));
+    this.anchor = null;
+    this.picking.set(false);
+  }
+
+  /** Read if any is unread, else unread; the choice stays. */
+  protected readChosen(): void {
+    this.readChanged.emit({
+      messages: this.chosen().flatMap((item) => item.messages.map((message) => message.id)),
+      unread: !this.anyUnread(),
+    });
+  }
+
+  protected trashChosen(): void {
+    this.chosenTrashed.emit(this.chosen().map(({ messages }) => trashRequest(messages)));
+    this.clearChoice();
+  }
+
   protected clearChoice(): void {
     this.chosenKeys.set(new Set());
+    this.anchor = null;
     this.picking.set(false);
   }
 
@@ -127,13 +197,8 @@ export class MessageList {
     });
   }
 
-  /** The conversation from its cover, unless it is a message of its own. */
   protected trashThread(messages: readonly MessageSummary[]): void {
-    this.trashed.emit({
-      id: messages[0].id,
-      conversation: messages.length > 1,
-      messages: messages.map((message) => message.id),
-    });
+    this.trashed.emit(trashRequest(messages));
   }
 
   /** A conversation becomes read as a whole, or unread as a whole. */

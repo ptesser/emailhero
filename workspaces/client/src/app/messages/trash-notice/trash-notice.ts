@@ -4,6 +4,7 @@ import { UndoNotice } from '../../shared/undo-notice/undo-notice';
 /** What one deletion moved to the trash. */
 export interface TrashedView {
   conversation: boolean;
+  conversations: number;
   messages: number;
 }
 
