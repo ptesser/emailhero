@@ -1201,11 +1201,6 @@
         <source>With notes</source>
       </segment>
     </unit>
-    <unit id="message-list.replies">
-      <segment>
-        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messages </source>
-      </segment>
-    </unit>
     <unit id="message-list.star">
       <segment>
         <source>Star</source>
@@ -1284,6 +1279,11 @@
     <unit id="message-notes.title">
       <segment>
         <source>Your notes</source>
+      </segment>
+    </unit>
+    <unit id="message-row.replies">
+      <segment>
+        <source><ph id="0" equiv="count" disp="this.replies()"/> messages</source>
       </segment>
     </unit>
     <unit id="message-search.filters">

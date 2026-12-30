@@ -1,4 +1,11 @@
-button {
+:host {
+  --replies-width: 3.5rem;
+
+  position: relative;
+  display: block;
+}
+
+.row {
   display: grid;
   grid-template:
     'sender marks time' auto
@@ -17,26 +24,30 @@ button {
   cursor: pointer;
 }
 
-button.rows {
+.row.rows {
   grid-template:
     'sender subject snippet extras marks time' auto / 11rem fit-content(45%) minmax(0, 1fr)
     auto auto 6rem;
   gap: 1rem;
 }
 
-button.rows.nested {
+.row.rows.threaded .sender {
+  padding-inline-end: var(--replies-width);
+}
+
+.row.rows.nested {
   grid-template: 'sender snippet extras marks time' auto / 11rem minmax(0, 1fr) auto auto 6rem;
 }
 
-button:hover {
+.row:hover {
   background: var(--tui-background-neutral-1);
 }
 
-button[aria-current] {
+.row[aria-current] {
   background: var(--app-selected);
 }
 
-button:focus-visible {
+.row:focus-visible {
   outline: 2px solid var(--tui-border-focus);
   outline-offset: -2px;
 }
@@ -120,4 +131,19 @@ tui-icon.starred {
 
 tui-icon.important {
   color: var(--tui-status-warning);
+}
+
+// under the sender, close to its row
+.replies {
+  margin: -0.5rem 0 0.375rem 0.375rem;
+}
+
+// over the end of the sender column, which keeps the room for it
+.replies.compact {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(0.75rem + 11rem - var(--replies-width));
+  inline-size: var(--replies-width);
+  margin: 0;
+  translate: 0 -50%;
 }

@@ -146,7 +146,10 @@
           [layout]="layout()"
           [current]="item.cover.id === selected() && !item.expanded"
           [showAccount]="showAccount()"
+          [replies]="item.messages.length"
+          [expanded]="item.expanded"
           (opened)="open(item.key, item.cover)"
+          (toggled)="toggle(item.key)"
         />
         <app-row-actions
           class="actions"
@@ -156,21 +159,6 @@
           (readChanged)="markThread(item.messages, $event)"
           (trashed)="trashThread(item.messages)"
         />
-        @if (item.messages.length > 1) {
-          <button
-            tuiButton
-            type="button"
-            size="xs"
-            appearance="flat"
-            class="replies"
-            [iconEnd]="item.expanded ? '@tui.chevron-up' : '@tui.chevron-down'"
-            [attr.aria-expanded]="item.expanded"
-            (click)="toggle(item.key)"
-            i18n="@@message-list.replies"
-          >
-            {{ item.messages.length }} messages
-          </button>
-        }
       </div>
       @if (item.expanded && item.messages.length > 1) {
         <ul class="nested">

@@ -1440,12 +1440,6 @@
         <target>Con note</target>
       </segment>
     </unit>
-    <unit id="message-list.replies">
-      <segment state="translated">
-        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messages </source>
-        <target><ph id="0" equiv="INTERPOLATION" disp="{{ item.messages.length }}"/> messaggi</target>
-      </segment>
-    </unit>
     <unit id="message-list.star">
       <segment state="translated">
         <source>Star</source>
@@ -1540,6 +1534,12 @@
       <segment state="translated">
         <source>Your notes</source>
         <target>Le tue note</target>
+      </segment>
+    </unit>
+    <unit id="message-row.replies">
+      <segment state="translated">
+        <source><ph id="0" equiv="count" disp="this.replies()"/> messages</source>
+        <target><ph id="0" equiv="count" disp="this.replies()"/> messaggi</target>
       </segment>
     </unit>
     <unit id="message-search.filters">

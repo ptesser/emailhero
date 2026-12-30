@@ -1,8 +1,10 @@
 @let mail = message();
 <button
   type="button"
+  class="row"
   [class.unread]="mail.unread"
   [class.rows]="layout() === 'rows'"
+  [class.threaded]="replies() > 1"
   [class.nested]="nested()"
   [attr.aria-current]="current() ? 'true' : null"
   (click)="opened.emit()"
@@ -73,3 +75,19 @@
     </span>
   }
 </button>
+@if (replies() > 1) {
+  <button
+    tuiButton
+    type="button"
+    size="xs"
+    appearance="flat"
+    class="replies"
+    [class.compact]="layout() === 'rows'"
+    [iconEnd]="expanded() ? '@tui.chevron-up' : '@tui.chevron-down'"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-label]="layout() === 'rows' ? repliesText() : null"
+    (click)="toggled.emit()"
+  >
+    {{ layout() === 'rows' ? replies() : repliesText() }}
+  </button>
+}

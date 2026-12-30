@@ -55,3 +55,28 @@ it('shows neither labels nor marks when Gmail has none', () => {
   expect(row.querySelector('.extras')).toBeNull();
   expect(marks(row)).toEqual([]);
 });
+
+it('tells how many messages the conversation has, in words under it or as a number beside the sender', () => {
+  const fixture = TestBed.createComponent(MessageRow);
+  fixture.componentRef.setInput('message', message);
+  fixture.componentRef.setInput('replies', 32);
+  const toggled = vi.fn();
+  fixture.componentInstance.toggled.subscribe(toggled);
+  fixture.detectChanges();
+  const row: HTMLElement = fixture.nativeElement;
+  const replies = () => row.querySelector<HTMLElement>('.replies')!;
+  expect(replies().textContent?.trim()).toBe('32 messages');
+  expect(replies().classList).not.toContain('compact');
+
+  fixture.componentRef.setInput('layout', 'rows');
+  fixture.detectChanges();
+  expect(replies().textContent?.trim()).toBe('32');
+  expect(replies().getAttribute('aria-label')).toBe('32 messages');
+  expect(replies().classList).toContain('compact');
+  replies().click();
+  expect(toggled).toHaveBeenCalledOnce();
+
+  fixture.componentRef.setInput('replies', 1);
+  fixture.detectChanges();
+  expect(row.querySelector('.replies')).toBeNull();
+});

@@ -26,11 +26,6 @@ li {
   opacity: 1;
 }
 
-// under the sender, close to its row
-.replies {
-  margin: -0.5rem 0 0.375rem 0.25rem;
-}
-
 .nested {
   margin-inline-start: 0.75rem;
   border-inline-start: 2px solid var(--tui-border-normal);
